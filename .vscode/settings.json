@@ -1,0 +1,8 @@
+{
+  "i18n-ally.localesPaths": ["src/shared/i18n/messages"], // 🚀 আপনার json ফাইলগুলো যেখানে আছে (যদি src-এর বাইরে হয় তবে শুধু "messages" লিখবেন)
+  "i18n-ally.keystyle": "nested", // "common.submit" এর মতো নেস্টেড স্টাইল সাপোর্ট করার জন্য
+  "i18n-ally.displayLanguage": "en", // এডিটর বক্সে ডিফল্ট কোন ল্যাঙ্গুয়েজ শো করবে
+  "i18n-ally.sourceLanguage": "en",
+  "i18n-ally.enabledParsers": ["json"],
+  "i18n-ally.sortKeys": true // নতুন কী অ্যাড হলে অটোমেটিক বর্ণমালা অনুযায়ী সাজিয়ে নেবে
+}

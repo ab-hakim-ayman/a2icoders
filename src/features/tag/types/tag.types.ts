@@ -1,0 +1,27 @@
+import { Status } from "@/shared/types/enums";
+
+import type { z } from "zod";
+import type { CreateTagSchema, UpdateTagSchema, TagQuerySchema } from "../schemas/tag.schema";
+export type CreateTagPayload = z.infer<typeof CreateTagSchema>;
+export type UpdateTagPayload = z.infer<typeof UpdateTagSchema>;
+export interface TagQueryParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  sort?: string;
+  status?: Status;
+}
+export type TagQueryValidated = z.infer<typeof TagQuerySchema>;
+export interface Tag {
+  id: string;
+  title: string;
+  slug: string;
+  shortDesc: string | null;
+  status: Status;
+
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt?: Date | null;
+  archivedAt?: Date | null;
+  _count?: { blogs: number };
+}

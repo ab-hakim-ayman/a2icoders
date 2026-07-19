@@ -1,0 +1,152 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import { Search, Inbox } from "lucide-react";
+import { useDebounce } from "@/shared/hooks/useDebounce";
+import { Pagination } from "@/shared/components";
+import { ScrollReveal } from "@/shared/components/ScrollReveal";
+import { Button } from "@/components/ui/button";
+import I18n from "@/shared/components/I18n";
+import { usePublishedCategories } from "../hooks/useCategory";
+import { CategoryCard } from "./CategoryCard";
+
+export function CategorySection() {
+  const [searchInput, setSearchInput] = useState("");
+  const debouncedSearch = useDebounce(searchInput, 300);
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
+
+  const { data, isLoading, error } = usePublishedCategories();
+
+  const items = useMemo(() => {
+    if (!data) return [];
+    return Array.isArray(data) ? data : (data as any).data || [];
+  }, [data]);
+
+  const filteredItems = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    if (!query) return items;
+
+    return items.filter((item: any) => {
+      // EXACT PRISMA FIELDS: title, slug, shortDesc
+      const searchStr = `${item.title || ""} ${item.slug || ""} ${item.shortDesc || ""}`.toLowerCase();
+      return searchStr.includes(query);
+    });
+  }, [items, debouncedSearch]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+  const currentPage = page > totalPages ? 1 : page;
+
+  const visibleItems = useMemo(() => {
+    return filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  }, [filteredItems, currentPage]);
+
+  const isLoadingSkeletons = useMemo(() =>
+    Array.from({ length: 8 }).map((_, idx) => (
+      <div
+        key={idx}
+        className="border-border bg-card flex h-[320px] animate-pulse flex-col justify-between border p-5 sm:rounded-lg"
+      />
+    )),
+    []
+  );
+
+  if (isLoading) {
+    return (
+      <section className="bg-surface-elevated/50 w-full py-16">
+        <div className="container-custom px-4 sm:px-6">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
+            {isLoadingSkeletons}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="bg-surface-elevated/50 w-full py-16">
+        <div className="container-custom px-4 sm:px-6">
+          <div className="border-destructive/40 bg-destructive/5 text-destructive border p-6 text-center text-sm font-medium sm:rounded-xl">
+            <I18n>Error loading items</I18n>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="bg-surface-elevated/50 w-full py-16">
+      <div className="container-custom px-4 sm:px-6">
+        <ScrollReveal className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-[360px]">
+            <label htmlFor="search" className="sr-only">
+              <I18n>Search</I18n>
+            </label>
+            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2" />
+            <input
+              id="search"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search..."
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground hover:border-border-strong focus:border-ring focus:ring-ring/10 h-12 w-full rounded-full border py-3 pr-4 pl-11 text-sm shadow-sm transition-all focus:ring-4 focus:outline-hidden"
+            />
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-muted-foreground text-xs font-semibold">
+              {filteredItems.length} <I18n>items</I18n>
+            </span>
+          </div>
+        </ScrollReveal>
+
+        {filteredItems.length > 0 ? (
+          <>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
+              {visibleItems.map((item: any, index: number) => (
+                <ScrollReveal key={item.id || index} delay={(index % 4) * 60} className="h-full">
+                  <CategoryCard category={item} />
+                </ScrollReveal>
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="border-border mt-12 flex justify-center border-t pt-8">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                  variant="classic"
+                />
+              </div>
+            )}
+          </>
+        ) : (
+          <ScrollReveal className="border-border bg-card mx-auto flex max-w-sm flex-col items-center justify-center border border-dashed px-6 py-16 text-center shadow-sm rounded-xl">
+            <span className="text-muted-foreground mb-4 flex h-10 w-10 items-center justify-center">
+              <Inbox className="h-6 w-6" />
+            </span>
+            <h3 className="text-foreground text-sm font-bold">
+              <I18n>No items found</I18n>
+            </h3>
+            <p className="text-muted-foreground mt-1 max-w-xs text-xs leading-relaxed">
+              <I18n>Try adjusting your search.</I18n>
+            </p>
+            <Button
+              onClick={() => {
+                setSearchInput("");
+                setPage(1);
+              }}
+              variant="outline"
+              className="mt-5 h-8 cursor-pointer rounded-lg px-4 text-xs font-bold"
+            >
+              <I18n>Clear search</I18n>
+            </Button>
+          </ScrollReveal>
+        )}
+      </div>
+    </section>
+  );
+}
