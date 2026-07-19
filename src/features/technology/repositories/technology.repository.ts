@@ -7,6 +7,7 @@ const technologyInclude = {
   categories: { select: { id: true, title: true } },
   tags: { select: { id: true, title: true } },
   services: { select: { id: true, title: true } },
+  projects: { select: { id: true, title: true, slug: true } },
   createdBy: { select: { id: true, name: true, email: true } },
   updatedBy: { select: { id: true, name: true, email: true } },
 } as const;

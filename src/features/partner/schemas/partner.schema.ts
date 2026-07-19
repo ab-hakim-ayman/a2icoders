@@ -6,7 +6,7 @@ import { emptyStringToNull } from "@/shared/utils/schema";
 
 export const CreatePartnerSchema = z.object({
   title: z.string().min(2).max(120),
-  logo: z.string(),
+  logo: z.preprocess(emptyStringToNull, z.string().optional().nullable()),
   website: z.preprocess(emptyStringToNull, z.string().optional().nullable()),
   shortDesc: z.string().max(500).optional().nullable(),
   type: z.enum(["TECHNOLOGY", "RESELLER", "ALLIANCE", "AFFILIATE"]).default("TECHNOLOGY"),

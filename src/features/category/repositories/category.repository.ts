@@ -3,6 +3,15 @@ import { cleanupMediaAttachmentsForEntity } from "@/shared/utils/media-cleanup";
 import { Prisma } from "@prisma/client";
 import { CategoryQueryValidated } from "../types/category.types";
 
+const auditSelect = {
+  createdBy: {
+    select: { id: true, email: true, name: true, avatar: true, role: true, status: true },
+  },
+  updatedBy: {
+    select: { id: true, email: true, name: true, avatar: true, role: true, status: true },
+  },
+} as const;
+
 export const categoryRepository = {
   async findAll(params: CategoryQueryValidated) {
     const { page = 1, limit = 10, search, sort, status, scope } = params;
@@ -40,6 +49,7 @@ export const categoryRepository = {
               faqs: true,
             },
           },
+          ...auditSelect,
         },
       }),
       prisma.category.count({ where }),
@@ -64,6 +74,7 @@ export const categoryRepository = {
             faqs: true,
           },
         },
+        ...auditSelect,
       },
     });
     return category;
@@ -83,12 +94,13 @@ export const categoryRepository = {
             faqs: true,
           },
         },
+        ...auditSelect,
       },
     });
     return category;
   },
   async findByTitle(title: string) {
-    const category = await prisma.category.findFirst({ where: { title } });
+    const category = await prisma.category.findFirst({ where: { title }, include: auditSelect });
     return category;
   },
   async findPublished(limit?: number) {
@@ -96,6 +108,7 @@ export const categoryRepository = {
       where: { status: "PUBLISHED" },
       orderBy: { order: "asc" },
       take: limit,
+      include: auditSelect,
     });
     return categories;
   },

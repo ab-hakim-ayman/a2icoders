@@ -12,7 +12,6 @@ export interface TeamSummary {
   title: string;
   slug: string;
   type: TeamType;
-  name?: string;
 }
 export interface TeamMemberProfileSummary {
   fullName: string | null;
@@ -20,8 +19,6 @@ export interface TeamMemberProfileSummary {
   bio: string | null;
   avatar: string | null;
   designation: string | null;
-  department: string | null;
-  facebookUrl?: string | null;
   experienceYears: number | null;
   skills: Array<{ id: string; title: string; icon: string | null }>;
   githubUrl: string | null;

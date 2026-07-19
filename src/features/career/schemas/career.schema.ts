@@ -38,7 +38,7 @@ export const CreateJobApplicationSchema = z.object({
   name: z.string().min(2).max(120),
   email: z.string().email(),
   phone: z.string().max(50).optional().nullable(),
-  resumeUrl: z.preprocess(emptyStringToNull, z.string().optional().nullable()),
+  resumeUrl: z.string().min(1, "Resume URL is required"),
   coverLetter: z.string().max(5000).optional().nullable(),
 });
 export const UpdateJobApplicationSchema = z.object({

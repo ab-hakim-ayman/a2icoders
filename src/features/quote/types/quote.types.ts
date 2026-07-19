@@ -46,6 +46,7 @@ export interface QuoteRecord {
   type: LeadershipQuoteType;
   isFeatured: boolean;
   status: Status;
+  publishedAt: Date | null;
   archivedAt: Date | null;
   order: number;
   createdAt: Date;

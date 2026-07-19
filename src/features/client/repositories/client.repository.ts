@@ -55,13 +55,17 @@ export const clientRepository = {
     };
   },
   async findById(id: string) {
-    return prisma.client.findUnique({ where: { id } });
+    return prisma.client.findUnique({
+      where: { id },
+      include: { createdBy: { select: auditUserSelect }, updatedBy: { select: auditUserSelect } },
+    });
   },
   async findPublished(limit?: number) {
     return prisma.client.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { order: "asc" },
       take: limit,
+      include: { createdBy: { select: auditUserSelect }, updatedBy: { select: auditUserSelect } },
     });
   },
   async create(data: Prisma.ClientCreateInput) {

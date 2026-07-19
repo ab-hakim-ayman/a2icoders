@@ -13,7 +13,7 @@ export const CreateClientSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   shortDesc: z.string().max(500).optional().nullable(),
   contentJson: z.any().optional().nullable(),
-  logo: z.string(),
+  logo: z.preprocess(emptyStringToNull, z.string().optional().nullable()),
   heroImage: z.preprocess(emptyStringToNull, z.string().optional().nullable()),
   ogImage: z.preprocess(emptyStringToNull, z.string().optional().nullable()),
   website: z.preprocess(emptyStringToNull, z.string().optional().nullable()),

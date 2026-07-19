@@ -19,7 +19,7 @@ export const QuoteSchema = z.object({
   ),
   authorCompany: z.preprocess(emptyStringToNull, z.string().trim().max(120).nullable().optional()),
   authorPhoto: z.preprocess(emptyStringToNull, z.string().trim().nullable().optional()),
-  type: z.enum(LEADERSHIP_QUOTE_TYPES).default("GENERAL"),
+  type: z.enum(LEADERSHIP_QUOTE_TYPES).default("LEADERSHIP"),
   isFeatured: z.boolean().default(false),
   status: z.nativeEnum(Status).default(Status.DRAFT),
 

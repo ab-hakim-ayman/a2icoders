@@ -43,6 +43,7 @@ export const tagService = {
       publishedAt: data.status === "PUBLISHED" ? new Date() : null,
       archivedAt: data.status === "ARCHIVED" ? new Date() : null,
       createdBy: createdById ? { connect: { id: createdById } } : undefined,
+      updatedBy: createdById ? { connect: { id: createdById } } : undefined,
     };
     const result = await tagRepository.create(createData);
     await bumpPublicCacheVersion("tags");

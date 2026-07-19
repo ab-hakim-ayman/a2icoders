@@ -4,8 +4,12 @@ import { Prisma } from "@prisma/client";
 import { testimonialRepository } from "../repositories/testimonial.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
-import { CreateTestimonialPayload, UpdateTestimonialPayload, TestimonialQueryValidated } from "../types/testimonial.types";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
+import {
+  CreateTestimonialPayload,
+  UpdateTestimonialPayload,
+  TestimonialQueryValidated,
+} from "../types/testimonial.types";
 
 export const testimonialService = {
   async getAll(params: TestimonialQueryValidated) {
@@ -42,6 +46,10 @@ export const testimonialService = {
     }
     if (data.employeeId) {
       createData.employee = { connect: { id: data.employeeId } };
+    }
+    if (actorId) {
+      createData.createdBy = { connect: { id: actorId } };
+      createData.updatedBy = { connect: { id: actorId } };
     }
     const result = await testimonialRepository.create(createData);
     await syncMediaAttachments(
@@ -91,6 +99,9 @@ export const testimonialService = {
     }
     if (data.status !== "ARCHIVED" && existing.status === "ARCHIVED") {
       updateData.archivedAt = null;
+    }
+    if (actorId) {
+      updateData.updatedBy = { connect: { id: actorId } };
     }
     const result = await testimonialRepository.update(id, updateData);
     await syncMediaAttachments(

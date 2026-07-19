@@ -1,4 +1,5 @@
 import { Status } from "@/shared/types/enums";
+import type { AuditUserSummary } from "@/shared/types";
 
 import type { z } from "zod";
 import type {
@@ -40,4 +41,8 @@ export interface Testimonial {
   archivedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
+  createdById: string | null;
+  updatedById: string | null;
+  createdBy?: AuditUserSummary | null;
+  updatedBy?: AuditUserSummary | null;
 }

@@ -5,6 +5,7 @@ import { SkillQueryValidated } from "../types/skill.types";
 const skillInclude = {
   categories: { select: { id: true, title: true } },
   tags: { select: { id: true, title: true } },
+  profiles: { select: { id: true, fullName: true, avatar: true } },
   createdBy: { select: { id: true, name: true, email: true } },
   updatedBy: { select: { id: true, name: true, email: true } },
 } as const;

@@ -20,6 +20,7 @@ const auditUserSelect = {
 } as const satisfies Prisma.UserSelect;
 
 const specializationInclude = {
+  services: { select: { id: true, title: true, slug: true } },
   createdBy: { select: auditUserSelect },
   updatedBy: { select: auditUserSelect },
 } as const;

@@ -3,9 +3,13 @@ import I18n from "@/shared/components/I18n";
 import { AppError } from "@/core/server/http/errors";
 import { Prisma } from "@prisma/client";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { clientRepository } from "../repositories/client.repository";
-import { CreateClientPayload, UpdateClientPayload, ClientQueryValidated } from "../types/client.types";
+import {
+  CreateClientPayload,
+  UpdateClientPayload,
+  ClientQueryValidated,
+} from "../types/client.types";
 
 function slugify(value: string) {
   return value
@@ -36,7 +40,7 @@ export const clientService = {
   async create(data: CreateClientPayload, actorId?: string | null) {
     const createData: Prisma.ClientCreateInput = {
       title: data.title,
-      slug: slugify(data.title),
+      slug: data.slug || slugify(data.title),
       shortDesc: data.shortDesc || null,
       contentJson: data.contentJson ?? null,
       logo: data.logo,

@@ -36,7 +36,7 @@ export interface CaseStudy {
   seoTitle: string | null;
   seoDescription: string | null;
   ogImage: string | null;
-  contentJson?: any;
+  contentJson: any | null;
   cardImage: string | null;
   heroImage: string | null;
   heroVideoUrl: string | null;

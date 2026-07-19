@@ -1,12 +1,16 @@
 import I18n from "@/shared/components/I18n";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import prisma from "@/core/server/prisma";
 
 import { CreateCaseStudySchema, UpdateCaseStudySchema } from "../schemas/case-study.schema";
 import { caseStudyRepository } from "../repositories/case-study.repository";
-import { CreateCaseStudyPayload, UpdateCaseStudyPayload, CaseStudyQueryValidated } from "../types/case-study.types";
+import {
+  CreateCaseStudyPayload,
+  UpdateCaseStudyPayload,
+  CaseStudyQueryValidated,
+} from "../types/case-study.types";
 
 const normalizeIds = (ids?: string[]) =>
   Array.from(
@@ -251,6 +255,10 @@ export const caseStudyService = {
 
     if (validated.status === "PUBLISHED" && existing.status !== "PUBLISHED") {
       updateData.publishedAt = new Date();
+    }
+
+    if (validated.status !== "PUBLISHED" && existing.status === "PUBLISHED") {
+      updateData.publishedAt = null;
     }
 
     if (validated.status === "ARCHIVED" && existing.status !== "ARCHIVED") {

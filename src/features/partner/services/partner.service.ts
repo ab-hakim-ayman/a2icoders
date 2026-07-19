@@ -2,10 +2,14 @@ import I18n from "@/shared/components/I18n";
 
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { Prisma } from "@prisma/client";
 import { partnerRepository } from "../repositories/partner.repository";
-import { CreatePartnerPayload, UpdatePartnerPayload, PartnerQueryValidated } from "../types/partner.types";
+import {
+  CreatePartnerPayload,
+  UpdatePartnerPayload,
+  PartnerQueryValidated,
+} from "../types/partner.types";
 
 export const partnerService = {
   async getAll(params: PartnerQueryValidated) {
@@ -100,7 +104,9 @@ export const partnerService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await partnerRepository.findById(id);
     if (!existing) throw AppError.notFound("Partner not found");
-    const result = await partnerRepository.hardDelete(id);
+    const updateData: any = { status: "ARCHIVED", archivedAt: new Date() };
+    if (actorId) updateData.updatedBy = { connect: { id: actorId } };
+    const result = await partnerRepository.update(id, updateData);
     await syncMediaAttachments(
       "partner",
       result.id,

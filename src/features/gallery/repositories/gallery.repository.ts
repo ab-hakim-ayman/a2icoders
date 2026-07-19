@@ -104,7 +104,7 @@ export const galleryRepository = {
   async softDelete(id: string) {
     return prisma.gallery.update({
       where: { id },
-      data: { status: "ARCHIVED", archivedAt: new Date() },
+      data: { status: "ARCHIVED", archivedAt: new Date(), publishedAt: null },
     });
   },
 

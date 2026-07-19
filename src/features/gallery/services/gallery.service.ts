@@ -1,10 +1,16 @@
 import I18n from "@/shared/components/I18n";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { mediaRepository } from "@/features/media/server";
 import { galleryRepository } from "../repositories/gallery.repository";
-import { CreateGalleryPayload, UpdateGalleryPayload, CreateGalleryItemPayload, UpdateGalleryItemPayload, GalleryQueryValidated } from "../types/gallery.types";
+import {
+  CreateGalleryPayload,
+  UpdateGalleryPayload,
+  CreateGalleryItemPayload,
+  UpdateGalleryItemPayload,
+  GalleryQueryValidated,
+} from "../types/gallery.types";
 
 export const galleryService = {
   async getAll(params: GalleryQueryValidated) {
@@ -103,6 +109,9 @@ export const galleryService = {
     if (data.status === "PUBLISHED" && existing.status !== "PUBLISHED") {
       updateData.publishedAt = new Date();
     }
+    if (data.status !== "PUBLISHED" && existing.status === "PUBLISHED") {
+      updateData.publishedAt = null;
+    }
     if (data.status === "ARCHIVED" && existing.status !== "ARCHIVED") {
       updateData.archivedAt = new Date();
     }
@@ -163,6 +172,8 @@ export const galleryService = {
       thumbnail: data.thumbnail || null,
       order: data.order,
       status: data.status,
+      publishedAt: data.status === "PUBLISHED" ? new Date() : null,
+      archivedAt: data.status === "ARCHIVED" ? new Date() : null,
     } as any);
     await syncMediaAttachments(
       "gallery-item",
@@ -198,7 +209,7 @@ export const galleryService = {
   async updateItem(itemId: string, data: UpdateGalleryItemPayload, actorId?: string | null) {
     const existing = await galleryRepository.findItemById(itemId);
     if (!existing) throw AppError.notFound("Gallery item not found");
-    const result = await galleryRepository.updateItem(itemId, {
+    const updateItemData: any = {
       ...(data.title !== undefined ? { title: data.title } : {}),
       ...(data.shortDesc !== undefined ? { shortDesc: data.shortDesc || null } : {}),
       ...(data.image !== undefined ? { image: data.image } : {}),
@@ -207,7 +218,22 @@ export const galleryService = {
       ...(data.thumbnail !== undefined ? { thumbnail: data.thumbnail || null } : {}),
       ...(data.order !== undefined ? { order: data.order } : {}),
       ...(data.status !== undefined ? { status: data.status } : {}),
-    });
+    };
+
+    if (data.status === "PUBLISHED" && existing.status !== "PUBLISHED") {
+      updateItemData.publishedAt = new Date();
+    }
+    if (data.status !== "PUBLISHED" && existing.status === "PUBLISHED") {
+      updateItemData.publishedAt = null;
+    }
+    if (data.status === "ARCHIVED" && existing.status !== "ARCHIVED") {
+      updateItemData.archivedAt = new Date();
+    }
+    if (data.status !== "ARCHIVED" && existing.status === "ARCHIVED") {
+      updateItemData.archivedAt = null;
+    }
+
+    const result = await galleryRepository.updateItem(itemId, updateItemData);
     await syncMediaAttachments(
       "gallery-item",
       result.id,

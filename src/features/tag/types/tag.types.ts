@@ -1,4 +1,5 @@
 import { Status } from "@/shared/types/enums";
+import type { AuditUserSummary } from "@/shared/types";
 
 import type { z } from "zod";
 import type { CreateTagSchema, UpdateTagSchema, TagQuerySchema } from "../schemas/tag.schema";
@@ -23,5 +24,9 @@ export interface Tag {
   updatedAt: Date;
   publishedAt?: Date | null;
   archivedAt?: Date | null;
-  _count?: { blogs: number };
+  _count?: { blogs: number; projects: number; services: number; caseStudies: number };
+  createdById: string | null;
+  updatedById: string | null;
+  createdBy?: AuditUserSummary | null;
+  updatedBy?: AuditUserSummary | null;
 }
