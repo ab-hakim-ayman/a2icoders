@@ -32,7 +32,8 @@ export function ClientSection() {
 
     return items.filter((item: any) => {
       // EXACT PRISMA FIELDS: title, slug, shortDesc, website
-      const searchStr = `${item.title || ""} ${item.slug || ""} ${item.shortDesc || ""} ${item.website || ""}`.toLowerCase();
+      const searchStr =
+        `${item.title || ""} ${item.slug || ""} ${item.shortDesc || ""} ${item.website || ""}`.toLowerCase();
       return searchStr.includes(query);
     });
   }, [items, debouncedSearch]);
@@ -47,20 +48,21 @@ export function ClientSection() {
     return filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   }, [filteredItems, currentPage]);
 
-  const isLoadingSkeletons = useMemo(() =>
-    Array.from({ length: 8 }).map((_, idx) => (
-      <div
-        key={idx}
-        className="border-border bg-card flex h-[320px] animate-pulse flex-col justify-between border p-5 sm:rounded-lg"
-      />
-    )),
+  const isLoadingSkeletons = useMemo(
+    () =>
+      Array.from({ length: 8 }).map((_, idx) => (
+        <div
+          key={idx}
+          className="border-border bg-card flex h-[320px] w-full shrink-0 animate-pulse flex-col justify-between border p-6 sm:w-[calc(50%-12px)] sm:rounded-lg lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+        />
+      )),
     []
   );
 
   if (isLoading) {
     return (
       <div className="container-custom px-4 py-16">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
           {isLoadingSkeletons}
         </div>
       </div>
@@ -81,8 +83,8 @@ export function ClientSection() {
     <section className="bg-surface-elevated/50 w-full py-16">
       <div className="container-custom px-4 sm:px-6">
         {/* সার্চ বার সেকশন */}
-        <ScrollReveal className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative w-full sm:max-w-[360px]">
+        <ScrollReveal className="mb-10 flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+          <div className="relative w-full shrink-0 sm:max-w-[360px]">
             <label htmlFor="search" className="sr-only">
               <I18n>Search</I18n>
             </label>
@@ -98,26 +100,24 @@ export function ClientSection() {
               className="border-border bg-background text-foreground placeholder:text-muted-foreground hover:border-border-strong focus:border-ring focus:ring-ring/10 h-12 w-full rounded-full border py-3 pr-4 pl-11 text-sm shadow-sm transition-all focus:ring-4 focus:outline-hidden"
             />
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-muted-foreground text-xs font-semibold">
-              {filteredItems.length} <I18n>items</I18n>
-            </span>
-          </div>
         </ScrollReveal>
 
-        {/* গ্রিড অথবা এম্পটি স্টেট */}
         {filteredItems.length > 0 ? (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
               {visibleItems.map((item: any, index: number) => (
-                <ScrollReveal key={item.id || index} delay={(index % 4) * 60} className="h-full">
-                  <ClientCard client={item} />
+                <ScrollReveal
+                  key={item.id || index}
+                  delay={(index % 4) * 60}
+                  className="flex w-full shrink-0 flex-col sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+                >
+                  <ClientCard client={item} className="h-full w-full" />
                 </ScrollReveal>
               ))}
             </div>
 
             {totalPages > 1 && (
-              <div className="border-border mt-12 flex justify-center border-t pt-8">
+              <div className="mt-12 flex justify-center">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -128,7 +128,7 @@ export function ClientSection() {
             )}
           </>
         ) : (
-          <ScrollReveal className="border-border bg-card mx-auto flex max-w-sm flex-col items-center justify-center border border-dashed px-6 py-16 text-center shadow-sm rounded-xl">
+          <ScrollReveal className="border-border bg-card mx-auto flex max-w-sm flex-col items-center justify-center rounded-xl border border-dashed px-6 py-16 text-center shadow-sm">
             <span className="text-muted-foreground mb-4 flex h-10 w-10 items-center justify-center">
               <Inbox className="h-6 w-6" />
             </span>

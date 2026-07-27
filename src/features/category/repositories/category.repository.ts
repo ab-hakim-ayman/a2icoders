@@ -5,10 +5,26 @@ import { CategoryQueryValidated } from "../types/category.types";
 
 const auditSelect = {
   createdBy: {
-    select: { id: true, email: true, name: true, avatar: true, role: true, status: true },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      avatar: true,
+      role: true,
+      status: true,
+      profile: { select: { fullName: true, headline: true, avatar: true, designation: true } },
+    },
   },
   updatedBy: {
-    select: { id: true, email: true, name: true, avatar: true, role: true, status: true },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      avatar: true,
+      role: true,
+      status: true,
+      profile: { select: { fullName: true, headline: true, avatar: true, designation: true } },
+    },
   },
 } as const;
 
@@ -38,17 +54,13 @@ export const categoryRepository = {
         take: limit,
         orderBy,
         include: {
-          _count: {
-            select: {
-              blogs: true,
-              projects: true,
-              services: true,
-              caseStudies: true,
-              technologies: true,
-              skills: true,
-              faqs: true,
-            },
-          },
+          blogs: { select: { id: true, title: true, slug: true } },
+          projects: { select: { id: true, title: true, slug: true } },
+          services: { select: { id: true, title: true, slug: true } },
+          caseStudies: { select: { id: true, title: true, slug: true } },
+          technologies: { select: { id: true, title: true } },
+          skills: { select: { id: true, title: true } },
+          faqs: { select: { id: true, question: true } },
           ...auditSelect,
         },
       }),
@@ -63,17 +75,13 @@ export const categoryRepository = {
     const category = await prisma.category.findUnique({
       where: { id },
       include: {
-        _count: {
-          select: {
-            blogs: true,
-            projects: true,
-            services: true,
-            caseStudies: true,
-            technologies: true,
-            skills: true,
-            faqs: true,
-          },
-        },
+        blogs: { select: { id: true, title: true, slug: true } },
+        projects: { select: { id: true, title: true, slug: true } },
+        services: { select: { id: true, title: true, slug: true } },
+        caseStudies: { select: { id: true, title: true, slug: true } },
+        technologies: { select: { id: true, title: true } },
+        skills: { select: { id: true, title: true } },
+        faqs: { select: { id: true, question: true } },
         ...auditSelect,
       },
     });
@@ -83,17 +91,13 @@ export const categoryRepository = {
     const category = await prisma.category.findFirst({
       where: { slug },
       include: {
-        _count: {
-          select: {
-            blogs: true,
-            projects: true,
-            services: true,
-            caseStudies: true,
-            technologies: true,
-            skills: true,
-            faqs: true,
-          },
-        },
+        blogs: { select: { id: true, title: true, slug: true } },
+        projects: { select: { id: true, title: true, slug: true } },
+        services: { select: { id: true, title: true, slug: true } },
+        caseStudies: { select: { id: true, title: true, slug: true } },
+        technologies: { select: { id: true, title: true } },
+        skills: { select: { id: true, title: true } },
+        faqs: { select: { id: true, question: true } },
         ...auditSelect,
       },
     });

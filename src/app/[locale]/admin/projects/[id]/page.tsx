@@ -2,7 +2,7 @@
 
 import { useProject } from "@/features/project";
 import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { StatusBadge } from "@/shared/components/ui/StatusBadge";
+import { StatusBadge } from "@/shared/components/StatusBadge";
 import { Link } from "@/shared/i18n";
 import {
   ArrowLeft,
@@ -13,88 +13,128 @@ import {
   ImageIcon,
   Pencil,
   PlayCircle,
+  FileText,
 } from "lucide-react";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
-
+import { useParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import I18n from "@/shared/components/I18n";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { RelatedRecordsSection } from "@/shared/components/admin/RelatedRecordsSection";
+
+function formatDate(value: Date | string | null | undefined) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleDateString();
+}
+
+function formatDateTime(value: Date | string | null | undefined) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
+}
 
 export default function ViewProjectPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const { data, isLoading, error } = useProject(id);
+  const { data, isLoading, isPending, error } = useProject(id);
 
-  if (isLoading) return <StateScreen state="loading" title="Loading project details" compact />;
-
-  if (error || !data?.data)
-    return <StateScreen state={error ? "error" : "notFound"} title="Project not found" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading project details" compact />;
+  if (error) return <StateScreen state="error" title="Failed to load project" compact />;
+  if (!data?.data) return <StateScreen state="notFound" title="Project not found" compact />;
 
   const project = data.data;
-  const meta = [
-    ["Slug", project.slug],
-    ["Order", String(project.order)],
-    ["Client", project.client?.title || "N/A"],
-    ["Published", project.status === "PUBLISHED" ? "Yes" : "No"],
-    ["Featured", project.isFeatured ? "Yes" : "No"],
-    ["Archived", project.status === "ARCHIVED" ? "Yes" : "No"],
-    ["Start Date", project.startDate ? new Date(project.startDate).toLocaleDateString() : "N/A"],
-    ["End Date", project.endDate ? new Date(project.endDate).toLocaleDateString() : "N/A"],
-    [
-      "Created by",
-      project.createdBy?.profile?.fullName ||
+
+  const overview = [
+    { label: "ID", value: project.id },
+    { label: "Title", value: project.title },
+    { label: "Slug", value: project.slug },
+    { label: "Short Description", value: project.shortDesc || "N/A" },
+    { label: "Order", value: String(project.order) },
+    { label: "Status", value: project.status },
+    { label: "Featured", value: project.isFeatured ? "Yes" : "No" },
+  ];
+
+  const links = [
+    { label: "Live URL", value: project.liveUrl || "N/A" },
+    { label: "GitHub URL", value: project.githubUrl || "N/A" },
+  ];
+
+  const media = [
+    { label: "Card Image", value: project.cardImage || "N/A" },
+    { label: "Hero Image", value: project.heroImage || "N/A" },
+    { label: "Hero Video URL", value: project.heroVideoUrl || "N/A" },
+    { label: "Demo Video URL", value: project.demoVideoUrl || "N/A" },
+    { label: "OG Image", value: project.ogImage || "N/A" },
+    {
+      label: "Gallery Images",
+      value: project.galleryImages?.length ? `${project.galleryImages.length} image(s)` : "N/A",
+    },
+  ];
+
+  const seo = [
+    { label: "SEO Title", value: project.seoTitle || "N/A" },
+    { label: "SEO Description", value: project.seoDescription || "N/A" },
+  ];
+
+  const activity = [
+    { label: "Start Date", value: formatDate(project.startDate) },
+    { label: "End Date", value: formatDate(project.endDate) },
+    { label: "Published At", value: formatDateTime(project.publishedAt) },
+    { label: "Archived At", value: formatDateTime(project.archivedAt) },
+    {
+      label: "Created By",
+      value:
+        project.createdBy?.profile?.fullName ||
         project.createdBy?.name ||
         project.createdBy?.email ||
         "N/A",
-    ],
-    [
-      "Updated by",
-      project.updatedBy?.profile?.fullName ||
+    },
+    {
+      label: "Updated By",
+      value:
+        project.updatedBy?.profile?.fullName ||
         project.updatedBy?.name ||
         project.updatedBy?.email ||
         "N/A",
-    ],
+    },
+    { label: "Created At", value: formatDateTime(project.createdAt) },
+    { label: "Updated At", value: formatDateTime(project.updatedAt) },
   ];
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
-      {}
+    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={FolderKanban}
         eyebrow={<I18n>Project Details</I18n>}
         title={<>{project.title}</>}
-        description={project.shortDesc}
+        description={project.shortDesc || undefined}
         actions={
           <>
-            <Button
-              onClick={() => router.push(`/admin/projects/${project.id}/edit`)}
-              className="ui-card-hover h-10 cursor-pointer rounded-xl px-5 shadow-sm"
-            >
-              <Pencil className="mr-2 h-4 w-4" />
-              <Link href={`/admin/projects/${project.id}/edit`}>
+            <Link href={`/admin/projects/${project.id}/edit`}>
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 ui-card-hover h-10 rounded-xl px-5 font-semibold shadow-sm">
+                <Pencil className="mr-2 h-4 w-4" />
                 <I18n>Edit</I18n>
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => router.push("/admin/projects")}
-              className="border-border/80 bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              <Link href="/admin/projects">
+              </Button>
+            </Link>
+            <Link href="/admin/projects">
+              <Button
+                variant="outline"
+                className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 rounded-xl px-4 shadow-sm"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
                 <I18n>Back</I18n>
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </>
         }
         badges={
           <>
-            <StatusBadge status={project.status as any} />
+            <StatusBadge status={project.status} />
             {project.isFeatured && (
-              <Badge className="bg-primary/10 text-primary rounded-full border-transparent px-2.5 py-0.5 text-xs font-semibold">
+              <Badge className="bg-primary/10 text-primary rounded-full border-transparent px-3 py-0.5 text-xs font-semibold">
                 <I18n>Featured</I18n>
               </Badge>
             )}
@@ -102,7 +142,7 @@ export default function ViewProjectPage() {
               <Badge
                 key={t.id}
                 variant="secondary"
-                className="border-border/50 bg-muted/60 rounded-full px-2.5 py-0.5 font-medium"
+                className="border-border bg-muted/60 rounded-full px-3 py-0.5 font-medium"
               >
                 {t.title}
               </Badge>
@@ -111,96 +151,88 @@ export default function ViewProjectPage() {
         }
       />
 
-      {}
-      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] 3xl:grid-cols-5 5xl:grid-cols-8">
-        {}
-        <div className="space-y-6">
-          <RecordMetadataCard
-            title="Overview"
-            items={meta.map(([label, value]) => ({ label, value: String(value) }))}
-          />
+      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <RecordMetadataCard title="Overview" cols={2} items={overview} />
 
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
-            <CardContent className="space-y-4 p-5">
-              <h3 className="text-muted-foreground border-border/50 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
-                <Globe className="text-primary/70 h-4 w-4" />
-                <I18n>Links</I18n>
+          <RecordMetadataCard title="Media" cols={2} items={media} />
+
+          <RecordMetadataCard title="SEO" cols={2} items={seo} />
+
+          {(project.liveUrl || project.githubUrl || project.demoVideoUrl) && (
+            <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+              <CardContent className="p-6">
+                <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
+                  <Globe className="text-primary/70 h-4 w-4" />
+                  <I18n>Links</I18n>
+                </h3>
+                <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
+                  {[
+                    ["GitHub", project.githubUrl],
+                    ["Live URL", project.liveUrl],
+                    ["Video", project.demoVideoUrl],
+                  ].map(([label, url]) => (
+                    <div
+                      key={label as string}
+                      className="border-border bg-muted/30 flex items-center justify-between gap-3 rounded-lg border p-4"
+                    >
+                      <span className="text-muted-foreground text-xs font-bold">
+                        {label as string}
+                      </span>
+                      {url ? (
+                        <a
+                          href={url as string}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+                        >
+                          <I18n>Open</I18n>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <span className="text-muted-foreground text-xs font-medium">N/A</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+            <CardContent className="space-y-4 p-6">
+              <h3 className="text-foreground flex items-center gap-2 text-base font-bold">
+                <FileText className="text-primary/70 h-4 w-4" />
+                <I18n>Content</I18n>
               </h3>
-              <div className="space-y-3 text-sm">
-                <div className="border-border/80 bg-background/30 flex items-center justify-between gap-3 rounded-none sm:rounded-xl border px-4 py-3">
-                  <span className="text-muted-foreground">
-                    <I18n>GitHub</I18n>
-                  </span>
-                  {project.githubUrl ? (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary inline-flex items-center gap-2"
-                    >
-                      <I18n>Open</I18n>
-                      <Globe className="h-4 w-4" />
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      <I18n>N/A</I18n>
-                    </span>
-                  )}
+              {project.contentJson ? (
+                <div className="border-border bg-muted/30 rounded-lg border p-4">
+                  <p className="text-muted-foreground text-xs font-medium">
+                    <I18n>Rich content available</I18n>
+                    {typeof project.contentJson === "object" && "blocks" in project.contentJson
+                      ? ` (${(project.contentJson as any).blocks?.length || 0} blocks)`
+                      : ""}
+                  </p>
                 </div>
-                <div className="border-border/80 bg-background/30 flex items-center justify-between gap-3 rounded-none sm:rounded-xl border px-4 py-3">
-                  <span className="text-muted-foreground">
-                    <I18n>Live URL</I18n>
-                  </span>
-                  {project.liveUrl ? (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary inline-flex items-center gap-2"
-                    >
-                      <I18n>Open</I18n>
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      <I18n>N/A</I18n>
-                    </span>
-                  )}
-                </div>
-                <div className="border-border/80 bg-background/30 flex items-center justify-between gap-3 rounded-none sm:rounded-xl border px-4 py-3">
-                  <span className="text-muted-foreground">
-                    <I18n>Video</I18n>
-                  </span>
-                  {project.demoVideoUrl ? (
-                    <a
-                      href={project.demoVideoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary inline-flex items-center gap-2"
-                    >
-                      <I18n>Open</I18n>
-                      <PlayCircle className="h-4 w-4" />
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      <I18n>N/A</I18n>
-                    </span>
-                  )}
-                </div>
-              </div>
+              ) : (
+                <p className="text-muted-foreground text-xs italic">
+                  <I18n>No content available.</I18n>
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
 
-        {}
         <div className="space-y-6">
+          <RecordMetadataCard title="Activity" items={activity} />
+
           {project.cardImage && (
-            <Card className="border-border/70 bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm">
-              <div className="border-border/70 text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+            <Card className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
+              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
                 <ImageIcon className="h-3.5 w-3.5" />
-                <I18n>Featured Image</I18n>
+                <I18n>Card Image</I18n>
               </div>
-              <div className="bg-muted/20 relative h-64 w-full sm:h-72">
+              <div className="bg-muted/20 relative h-48 w-full">
                 <Image
                   src={project.cardImage}
                   alt={project.title}
@@ -212,22 +244,22 @@ export default function ViewProjectPage() {
             </Card>
           )}
 
-          {project.galleryImages.length > 0 && (
-            <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm">
+          {project.galleryImages && project.galleryImages.length > 0 && (
+            <Card className="border-border bg-card/60 rounded-xl shadow-sm">
               <CardContent className="p-6">
-                <h2 className="text-foreground mb-4 text-lg font-semibold">
+                <h3 className="text-foreground mb-3 text-base font-bold">
                   <I18n>Gallery</I18n>
-                </h2>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                </h3>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {project.galleryImages.map((img, i) => (
                     <Image
                       key={i}
                       src={img}
-                      alt={"Gallery image " + (i + 1)}
+                      alt={"Gallery " + (i + 1)}
                       width={400}
                       height={300}
                       unoptimized
-                      className="h-28 w-full rounded-xl object-cover"
+                      className="h-20 w-full rounded-lg object-cover"
                     />
                   ))}
                 </div>
@@ -235,36 +267,54 @@ export default function ViewProjectPage() {
             </Card>
           )}
 
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
-            <CardContent className="space-y-5 p-6">
-              <div className="text-muted-foreground border-border/50 flex flex-wrap items-center gap-4 border-b pb-3 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-3.5 w-3.5" />
-                  <I18n>Created</I18n> {new Date(project.createdAt).toLocaleDateString()}
-                </span>
-              </div>
-
-              <h2 className="text-foreground text-sm font-bold tracking-wider uppercase">
-                <I18n>Content</I18n>
-              </h2>
-
-              {project.contentJson ? (
-                <div className="border-border/80 bg-background/30 rounded-none sm:rounded-xl border p-4">
-                  <p className="text-muted-foreground text-xs font-medium">
-                    <I18n>Rich content available (</I18n>
-                    {typeof project.contentJson === "object" && "blocks" in project.contentJson
-                      ? `${(project.contentJson as any).blocks?.length || 0} blocks`
-                      : "structured data"}
-                    )
-                  </p>
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-sm italic">
-                  <I18n>No content available.</I18n>
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          <RelatedRecordsSection
+            title="Client"
+            records={project.client ? [{ id: project.client.id, title: project.client.title }] : []}
+            hrefPrefix="clients"
+            variant="list"
+          />
+          <RelatedRecordsSection
+            title="Industry"
+            records={
+              project.industry ? [{ id: project.industry.id, title: project.industry.title }] : []
+            }
+            hrefPrefix="industries"
+            variant="list"
+          />
+          <RelatedRecordsSection
+            title="Categories"
+            records={project.categories?.map((c: any) => ({ id: c.id, title: c.title }))}
+            hrefPrefix="categories"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Tags"
+            records={project.tags?.map((t: any) => ({ id: t.id, title: t.title }))}
+            hrefPrefix="tags"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Technologies"
+            records={project.technologies?.map((t: any) => ({ id: t.id, title: t.title }))}
+            hrefPrefix="technologies"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Services"
+            records={project.services?.map((s: any) => ({ id: s.id, title: s.title }))}
+            hrefPrefix="services"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Case Study"
+            records={
+              project.caseStudy
+                ? [{ id: project.caseStudy.id, title: project.caseStudy.title }]
+                : []
+            }
+            hrefPrefix="case-studies"
+            variant="list"
+          />
         </div>
       </div>
     </div>

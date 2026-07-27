@@ -10,16 +10,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 import { BentoGrid } from "@/components/ui/bento-grid";
-import I18n from "@/shared/components/I18n";
 import { useFeaturedQuotes, usePublishedQuotes } from "../hooks/useQuote";
 
 const sectionVariants = cva(
-  "relative w-full transition-all duration-300 overflow-hidden flex justify-center items-center mx-auto bg-background/50 border-y border-border/40",
+  "relative w-full transition-all duration-300 overflow-hidden flex justify-center items-center mx-auto border-y border-border",
   {
     variants: {
       variant: {
         classic: "bg-background border-border shadow-2xs",
-        glassmorphic: "bg-card/20 backdrop-blur-xl border-border/40 shadow-xs",
+        glassmorphic: "bg-card/20 backdrop-blur-xl border-border shadow-xs",
+        brutalist: "bg-card border-b-4 border-border-strong font-mono",
+        "gradient-glow": "bg-background border-border shadow-brand",
         minimal: "bg-transparent border-0 shadow-none py-0",
       },
     },
@@ -34,9 +35,9 @@ const containerVariants = cva(
   {
     variants: {
       size: {
-        sm: "py-12",
-        default: "py-20",
-        lg: "py-24",
+        sm: "py-12 sm:py-16",
+        default: "py-16 sm:py-24",
+        lg: "py-20 sm:py-28",
       },
     },
     defaultVariants: {
@@ -45,19 +46,28 @@ const containerVariants = cva(
   }
 );
 
-interface QuotePreviewSectionProps
-  extends VariantProps<typeof sectionVariants>, VariantProps<typeof containerVariants> {
+const BENTO_LAYOUTS = [
+  "md:col-span-2 md:row-span-2 min-h-[300px] md:min-h-[360px]",
+  "md:col-span-1 md:row-span-1 min-h-[180px]",
+  "md:col-span-1 md:row-span-1 min-h-[180px]",
+  "md:col-span-2 md:row-span-1 min-h-[180px]",
+] as const;
+
+interface PublicQuotePreviewSectionProps
+  extends VariantProps<typeof sectionVariants>,
+  VariantProps<typeof containerVariants> {
   limit?: number;
+
+  items?: QuoteRecord[];
+  quotes?: QuoteRecord[];
+
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
   hideHeader?: boolean;
 }
-
-// 🔧 BENTO LAYOUT ARCHITECTURE: প্রথম কার্ডের উচ্চতা কমিয়ে হরাইজন্টাল স্প্যান বাড়ানো হয়েছে
-const BENTO_LAYOUTS = [
-  "md:col-span-2 xl:col-span-2 min-h-[220px] md:min-h-[240px] xl:min-h-[260px]", // 💡 Slim & Wide Feature Card
-  "min-h-[220px] md:col-span-2 xl:col-span-2",
-  "min-h-[220px] md:col-span-1 xl:col-span-1",
-  "min-h-[220px] md:col-span-1 xl:col-span-1",
-] as const;
 
 function extractQuotes(source: unknown): QuoteRecord[] {
   if (Array.isArray(source)) return source as QuoteRecord[];
@@ -92,19 +102,24 @@ function BentoSkeletonCard({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "border-border/60 bg-surface-elevated/30 flex h-full w-full animate-pulse flex-col justify-between rounded-xl border p-6",
+        "border-border bg-muted/40 flex h-full w-full animate-pulse flex-col justify-between rounded-2xl border p-6 sm:p-8",
         className
       )}
     >
       <div className="space-y-4">
-        <div className="bg-surface-elevated/60 h-4 w-16 rounded-full" />
-        <div className="space-y-2 pt-2">
-          <div className="bg-surface-elevated/60 h-4 w-full rounded" />
-          <div className="bg-surface-elevated/60 h-4 w-11/12 rounded" />
+        <div className="bg-muted/80 h-4 w-20 rounded-full" />
+        <div className="space-y-2.5 pt-3">
+          <div className="bg-muted/80 h-4 w-full rounded-md" />
+          <div className="bg-muted/80 h-4 w-11/12 rounded-md" />
+          <div className="bg-muted/80 h-4 w-3/4 rounded-md" />
         </div>
       </div>
-      <div className="mt-6 flex items-center gap-3">
-        <div className="bg-surface-elevated/60 h-10 w-10 shrink-0 rounded-full" />
+      <div className="mt-8 flex items-center gap-3">
+        <div className="bg-muted/80 h-10 w-10 shrink-0 rounded-full" />
+        <div className="space-y-1.5 w-full">
+          <div className="bg-muted/80 h-3.5 w-28 rounded-md" />
+          <div className="bg-muted/80 h-3 w-20 rounded-md" />
+        </div>
       </div>
     </div>
   );
@@ -112,22 +127,36 @@ function BentoSkeletonCard({ className }: { className?: string }) {
 
 export function QuotePreviewSection({
   limit = 4,
-  variant,
-  size,
+  items: externalItems,
+  quotes: legacyQuotes,
+  eyebrow = "Leadership",
+  title = "Words that shape our company",
+  description = "Featured leadership quotes explain our direction, engineering culture, and delivery standards.",
+  href = "/quotes",
+  ctaLabel = "Explore All Quotes",
   hideHeader = false,
-}: QuotePreviewSectionProps) {
+  variant = "classic",
+  size,
+}: PublicQuotePreviewSectionProps) {
+  const safeLimit = Math.min(Math.max(limit, 1), 4);
+  const initialItems = externalItems || legacyQuotes;
+
+  const shouldFetch = !initialItems;
+
   const featuredQuery = useFeaturedQuotes();
   const publishedQuery = usePublishedQuotes();
 
-  const safeLimit = Math.min(Math.max(limit, 1), 4);
+  const quotes = useMemo<QuoteRecord[]>(() => {
+    if (initialItems) {
+      return [...initialItems].slice(0, safeLimit);
+    }
 
-  const quotes = useMemo(() => {
     const featuredQuotes = extractQuotes(featuredQuery.data?.data);
     const publishedQuotes = extractQuotes(publishedQuery.data?.data);
     return getUniqueQuotes(featuredQuotes, publishedQuotes, safeLimit);
-  }, [featuredQuery.data, publishedQuery.data, safeLimit]);
+  }, [initialItems, featuredQuery.data, publishedQuery.data, safeLimit]);
 
-  const isLoading = featuredQuery.isLoading && publishedQuery.isLoading;
+  const isLoading = shouldFetch && (featuredQuery.isLoading && publishedQuery.isLoading);
 
   if (isLoading) {
     return (
@@ -135,11 +164,11 @@ export function QuotePreviewSection({
         <div className={containerVariants({ size })}>
           {!hideHeader && (
             <div className="mb-12 flex w-full flex-col items-center justify-center space-y-3 text-center">
-              <div className="bg-surface-elevated/50 h-4 w-24 animate-pulse rounded-full" />
-              <div className="bg-surface-elevated/50 h-8 w-64 animate-pulse rounded-md" />
+              <Skeleton className="h-4 w-28 rounded-full" />
+              <Skeleton className="h-9 w-72 rounded-lg" />
             </div>
           )}
-          <BentoGrid className="grid w-full items-stretch justify-center gap-4 md:grid-cols-2 xl:grid-cols-4 w-full max-w-none">
+          <BentoGrid className="grid w-full items-stretch justify-center gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 max-w-none">
             {BENTO_LAYOUTS.map((layout, index) => (
               <BentoSkeletonCard key={index} className={layout} />
             ))}
@@ -149,77 +178,70 @@ export function QuotePreviewSection({
     );
   }
 
-  if (!quotes.length) {
-    return (
-      <section className={cn("relative isolate mx-auto w-full justify-center overflow-hidden", sectionVariants({ variant }))}>
-        <div className={containerVariants({ size })}>
-          {!hideHeader && (
-            <div className="flex w-full flex-col items-center justify-center text-center">
-              <PreviewSectionHeader
-                variant="center"
-                eyebrow="Leadership"
-                title="Words that shape the company"
-                description="Featured leadership quotes explain direction, culture, and delivery standards."
-                href="/quotes"
-                ctaLabel="All quotes"
-              />
-            </div>
-          )}
-          <div className="border-border bg-card/40 shadow-3xs mx-auto mt-12 flex w-full max-w-xl flex-col items-center justify-center rounded-none sm:rounded-lg border border-dashed px-6 py-16 text-center backdrop-blur-md">
-            <p className="text-muted-foreground text-xs font-semibold tracking-wide sm:text-sm">
-              <I18n>No leadership insights or quotes compiled yet.</I18n>
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  if (!quotes.length) return null;
 
   return (
     <section className={cn("relative isolate mx-auto w-full justify-center overflow-hidden", sectionVariants({ variant }))}>
       <div className={containerVariants({ size })}>
 
-        <div
-          aria-hidden="true"
-          className="bg-primary/5 pointer-events-none absolute top-16 -left-36 h-80 w-80 rounded-full blur-[130px]"
-        />
-        <div
-          aria-hidden="true"
-          className="bg-primary/5 pointer-events-none absolute -right-36 bottom-8 h-96 w-96 rounded-full blur-[155px]"
-        />
+        {/* GLOW DECORATIONS */}
+        {variant !== "minimal" && variant !== "brutalist" && (
+          <>
+            <div
+              aria-hidden="true"
+              className="bg-primary/5 pointer-events-none absolute top-16 -left-36 h-80 w-80 rounded-full blur-[130px]"
+            />
+            <div
+              aria-hidden="true"
+              className="bg-primary/5 pointer-events-none absolute -right-36 bottom-8 h-96 w-96 rounded-full blur-[155px]"
+            />
+          </>
+        )}
 
+        {/* HEADER */}
         {!hideHeader && (
-          <div className="mb-4 flex w-full flex-col items-center justify-center text-center">
+          <div className="mb-8 sm:mb-12 flex w-full flex-col items-center justify-center text-center">
             <ScrollReveal className="w-full">
               <PreviewSectionHeader
                 variant="center"
-                eyebrow="Leadership"
-                title="Words that shape the company"
-                description="Featured leadership quotes explain direction, culture, and delivery standards."
-                href="/quotes"
-                ctaLabel="All quotes"
+                eyebrow={eyebrow}
+                title={title}
+                description={description}
+                href={href}
+                ctaLabel={ctaLabel}
               />
             </ScrollReveal>
           </div>
         )}
 
-        {/* GRID STRUCTURE RE-BALANCED FOR MONITOR EDGE ACCURACY */}
-        <div className="mt-10 w-full overflow-hidden">
+        {/* BENTO GRID */}
+        <div className="w-full">
           <ScrollReveal className="w-full">
-            <BentoGrid className="mx-auto box-border grid w-full items-stretch justify-center gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-4 w-full max-w-none">
+            <BentoGrid className="mx-auto box-border grid w-full items-stretch justify-center gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 max-w-none">
               {quotes.map((quote, index) => (
                 <QuoteCard
-                  key={quote.id}
+                  key={quote.id ? String(quote.id) : index}
                   quote={quote}
+                  variant={
+                    variant === "glassmorphic"
+                      ? "glass"
+                      : variant === "gradient-glow"
+                        ? "gradient"
+                        : variant === "minimal"
+                          ? "minimal"
+                          : "default"
+                  }
+                  size={size === "lg" ? "lg" : size === "sm" ? "sm" : "md"}
                   className={cn(
-                    BENTO_LAYOUTS[index] || "min-h-[220px]",
-                    "border-border/50 from-card/80 to-card/40 shadow-3xs rounded-xl border bg-gradient-to-b backdrop-blur-md transition-all duration-300 w-full"
+                    BENTO_LAYOUTS[index] || "md:col-span-1 min-h-[180px]",
+                    "w-full"
                   )}
                 />
               ))}
             </BentoGrid>
           </ScrollReveal>
         </div>
+
       </div>
     </section>
   );

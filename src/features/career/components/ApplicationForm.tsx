@@ -53,9 +53,9 @@ export function ApplicationForm({ careerId }: ApplicationFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <label className="text-[10px] font-black tracking-widest uppercase text-muted-foreground ml-1">Full Name *</label>
+          <label className="text-xs font-black tracking-widest uppercase text-muted-foreground ml-1">Full Name *</label>
           <input
-            className="border-border/80 bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 h-10 block w-full rounded-none sm:rounded-sm border px-4 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2"
+            className="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 h-10 block w-full rounded-none sm:rounded-sm border px-4 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2"
             placeholder="Jane Doe"
             value={formData.name}
             onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
@@ -63,9 +63,9 @@ export function ApplicationForm({ careerId }: ApplicationFormProps) {
           />
         </div>
         <div className="space-y-2">
-          <label className="text-[10px] font-black tracking-widest uppercase text-muted-foreground ml-1">Email Address *</label>
+          <label className="text-xs font-black tracking-widest uppercase text-muted-foreground ml-1">Email Address *</label>
           <input
-            className="border-border/80 bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 h-10 block w-full rounded-none sm:rounded-sm border px-4 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2"
+            className="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 h-10 block w-full rounded-none sm:rounded-sm border px-4 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2"
             type="email"
             placeholder="jane@example.com"
             value={formData.email}
@@ -77,18 +77,18 @@ export function ApplicationForm({ careerId }: ApplicationFormProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <label className="text-[10px] font-black tracking-widest uppercase text-muted-foreground ml-1">Phone Number</label>
+          <label className="text-xs font-black tracking-widest uppercase text-muted-foreground ml-1">Phone Number</label>
           <input
-            className="border-border/80 bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 h-10 block w-full rounded-none sm:rounded-sm border px-4 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2"
+            className="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 h-10 block w-full rounded-none sm:rounded-sm border px-4 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2"
             placeholder="+880 1700-000000"
             value={formData.phone}
             onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
           />
         </div>
         <div className="space-y-2">
-          <label className="text-[10px] font-black tracking-widest uppercase text-muted-foreground ml-1">Resume / Portfolio URL *</label>
+          <label className="text-xs font-black tracking-widest uppercase text-muted-foreground ml-1">Resume / Portfolio URL *</label>
           <input
-            className="border-border/80 bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 h-10 block w-full rounded-none sm:rounded-sm border px-4 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2"
+            className="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 h-10 block w-full rounded-none sm:rounded-sm border px-4 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2"
             placeholder="https://github.com/janedoe"
             value={formData.resumeUrl}
             onChange={(e) => setFormData((p) => ({ ...p, resumeUrl: e.target.value }))}
@@ -98,9 +98,9 @@ export function ApplicationForm({ careerId }: ApplicationFormProps) {
       </div>
 
       <div className="space-y-2">
-        <label className="text-[10px] font-black tracking-widest uppercase text-muted-foreground ml-1">Cover Letter Tokens</label>
+        <label className="text-xs font-black tracking-widest uppercase text-muted-foreground ml-1">Cover Letter Tokens</label>
         <textarea
-          className="border-border/80 bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 block min-h-36 w-full rounded-none sm:rounded-sm border px-4 py-3 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2 resize-y"
+          className="border-border bg-background text-foreground placeholder:text-muted-foreground/60 focus:ring-primary/10 block min-h-36 w-full rounded-none sm:rounded-sm border px-4 py-3 text-xs font-medium shadow-2xs transition-all focus:outline-hidden focus:ring-2 resize-y"
           placeholder="Briefly state your core technical specializations and infrastructure accomplishments..."
           value={formData.coverLetter}
           onChange={(e) => setFormData((p) => ({ ...p, coverLetter: e.target.value }))}

@@ -56,7 +56,7 @@ export function PreviewSectionHeader({
       >
         {/* Eyebrow Badge */}
         {eyebrow && (
-          <div className="border-primary/20 bg-primary/10 text-primary inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-bold tracking-[0.22em] uppercase select-none">
+          <div className="border-primary/20 bg-primary/10 text-primary inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tracking-[0.22em] uppercase select-none">
             <span className="bg-primary h-1.5 w-1.5 rounded-full" />
             <span>{eyebrow}</span>
           </div>
@@ -101,7 +101,7 @@ export function PreviewSectionHeader({
         >
           <Link
             href={href} // 👈 TypeScript এখন নিশ্চিত যে এখানে href কখনো undefined হবে না
-            className="border-border/80 bg-muted/40 text-foreground shadow-3xs hover:border-primary/30 hover:text-primary hover:bg-background inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-bold tracking-wider uppercase transition-all duration-200 hover:-translate-y-0.5 hover:cursor-pointer"
+            className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-primary/30 hover:text-primary hover:bg-background inline-flex items-center gap-2 rounded-full border px-5 py-3 text-xs font-bold tracking-wider uppercase transition-all duration-200 hover:-translate-y-0.5 hover:cursor-pointer"
           >
             <span>{ctaLabel}</span>
             <ArrowRight className="h-3.5 w-3.5 stroke-[2.5]" />

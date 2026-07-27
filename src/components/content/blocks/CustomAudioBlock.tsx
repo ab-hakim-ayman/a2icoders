@@ -43,7 +43,7 @@ export const CustomAudioBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="group bg-card border-border/40 not-prose relative my-8 flex w-full flex-col items-center rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
+          className="group bg-card border-border not-prose relative my-8 flex w-full flex-col items-center rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
         >
           <div className="text-foreground mb-4 flex w-full items-center gap-2">
             <div className="bg-primary/10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
@@ -58,7 +58,7 @@ export const CustomAudioBlock = createReactBlockSpec(
 
           {}
           <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 transition-all duration-200 group-hover:opacity-100">
-            <div className="bg-background/90 border-border/50 flex items-center gap-1 rounded-none sm:rounded-lg border p-1.5 shadow-md backdrop-blur-md">
+            <div className="bg-background/90 border-border flex items-center gap-1 rounded-none sm:rounded-lg border p-1.5 shadow-md backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => {

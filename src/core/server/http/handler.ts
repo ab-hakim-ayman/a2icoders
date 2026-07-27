@@ -1,5 +1,3 @@
-import I18n from "@/shared/components/I18n";
-
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "./errors";
@@ -24,9 +22,9 @@ export function withErrorHandler<T = unknown, C = unknown>(
 
       const statusCode =
         typeof result === "object" &&
-        result !== null &&
-        "statusCode" in result &&
-        typeof result.statusCode === "number"
+          result !== null &&
+          "statusCode" in result &&
+          typeof result.statusCode === "number"
           ? result.statusCode
           : 200;
 

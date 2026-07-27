@@ -36,7 +36,7 @@ export default function Home() {
         </div>
         <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
           <a
-            className="bg-foreground text-background flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 transition-colors hover:bg-[#383838] md:w-[158px] dark:hover:bg-[#ccc]"
+            className="bg-foreground text-background hover:bg-accent hover:text-accent-foreground flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 transition-colors md:w-40"
             href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
             target="_blank"
             rel="noopener noreferrer"
@@ -51,7 +51,7 @@ export default function Home() {
             Deploy Now
           </a>
           <a
-            className="border-border-strong/[.08] /[.145] flex h-12 w-full items-center justify-center rounded-full border border-solid px-5 transition-colors hover:border-transparent hover:bg-black/[.04] md:w-[158px] dark:hover:bg-[#1a1a1a]"
+            className="border-border hover:bg-accent hover:text-accent-foreground flex h-12 w-full items-center justify-center rounded-full border px-5 transition-colors md:w-40"
             href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
             target="_blank"
             rel="noopener noreferrer"

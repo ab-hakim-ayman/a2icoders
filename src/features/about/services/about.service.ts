@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { aboutRepository } from "../repositories/about.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { CreateAboutPayload, UpdateAboutPayload, AboutQueryValidated } from "../types/about.types";
 
 export const aboutService = {
@@ -148,13 +148,7 @@ export const aboutService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await aboutRepository.findById(id);
     if (!existing) throw AppError.notFound("About section not found");
-
-    const result = await aboutRepository.update(id, {
-      status: "ARCHIVED",
-      archivedAt: new Date(),
-      ...(actorId ? { updatedBy: { connect: { id: actorId } } } : {}),
-    });
-
+    const result = await aboutRepository.hardDelete(id);
     await bumpPublicCacheVersion("abouts");
     return result;
   },

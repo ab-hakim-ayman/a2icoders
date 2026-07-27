@@ -1,41 +1,55 @@
 "use client";
+
+import { useEffect, useMemo } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
+import { AlertCircle } from "lucide-react";
+
 import { ContentEditorDynamic as ContentEditor } from "@/components/content/ContentEditorDynamic";
 import type { RichContentDocument } from "@/components/content/types";
 import { MediaUploader } from "@/components/media/MediaUploader";
 import { useCategories } from "@/features/category";
 import { useTags } from "@/features/tag";
-import { MultiSelect } from "@/shared/components";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
-import type { z } from "zod";
-import { CreateBlogSchema } from "../schemas/blog.schema";
+import { MultiSelect, Select } from "@/shared/components";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
+
+import { CreateBlogSchema } from "../schemas/blog.schema";
 import { Blog, CreateBlogPayload } from "../types/blog.types";
 
+import { SelectOption } from "@/shared/components/Select";
+
 interface BlogFormProps {
-  initialData?: Blog;
-  onSubmit: (data: any) => Promise<void> | void;
-  [key: string]: any;
+  initialData?: Blog & {
+    categories?: { id: string; title: string }[];
+    tags?: { id: string; title: string }[];
+  };
+  onSubmit: (data: CreateBlogPayload) => Promise<void> | void;
+  isSubmitting?: boolean;
+  categoryOptions?: SelectOption[];
+  tagOptions?: SelectOption[];
 }
 
-export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFormProps) {
-  const { data: categoriesData } = useCategories({ limit: 100 });
-  const { data: tagsData } = useTags({ limit: 100 });
+export function BlogForm({
+  initialData,
+  onSubmit,
+  isSubmitting = false,
+  categoryOptions: externalCategoryOptions,
+  tagOptions: externalTagOptions,
+}: BlogFormProps) {
+  // 🟢 Prisma Schema অনুযায়ী Category-র scope "BLOG" দিয়ে ফিল্টার করে ফেচিং
+  const { data: categoriesData } = useCategories(
+    externalCategoryOptions ? undefined : { scope: "BLOG", limit: 100 }
+  );
+  const { data: tagsData } = useTags(
+    externalTagOptions ? undefined : { limit: 100 }
+  );
 
   const {
     register,
@@ -91,21 +105,31 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
     await onSubmit(data);
   };
 
-  const categoryOptions =
-    categoriesData?.data?.data?.map((cat) => ({
-      label: cat.title,
-      value: cat.id,
-    })) || [];
-  const tagOptions =
-    tagsData?.data?.data?.map((tag) => ({
-      label: tag.title,
-      value: tag.id,
-    })) || [];
+  // 🎯 Safe Extraction: external prop থাকলে সেটি নিবে, নয়তো API Data safe parse করবে
+  const categoryOptions: SelectOption[] = useMemo(() => {
+    if (externalCategoryOptions) return externalCategoryOptions;
+    const items = Array.isArray(categoriesData)
+      ? categoriesData
+      : (categoriesData as any)?.data?.data || (categoriesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((cat: any) => ({ label: cat.title, value: cat.id }))
+      : [];
+  }, [externalCategoryOptions, categoriesData]);
+
+  const tagOptions: SelectOption[] = useMemo(() => {
+    if (externalTagOptions) return externalTagOptions;
+    const items = Array.isArray(tagsData)
+      ? tagsData
+      : (tagsData as any)?.data?.data || (tagsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((tag: any) => ({ label: tag.title, value: tag.id }))
+      : [];
+  }, [externalTagOptions, tagsData]);
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom space-y-6">
-      {}
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      {/* 🟢 ১. বেসিক ইনফরমেশন সেকশন */}
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -143,22 +167,15 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-lg">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-lg">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-lg">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    options={[
+                      { label: "Draft", value: "DRAFT" },
+                      { label: "Published", value: "PUBLISHED" },
+                      { label: "Archived", value: "ARCHIVED" },
+                    ]}
+                  />
                 )}
               />
               {errors.status && (
@@ -214,7 +231,7 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
             </div>
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -241,12 +258,12 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
             />
           </div>
 
-          {}
-          <div className="border-border/50 space-y-2 border-t pt-5">
+          {/* Rich Content Editor */}
+          <div className="border-border space-y-2 border-t pt-5">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
               <I18n>Content Required</I18n>
             </label>
-            <div className="border-border/50 bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
+            <div className="border-border bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
               <Controller
                 control={control}
                 name="contentJson"
@@ -269,8 +286,8 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
         </CardContent>
       </Card>
 
-      {}
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      {/* 🟢 ২. মিডিয়া আপলোড সেকশন */}
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
           <Controller
             control={control}
@@ -367,11 +384,11 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
         </CardContent>
       </Card>
 
-      {}
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      {/* 🟢 ৩. এসইও সেকশন */}
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-4 p-6">
-          <h3 className="text-foreground border-border/50 border-b pb-2 text-base font-bold">
-            <I18n>Seo Title</I18n>
+          <h3 className="text-foreground border-border border-b pb-2 text-base font-bold">
+            <I18n>SEO Settings</I18n>
           </h3>
           <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
@@ -397,7 +414,7 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
         </CardContent>
       </Card>
 
-      {}
+      {/* 🟢 ৪. এরর নোটিফিকেশন ও অ্যাকশন বাটন */}
       <div className="flex flex-col gap-4 pt-4">
         {Object.keys(errors).length > 0 && (
           <Alert
@@ -412,12 +429,12 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>
@@ -426,7 +443,7 @@ export function BlogForm({ initialData, onSubmit, isSubmitting = false }: BlogFo
             disabled={isSubmitting}
             className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 cursor-pointer rounded-xl px-6 font-semibold shadow-sm transition-all"
           >
-            {isSubmitting ? "Saving" : <I18n>Save Blog</I18n>}
+            {isSubmitting ? "Saving..." : <I18n>Save Blog</I18n>}
           </Button>
         </div>
       </div>

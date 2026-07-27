@@ -1,11 +1,39 @@
 import prisma from "@/core/server/prisma";
 import { Prisma } from "@prisma/client";
+import { cleanupMediaAttachmentsForEntity } from "@/shared/utils/media-cleanup";
 import { TagQueryValidated } from "../types/tag.types";
 
+const relationSummary = { select: { id: true, title: true, slug: true } };
+
 const tagInclude = {
-  createdBy: { select: { id: true, name: true, email: true } },
-  updatedBy: { select: { id: true, name: true, email: true } },
-  _count: { select: { blogs: true } },
+  createdBy: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      avatar: true,
+      role: true,
+      status: true,
+      profile: { select: { fullName: true, headline: true, avatar: true, designation: true } },
+    },
+  },
+  updatedBy: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      avatar: true,
+      role: true,
+      status: true,
+      profile: { select: { fullName: true, headline: true, avatar: true, designation: true } },
+    },
+  },
+  blogs: { select: { id: true, title: true, slug: true } },
+  projects: { select: { id: true, title: true, slug: true } },
+  services: { select: { id: true, title: true, slug: true } },
+  caseStudies: { select: { id: true, title: true, slug: true } },
+  technologies: { select: { id: true, title: true } },
+  skills: { select: { id: true, title: true } },
 } as const;
 
 export const tagRepository = {
@@ -76,6 +104,12 @@ export const tagRepository = {
     return prisma.tag.update({
       where: { id },
       data: { status: "ARCHIVED", archivedAt: new Date(), publishedAt: null },
+    });
+  },
+  async hardDelete(id: string) {
+    return prisma.$transaction(async (tx) => {
+      await cleanupMediaAttachmentsForEntity(tx, "tag", id);
+      return tx.tag.delete({ where: { id } });
     });
   },
 };

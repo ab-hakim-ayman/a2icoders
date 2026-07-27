@@ -1,11 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useMemo, useEffect } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { MediaUploader } from "@/components/media/MediaUploader";
-import { MultiSelect } from "@/shared/components";
-import type { ApiResponse, PaginatedResponse } from "@/shared/types";
+import { MultiSelect, Select } from "@/shared/components";
 import { CreateServiceSchema } from "../schemas/service.schema";
 import { ContentEditorDynamic as ContentEditor } from "@/components/content/ContentEditorDynamic";
 
@@ -14,60 +13,47 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { Service, CreateServicePayload } from "../types/service.types";
-
-type SelectOption = {
-  label: string;
-  value: string;
-};
-
-type NamedEntity = {
-  id: string;
-  title: string;
-};
-
-type AuthorEntity = {
-  id: string;
-  authorName: string;
-};
-
-type TitledEntity = {
-  id: string;
-  title: string;
-};
-
-type QuestionEntity = {
-  id: string;
-  question: string;
-};
-
-type RelationResponse<T> = ApiResponse<T[] | PaginatedResponse<T>>;
-
-function extractCollection<T>(response: RelationResponse<T> | null): T[] {
-  if (!response?.data) {
-    return [];
-  }
-
-  return Array.isArray(response.data) ? response.data : response.data.data;
-}
+import { useCategories } from "@/features/category";
+import { useTechnologies } from "@/features/technology";
+import { useServices } from "@/features/service";
+import { useFaqs } from "@/features/faq";
+import { useTestimonials } from "@/features/testimonial";
+import { useIndustries } from "@/features/industry";
+import { useSpecializations } from "@/features/specialization";
+import { useTags } from "@/features/tag";
+import { SelectOption } from "@/shared/components/Select";
 
 interface ServiceFormProps {
   initialData?: Service;
-  onSubmit: (data: any) => Promise<void> | void;
-  [key: string]: any;
+  onSubmit: (data: CreateServicePayload) => Promise<void> | void;
+  isSubmitting?: boolean;
+  categoryOptions?: SelectOption[];
+  tagOptions?: SelectOption[];
+  industryOptions?: SelectOption[];
+  technologyOptions?: SelectOption[];
+  projectOptions?: SelectOption[];
+  faqOptions?: SelectOption[];
+  testimonialOptions?: SelectOption[];
+  specializationOptions?: SelectOption[];
 }
 
-export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: ServiceFormProps) {
+export function ServiceForm({
+  initialData,
+  onSubmit,
+  isSubmitting = false,
+  categoryOptions: externalCategoryOptions,
+  tagOptions: externalTagOptions,
+  industryOptions: externalIndustryOptions,
+  technologyOptions: externalTechnologyOptions,
+  projectOptions: externalProjectOptions,
+  faqOptions: externalFaqOptions,
+  testimonialOptions: externalTestimonialOptions,
+  specializationOptions: externalSpecializationOptions,
+}: ServiceFormProps) {
   const {
     register,
     control,
@@ -104,100 +90,26 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: Ser
     },
   });
 
-  const [industryOptions, setIndustryOptions] = useState<SelectOption[]>([]);
-  const [technologyOptions, setTechOptions] = useState<SelectOption[]>([]);
-  const [projectOptions, setProjectOptions] = useState<SelectOption[]>([]);
-  const [faqOptions, setFaqOptions] = useState<SelectOption[]>([]);
-  const [testimonialOptions, setTestimonialOptions] = useState<SelectOption[]>([]);
-  const [categoryOptions, setCategoryOptions] = useState<SelectOption[]>([]);
-  const [tagOptions, setTagOptions] = useState<SelectOption[]>([]);
-  const [specializationOptions, setSpecializationOptions] = useState<SelectOption[]>([]);
-
-  useEffect(() => {
-    const fetchRelations = async () => {
-      try {
-        const [indRes, techRes, projRes, faqRes, testRes, catRes, tagRes, specRes] =
-          await Promise.all([
-            fetch("/api/admin/industries?limit=100").then(
-              (res) => res.json() as Promise<RelationResponse<NamedEntity>>
-            ),
-            fetch("/api/admin/technologies?limit=100").then(
-              (res) => res.json() as Promise<RelationResponse<NamedEntity>>
-            ),
-            fetch("/api/admin/projects?limit=100").then(
-              (res) => res.json() as Promise<RelationResponse<TitledEntity>>
-            ),
-            fetch("/api/admin/faqs?limit=100").then(
-              (res) => res.json() as Promise<RelationResponse<QuestionEntity>>
-            ),
-            fetch("/api/admin/testimonials?limit=100").then(
-              (res) => res.json() as Promise<RelationResponse<AuthorEntity>>
-            ),
-            fetch("/api/admin/categories?limit=100").then(
-              (res) => res.json() as Promise<RelationResponse<NamedEntity>>
-            ),
-            fetch("/api/admin/tags?limit=100").then(
-              (res) => res.json() as Promise<RelationResponse<NamedEntity>>
-            ),
-            fetch("/api/admin/specializations?limit=100").then(
-              (res) => res.json() as Promise<RelationResponse<NamedEntity>>
-            ),
-          ]);
-
-        setIndustryOptions(
-          extractCollection(indRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setTechOptions(
-          extractCollection(techRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setProjectOptions(
-          extractCollection(projRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setFaqOptions(
-          extractCollection(faqRes).map((item) => ({
-            label: item.question,
-            value: item.id,
-          }))
-        );
-        setTestimonialOptions(
-          extractCollection(testRes).map((item) => ({
-            label: item.authorName,
-            value: item.id,
-          }))
-        );
-        setCategoryOptions(
-          extractCollection(catRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setTagOptions(
-          extractCollection(tagRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setSpecializationOptions(
-          extractCollection(specRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-      } catch (err) {
-        console.error("Failed to load select options", err);
-      }
-    };
-    fetchRelations();
-  }, []);
+  const { data: categoriesData } = useCategories(
+    externalCategoryOptions ? undefined : { scope: "SERVICE", limit: 100 }
+  );
+  const { data: tagsData } = useTags(externalTagOptions ? undefined : { limit: 100 });
+  const { data: industriesData } = useIndustries(
+    externalIndustryOptions ? undefined : { limit: 100 }
+  );
+  const { data: technologiesData } = useTechnologies(
+    externalTechnologyOptions ? undefined : { limit: 100 }
+  );
+  const { data: projectsData } = useServices(
+    externalProjectOptions ? undefined : { limit: 100 }
+  );
+  const { data: faqsData } = useFaqs(externalFaqOptions ? undefined : { limit: 100 });
+  const { data: testimonialsData } = useTestimonials(
+    externalTestimonialOptions ? undefined : { limit: 100 }
+  );
+  const { data: specializationsData } = useSpecializations(
+    externalSpecializationOptions ? undefined : { limit: 100 }
+  );
 
   const generateSlug = (title: string) =>
     title
@@ -223,10 +135,90 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: Ser
     await onSubmit(data);
   };
 
+  const categoryOptions: SelectOption[] = useMemo(() => {
+    if (externalCategoryOptions) return externalCategoryOptions;
+    const items = Array.isArray(categoriesData)
+      ? categoriesData
+      : (categoriesData as any)?.data?.data || (categoriesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalCategoryOptions, categoriesData]);
+
+  const tagOptions: SelectOption[] = useMemo(() => {
+    if (externalTagOptions) return externalTagOptions;
+    const items = Array.isArray(tagsData)
+      ? tagsData
+      : (tagsData as any)?.data?.data || (tagsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalTagOptions, tagsData]);
+
+  const industryOptions: SelectOption[] = useMemo(() => {
+    if (externalIndustryOptions) return externalIndustryOptions;
+    const items = Array.isArray(industriesData)
+      ? industriesData
+      : (industriesData as any)?.data?.data || (industriesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalIndustryOptions, industriesData]);
+
+  const technologyOptions: SelectOption[] = useMemo(() => {
+    if (externalTechnologyOptions) return externalTechnologyOptions;
+    const items = Array.isArray(technologiesData)
+      ? technologiesData
+      : (technologiesData as any)?.data?.data || (technologiesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalTechnologyOptions, technologiesData]);
+
+  const projectOptions: SelectOption[] = useMemo(() => {
+    if (externalProjectOptions) return externalProjectOptions;
+    const items = Array.isArray(projectsData)
+      ? projectsData
+      : (projectsData as any)?.data?.data || (projectsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalProjectOptions, projectsData]);
+
+  const faqOptions: SelectOption[] = useMemo(() => {
+    if (externalFaqOptions) return externalFaqOptions;
+    const items = Array.isArray(faqsData)
+      ? faqsData
+      : (faqsData as any)?.data?.data || (faqsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.question, value: item.id }))
+      : [];
+  }, [externalFaqOptions, faqsData]);
+
+  const testimonialOptions: SelectOption[] = useMemo(() => {
+    if (externalTestimonialOptions) return externalTestimonialOptions;
+    const items = Array.isArray(testimonialsData)
+      ? testimonialsData
+      : (testimonialsData as any)?.data?.data || (testimonialsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.authorName, value: item.id }))
+      : [];
+  }, [externalTestimonialOptions, testimonialsData]);
+
+  const specializationOptions: SelectOption[] = useMemo(() => {
+    if (externalSpecializationOptions) return externalSpecializationOptions;
+    const items = Array.isArray(specializationsData)
+      ? specializationsData
+      : (specializationsData as any)?.data?.data || (specializationsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalSpecializationOptions, specializationsData]);
+
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom space-y-6">
       {}
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -273,22 +265,11 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: Ser
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-sm border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-xs">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-xs">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-xs">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
               {errors.status && (
@@ -482,7 +463,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: Ser
             )}
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -508,7 +489,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: Ser
               </>{" "}
               *
             </label>
-            <div className="border-border/50 bg-muted/20 overflow-hidden rounded-none border p-1 sm:rounded-lg">
+            <div className="border-border bg-muted/20 overflow-hidden rounded-none border p-1 sm:rounded-lg">
               <Controller
                 control={control}
                 name="contentJson"
@@ -526,7 +507,7 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: Ser
       </Card>
 
       {}
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
           <Controller
             control={control}
@@ -639,9 +620,9 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: Ser
       </Card>
 
       {}
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-4 p-6">
-          <h3 className="text-foreground border-border/50 border-b pb-2 text-base font-bold">
+          <h3 className="text-foreground border-border border-b pb-2 text-base font-bold">
             <>
               <I18n>Seo Title</I18n>
             </>
@@ -689,12 +670,12 @@ export function ServiceForm({ initialData, onSubmit, isSubmitting = false }: Ser
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
           >
             <>
               <I18n>Cancel</I18n>

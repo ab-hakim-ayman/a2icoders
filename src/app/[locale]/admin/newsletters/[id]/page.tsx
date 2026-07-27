@@ -37,10 +37,18 @@ export default async function ViewNewsletterPage({ params }: PageProps) {
     ["Unsubscribed", sub.unsubscribedAt ? new Date(sub.unsubscribedAt).toLocaleString() : "N/A"],
     ["Created", new Date(sub.createdAt).toLocaleString()],
     ["Updated", new Date(sub.updatedAt).toLocaleString()],
+    ["Unsubscribe Token", sub.unsubscribeToken || "N/A"],
+    [
+      "Token Expires",
+      sub.unsubscribeTokenExpiresAt
+        ? new Date(sub.unsubscribeTokenExpiresAt).toLocaleString()
+        : "N/A",
+    ],
+    ["Archived At", sub.archivedAt ? new Date(sub.archivedAt).toLocaleString() : "N/A"],
   ];
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Mail}
         eyebrow={<I18n>Subscriber Details</I18n>}
@@ -49,7 +57,7 @@ export default async function ViewNewsletterPage({ params }: PageProps) {
           <>
             <Link
               href="/admin/newsletters"
-              className="border-border/80 bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 shadow-sm"
+              className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 shadow-sm"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               <I18n>Back</I18n>
@@ -61,10 +69,10 @@ export default async function ViewNewsletterPage({ params }: PageProps) {
             <span
               className={
                 sub.status === "SUBSCRIBED"
-                  ? "bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium"
+                  ? "bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
                   : sub.status === "ARCHIVED"
-                    ? "bg-muted text-muted-foreground border-border inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium"
-                    : "bg-warning/10 text-warning border-warning/20 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium"
+                    ? "bg-muted text-muted-foreground border-border inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
+                    : "bg-warning/10 text-warning border-warning/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
               }
             >
               {sub.status === "SUBSCRIBED"
@@ -79,6 +87,7 @@ export default async function ViewNewsletterPage({ params }: PageProps) {
 
       <RecordMetadataCard
         title="Overview"
+        cols={2}
         items={meta.map(([label, value]) => ({ label, value }))}
       />
     </div>

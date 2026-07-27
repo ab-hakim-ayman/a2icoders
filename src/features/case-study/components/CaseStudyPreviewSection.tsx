@@ -19,7 +19,7 @@ const sectionVariants = cva(
       variant: {
         classic: "bg-background text-foreground border-border shadow-2xs",
         glassmorphic:
-          "bg-background/80 text-foreground backdrop-blur-md border-border/60 shadow-xs",
+          "bg-background/80 text-foreground backdrop-blur-md border-border shadow-xs",
         minimal: "bg-transparent text-foreground border-0 shadow-none py-0",
       },
     },
@@ -367,18 +367,18 @@ export function CaseStudyPreviewSection({
                 />
               ) : (
                 <div className="bg-surface-elevated text-foreground absolute inset-0 flex items-center justify-center select-none">
-                  <span className="text-muted-foreground/50 text-[10px] font-black tracking-[0.2em]">
+                  <span className="text-muted-foreground/50 text-xs font-black tracking-[0.2em]">
                     <I18n>A2I CODERS</I18n>
                   </span>
                 </div>
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-4">
-                <span className="text-background rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[9px] font-bold tracking-wider uppercase backdrop-blur-xs">
+                <span className="text-background rounded-full border border-white/20 bg-black/30 px-3 py-1 text-xs font-bold tracking-wider uppercase backdrop-blur-xs">
                   {displayedCaseStudy.isFeatured ? "Featured" : "Standard"}
                 </span>
                 {displayedCaseStudy.project?.client?.title && (
-                  <span className="text-background/90 max-w-28 truncate rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[10px] font-semibold backdrop-blur-xs">
+                  <span className="text-background/90 max-w-28 truncate rounded-full border border-white/20 bg-black/30 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
                     {displayedCaseStudy.project.client.title}
                   </span>
                 )}
@@ -447,11 +447,11 @@ export function CaseStudyPreviewSection({
               )}
             >
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="border-border bg-surface-elevated text-foreground rounded-full border px-2.5 py-1 text-[9px] font-bold tracking-wider uppercase">
+                <span className="border-border bg-surface-elevated text-foreground rounded-full border px-3 py-1 text-xs font-bold tracking-wider uppercase">
                   {displayedCaseStudy.project?.industry?.title || "Case Study"}
                 </span>
                 {displayedCaseStudy.project?.technologies?.[0] && (
-                  <span className="bg-primary/10 text-primary rounded-full px-2.5 py-1 text-[9px] font-bold tracking-wider uppercase">
+                  <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase">
                     {displayedCaseStudy.project.technologies[0].title}
                   </span>
                 )}
@@ -478,7 +478,7 @@ export function CaseStudyPreviewSection({
                   {displayedCaseStudy.project?.technologies?.slice(1, 6).map((tech) => (
                     <span
                       key={tech.id}
-                      className="border-border/70 bg-surface-elevated/60 text-foreground rounded-full border px-2.5 py-0.5 text-[10px] font-medium"
+                      className="border-border bg-surface-elevated/60 text-foreground rounded-full border px-3 py-0.5 text-xs font-medium"
                     >
                       {tech.title}
                     </span>

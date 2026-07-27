@@ -109,19 +109,19 @@ export function Pagination({
       if (isGlow)
         return "bg-primary text-primary-foreground font-bold shadow-sm shadow-primary/40 border-transparent pointer-events-none";
       if (isGlass)
-        return "bg-card/20 text-foreground border border-border/40 backdrop-blur-md font-bold pointer-events-none";
+        return "bg-card/20 text-foreground border border-border backdrop-blur-md font-bold pointer-events-none";
       return "bg-primary text-primary-foreground font-bold border-transparent shadow-xs pointer-events-none";
     }
 
     if (isBrutalist)
       return "bg-card border-2 border-border-strong rounded-none shadow-md font-mono text-foreground hover:bg-muted hover:-translate-y-0.5 active:translate-y-0 cursor-pointer";
     if (isGlass)
-      return "bg-card/5 /30 border border-border/40 text-muted-foreground hover:text-foreground hover:bg-card/10 backdrop-blur-xs cursor-pointer";
+      return "bg-card/5 /30 border border-border text-muted-foreground hover:text-foreground hover:bg-card/10 backdrop-blur-xs cursor-pointer";
     if (isGlow)
       return "bg-foreground/80 border border-border text-muted-foreground hover:text-background hover:border-border shadow-inner cursor-pointer";
     if (isMinimal)
       return "bg-transparent border-transparent shadow-none text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer";
-    return "bg-card border border-border/80 text-foreground shadow-2xs hover:-translate-y-0.5 hover:border-primary/30 hover:bg-muted hover:text-primary transition-all duration-200 cursor-pointer";
+    return "bg-card border border-border text-foreground shadow-2xs hover:-translate-y-0.5 hover:border-primary/30 hover:bg-muted hover:text-primary transition-all duration-200 cursor-pointer";
   };
 
   return (
@@ -158,7 +158,7 @@ export function Pagination({
                 sizeClasses[size],
                 getDynamicStyles(false),
                 isMinimal
-                  ? "border-border/50 text-foreground flex w-auto items-center gap-1 rounded-xl border px-3"
+                  ? "border-border text-foreground flex w-auto items-center gap-1 rounded-xl border px-3"
                   : (disabled || currentPage === 1) && "pointer-events-none opacity-35"
               )}
               aria-label="Previous Page"
@@ -178,7 +178,7 @@ export function Pagination({
           <>
             {isMinimal ? (
               <PaginationItem>
-                <div className="border-border/60 bg-muted/30 text-foreground/90 rounded-full border px-3 py-1.5 text-xs font-bold tracking-tight shadow-2xs">
+                <div className="border-border bg-muted/30 text-foreground/90 rounded-full border px-3 py-2 text-xs font-bold tracking-tight shadow-2xs">
                   <span className="bg-primary mr-1.5 inline-flex h-1.5 w-1.5 animate-pulse rounded-full" />
                   <I18n>Page</I18n> <span className="text-primary font-black">{currentPage}</span>{" "}
                   <I18n>of</I18n> {totalPages}
@@ -228,7 +228,7 @@ export function Pagination({
                 sizeClasses[size],
                 getDynamicStyles(false),
                 isMinimal
-                  ? "border-border/50 text-foreground flex w-auto items-center gap-1 rounded-xl border px-3"
+                  ? "border-border text-foreground flex w-auto items-center gap-1 rounded-xl border px-3"
                   : (disabled || currentPage === totalPages) && "pointer-events-none opacity-35"
               )}
               aria-label="Next Page"

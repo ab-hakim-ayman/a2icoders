@@ -1,7 +1,7 @@
 import I18n from "@/shared/components/I18n";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { teamRepository } from "../repositories/team.repository";
 import { CreateTeamPayload, UpdateTeamPayload, TeamQueryValidated } from "../types/team.types";
 
@@ -124,19 +124,7 @@ export const teamService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await teamRepository.findById(id);
     if (!existing) throw AppError.notFound("Team not found");
-    if (actorId) {
-      await teamRepository.update(id, { updatedBy: { connect: { id: actorId } } });
-    }
-    const result = await teamRepository.softDelete(id);
-    await syncMediaAttachments(
-      "team",
-      result.id,
-      [
-        { fieldName: "heroImage", value: null, usageType: "BANNER" },
-        { fieldName: "ogImage", value: null, usageType: "OTHER" },
-      ],
-      actorId
-    );
+    const result = await teamRepository.hardDelete(id);
     await bumpPublicCacheVersion("teams");
     return result;
   },

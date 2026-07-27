@@ -1,7 +1,7 @@
 import I18n from "@/shared/components/I18n";
 
 import { Prisma } from "@prisma/client";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { blogRepository } from "../repositories/blog.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
@@ -213,11 +213,7 @@ export const blogService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await blogRepository.findById(id);
     if (!existing) throw AppError.notFound("Blog not found");
-    const result = await blogRepository.update(id, {
-      archivedAt: new Date(),
-      status: "ARCHIVED",
-      ...(actorId ? { updatedBy: { connect: { id: actorId } } } : {}),
-    });
+    const result = await blogRepository.hardDelete(id);
     await bumpPublicCacheVersion("blogs");
     return result;
   },

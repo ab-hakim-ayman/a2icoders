@@ -28,7 +28,7 @@ export function FaqAccordion({ items, allowMultiple = false }: FaqAccordionProps
           <Accordion.Header className="flex">
             <Accordion.Trigger className="group/trigger flex w-full items-center justify-between gap-4 p-6 text-left focus:outline-hidden">
               <h4 className="text-foreground pr-8 text-lg font-semibold">{item.question}</h4>
-              <div className="border-border/50 bg-background text-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-transform duration-300 ease-in-out group-data-[state=open]:rotate-45 group-aria-expanded/trigger:rotate-45">
+              <div className="border-border bg-background text-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-transform duration-300 ease-in-out group-data-[state=open]:rotate-45 group-aria-expanded/trigger:rotate-45">
                 <Plus className="h-5 w-5" />
               </div>
             </Accordion.Trigger>

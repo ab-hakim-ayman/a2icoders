@@ -1,5 +1,6 @@
 import prisma from "@/core/server/prisma";
 import { Prisma } from "@prisma/client";
+import { cleanupMediaAttachmentsForEntity } from "@/shared/utils/media-cleanup";
 import { SpecializationQueryValidated } from "../types/specialization.types";
 
 const auditUserSelect = {
@@ -94,6 +95,12 @@ export const specializationRepository = {
         archivedAt: new Date(),
         publishedAt: null,
       },
+    });
+  },
+  async hardDelete(id: string) {
+    return prisma.$transaction(async (tx) => {
+      await cleanupMediaAttachmentsForEntity(tx, "specialization", id);
+      return tx.specialization.delete({ where: { id } });
     });
   },
 };

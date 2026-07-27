@@ -2,7 +2,11 @@ import I18n from "@/shared/components/I18n";
 import { Prisma } from "@prisma/client";
 import { contactRepository } from "../repositories/contact.repository";
 import { AppError } from "@/core/server/http/errors";
-import { CreateContactPayload, UpdateContactPayload, ContactQueryValidated } from "../types/contact.types";
+import {
+  CreateContactPayload,
+  UpdateContactPayload,
+  ContactQueryValidated,
+} from "../types/contact.types";
 
 export const contactService = {
   async getAll(params: ContactQueryValidated) {
@@ -45,7 +49,6 @@ export const contactService = {
   async delete(id: string) {
     const existing = await contactRepository.findById(id);
     if (!existing) throw AppError.notFound("Contact message not found");
-
-    return contactRepository.softDelete(id);
+    return contactRepository.hardDelete(id);
   },
 };

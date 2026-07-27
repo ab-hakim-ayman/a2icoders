@@ -20,8 +20,8 @@ export default function CreateServicePage() {
   };
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
-      {}
+    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
+      { }
       <AdminPageHeader
         icon={Wrench}
         eyebrow={<I18n>Create Record</I18n>}
@@ -49,7 +49,7 @@ export default function CreateServicePage() {
         }
       />
 
-      {}
+      { }
       <div className="ui-admin-muted-panel ui-card-hover mb-6 flex items-center gap-3">
         <Wrench className="text-primary/80 h-4 w-4 shrink-0" />
         <span>
@@ -60,7 +60,7 @@ export default function CreateServicePage() {
         </span>
       </div>
 
-      {}
+      { }
       <div className="ui-admin-section ui-card-hover">
         <ServiceForm onSubmit={handleSubmit} isSubmitting={createService.isPending} />
       </div>

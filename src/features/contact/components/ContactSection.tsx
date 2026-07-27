@@ -19,26 +19,26 @@ const sectionVariants = cva("w-full transition-all duration-300 ease-in-out py-1
 });
 
 const badgeVariants = cva(
-  "text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-1 inline-block select-none mb-4",
+  "text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 inline-block select-none mb-4",
   {
     variants: {
       variant: {
         classic: "text-muted-foreground bg-surface-elevated rounded-md",
         glassmorphic:
-          "text-muted-foreground bg-card/60 /40 border border-border/40 /40 rounded-full",
+          "text-muted-foreground bg-card/60 /40 border border-border /40 rounded-full",
         brutalist: "text-foreground bg-card border-2 border-border-strong rounded-none font-mono",
       },
     },
   }
 );
 
-const cardVariants = cva("flex flex-col justify-between p-5 transition-all", {
+const cardVariants = cva("flex flex-col justify-between p-6 transition-all", {
   variants: {
     variant: {
       classic:
-        "rounded-xl border border-border/60 bg-surface-elevated/40 hover:border-border hover:bg-surface-elevated/80 shadow-2xs",
+        "rounded-xl border border-border bg-surface-elevated/40 hover:border-border hover:bg-surface-elevated/80 shadow-2xs",
       glassmorphic:
-        "rounded-xl border border-border/40 bg-card/40 backdrop-blur-md hover:bg-card/60 hover:border-border shadow-sm",
+        "rounded-xl border border-border bg-card/40 backdrop-blur-md hover:bg-card/60 hover:border-border shadow-sm",
       brutalist:
         "rounded-none border-2 border-border-strong bg-card font-mono shadow-brand hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brand dark:hover:shadow-[6px_6px_0px_0px_#fff]",
     },
@@ -179,13 +179,13 @@ export async function ContactSection({ variant = "classic" }: ContactSectionProp
                         "bg-background flex h-8 w-8 items-center justify-center transition-colors",
                         isBrutalist
                           ? "text-foreground border-border-strong rounded-none border-2"
-                          : "border-border/60 text-muted-foreground /60 rounded-lg border"
+                          : "border-border text-muted-foreground /60 rounded-lg border"
                       )}
                     >
                       <Icon className="h-4 w-4" />
                     </span>
                     <div className="mt-4 min-w-0">
-                      <span className="text-muted-foreground block text-[9px] font-bold tracking-wider uppercase select-none">
+                      <span className="text-muted-foreground block text-xs font-bold tracking-wider uppercase select-none">
                         {item.label}
                       </span>
                       <span className="text-foreground mt-0.5 block truncate text-xs font-semibold">
@@ -205,7 +205,7 @@ export async function ContactSection({ variant = "classic" }: ContactSectionProp
               "transition-all lg:sticky lg:top-28",
               variant === "classic" && "border-0 bg-transparent p-0 shadow-none",
               variant === "glassmorphic" &&
-                "border-border/50 bg-card/40 /50 /10 rounded-xl border p-6 shadow-xl shadow-zinc-100/10 backdrop-blur-xl sm:p-8",
+                "border-border bg-card/40 /50 /10 rounded-xl border p-6 shadow-xl shadow-zinc-100/10 backdrop-blur-xl sm:p-8",
               variant === "brutalist" &&
                 "bg-card shadow-brand border-border-strong rounded-none border-2 p-6 sm:p-8"
             )}
@@ -218,7 +218,7 @@ export async function ContactSection({ variant = "classic" }: ContactSectionProp
         {}
         <div className="mt-16 space-y-6">
           <div className="space-y-1">
-            <p className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+            <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
               <I18n>Our Protocol</I18n>
             </p>
             <h3
@@ -265,7 +265,7 @@ export async function ContactSection({ variant = "classic" }: ContactSectionProp
               "mt-20 overflow-hidden transition-all",
               isBrutalist
                 ? "border-border-strong rounded-none border-2"
-                : "bg-card border-border/60 /60 rounded-xl border shadow-xs"
+                : "bg-card border-border /60 rounded-xl border shadow-xs"
             )}
           >
             <div
@@ -277,7 +277,7 @@ export async function ContactSection({ variant = "classic" }: ContactSectionProp
               )}
             >
               <div className="space-y-0.5">
-                <p className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+                <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
                   <I18n>Operations Base</I18n>
                 </p>
                 <h3 className="text-foreground text-base font-semibold tracking-tight">

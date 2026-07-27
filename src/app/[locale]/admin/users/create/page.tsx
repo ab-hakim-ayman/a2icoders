@@ -27,7 +27,7 @@ export default function CreateUserPage() {
   };
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={UserCog}
         eyebrow={<I18n>Create Record</I18n>}
@@ -66,7 +66,7 @@ export default function CreateUserPage() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <section className="border-border/60 bg-surface-elevated ui-card-hover space-y-6 rounded-none sm:rounded-lg border p-6 shadow-sm">
+        <section className="border-border bg-surface-elevated ui-card-hover space-y-6 rounded-none sm:rounded-lg border p-6 shadow-sm">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-primary text-xs font-bold tracking-[0.2em] uppercase">
@@ -83,7 +83,7 @@ export default function CreateUserPage() {
           <UserForm mode="create" onSubmit={handleCreate} isSubmitting={createUser.isPending} />
         </section>
 
-        <section className="border-border/60 bg-surface-elevated ui-card-hover space-y-6 rounded-none sm:rounded-lg border p-6 shadow-sm">
+        <section className="border-border bg-surface-elevated ui-card-hover space-y-6 rounded-none sm:rounded-lg border p-6 shadow-sm">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-primary text-xs font-bold tracking-[0.2em] uppercase">

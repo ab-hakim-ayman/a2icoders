@@ -1,31 +1,39 @@
 import { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
 import { RowActionDispatcher } from "@/shared/components/tables/RowActionDispatcher";
 import { Badge } from "@/components/ui/badge";
 import I18n from "@/shared/components/I18n";
 import { FormattedDate } from "@/shared/components/FormattedDate";
+import { enumLabel } from "@/shared/utils/enum-label";
 import { TeamMember } from "../types/team-member.types";
 
 interface CreateTeamMemberColumnsProps {
+  locale?: string;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   onView: (id: string) => void;
 }
 
 export const createTeamMemberColumns = ({
+  locale = "default",
   onEdit,
   onDelete,
   onView,
 }: CreateTeamMemberColumnsProps): ColumnDef<TeamMember>[] => [
   {
     id: "name",
-    header: "User Id",
+    header: "User",
     cell: ({ row }) => {
       const member = row.original;
-      const name = member.user.profile?.fullName || member.user.name || member.user.email;
-      const designation = member.user.profile?.designation || member.user.profile?.headline;
+      const user = member.user;
+      const name = user.profile?.fullName || user.name || user.email;
+      const designation = user.profile?.designation || user.profile?.headline;
       return (
-        <div className="flex items-center gap-3">
-          <div className="bg-primary/10 text-primary border-primary/20 flex h-9 w-9 shrink-0 items-center justify-center rounded-none sm:rounded-xl border text-xs font-bold">
+        <Link
+          href={`/${locale}/admin/users/${user.id}`}
+          className="flex items-center gap-3 hover:opacity-80"
+        >
+          <div className="bg-primary/10 text-primary border-primary/20 flex h-9 w-9 shrink-0 items-center justify-center rounded-none border text-xs font-bold sm:rounded-xl">
             {name
               .split(/\s+/)
               .slice(0, 2)
@@ -33,22 +41,29 @@ export const createTeamMemberColumns = ({
               .join("") || "?"}
           </div>
           <div className="min-w-0">
-            <span className="text-foreground block max-w-[180px] truncate font-medium">{name}</span>
+            <span className="text-primary block max-w-[180px] truncate font-medium hover:underline">
+              {name}
+            </span>
             {designation && (
               <span className="text-muted-foreground block max-w-[180px] truncate text-xs">
                 {designation}
               </span>
             )}
           </div>
-        </div>
+        </Link>
       );
     },
   },
   {
     id: "team",
-    header: "Team Id",
+    header: "Team",
     cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm">{row.original.team.title}</span>
+      <Link
+        href={`/${locale}/admin/teams/${row.original.team.id}`}
+        className="text-primary text-sm hover:underline"
+      >
+        {row.original.team.title}
+      </Link>
     ),
   },
   {
@@ -61,14 +76,44 @@ export const createTeamMemberColumns = ({
     ),
   },
   {
+    id: "userRole",
+    header: "User Role",
+    cell: ({ row }) => (
+      <span className="text-foreground text-sm font-medium">
+        {enumLabel(row.original.user.role)}
+      </span>
+    ),
+  },
+  {
+    id: "userStatus",
+    header: "User Status",
+    cell: ({ row }) => {
+      const status = row.original.user.status;
+      const colorMap: Record<string, string> = {
+        ACTIVE: "bg-success/10 text-success",
+        INVITED: "bg-warning/10 text-warning",
+        INACTIVE: "bg-muted text-muted-foreground",
+        SUSPENDED: "bg-destructive/10 text-destructive",
+      };
+      return (
+        <Badge
+          variant="secondary"
+          className={`${colorMap[status] || "bg-muted text-muted-foreground"} rounded-full border-transparent px-3 py-0.5 text-xs font-semibold`}
+        >
+          {enumLabel(status)}
+        </Badge>
+      );
+    },
+  },
+  {
     accessorKey: "isVisible",
-    header: "Status",
+    header: "Visible",
     cell: ({ row }) => {
       const isVisible = row.original.isVisible;
       return isVisible ? (
         <Badge
           variant="secondary"
-          className="bg-success/10 text-success rounded-full border-transparent px-2.5 py-0.5 text-xs font-semibold"
+          className="bg-success/10 text-success rounded-full border-transparent px-3 py-0.5 text-xs font-semibold"
         >
           <I18n>Visible</I18n>
         </Badge>
@@ -88,6 +133,15 @@ export const createTeamMemberColumns = ({
     cell: ({ row }) => (
       <span className="text-muted-foreground text-sm">
         <FormattedDate date={row.original.createdAt} />
+      </span>
+    ),
+  },
+  {
+    accessorKey: "updatedAt",
+    header: "Updated At",
+    cell: ({ row }) => (
+      <span className="text-muted-foreground text-sm">
+        <FormattedDate date={row.original.updatedAt} />
       </span>
     ),
   },

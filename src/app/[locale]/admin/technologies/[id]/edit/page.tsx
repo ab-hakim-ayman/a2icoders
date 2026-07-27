@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useTechnology, useUpdateTechnology } from "@/features/technology";
-import { TechnologyForm } from "@/features/technology";
+import { TechnologyForm } from "@/features/technology/components/TechnologyForm";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { ArrowLeft, Cpu, PencilLine } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -32,7 +32,7 @@ export default function EditTechnologyPage() {
   }
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}

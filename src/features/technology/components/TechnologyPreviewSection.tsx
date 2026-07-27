@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { usePublishedTechnologies } from "../hooks/useTechnology";
-import { Technology } from "../types/technology.types";
+import type { Technology } from "../types/technology.types"; // 👈 আপনার প্রজেক্টের Technology টাইপ নিশ্চিত করুন
 
 const sectionVariants = cva(
   "relative w-full container-custom transition-all duration-300 overflow-hidden flex justify-center items-center mx-auto",
@@ -16,7 +16,7 @@ const sectionVariants = cva(
     variants: {
       variant: {
         classic: "bg-background border-border shadow-2xs",
-        glassmorphic: "bg-card/40 backdrop-blur-md border-border/60 shadow-xs",
+        glassmorphic: "bg-card/40 backdrop-blur-md border-border shadow-xs",
         brutalist:
           "bg-background border-3 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none",
         "gradient-glow":
@@ -49,6 +49,18 @@ const containerVariants = cva(
 interface TechnologyPreviewSectionProps
   extends VariantProps<typeof sectionVariants>, VariantProps<typeof containerVariants> {
   limit?: number;
+
+  // 🟢 ১. যেকোনো Details Page থেকে কাস্টম টেকনোলজি অ্যারে পাস করার প্রপ্স
+  items?: Technology[];
+  technologies?: Technology[]; // Legacy prop alias
+
+  // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপ্স
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
+  hideHeader?: boolean;
 }
 
 function isImageSource(value?: string | null) {
@@ -84,7 +96,7 @@ function TechnologyCard({ technology }: { technology: Technology }) {
             onError={() => setImageFailed(true)}
           />
         ) : (
-          <span className="text-muted-foreground group-hover:text-primary max-w-full truncate px-1 text-[10px] font-bold tracking-wider transition-colors">
+          <span className="text-muted-foreground group-hover:text-primary max-w-full truncate px-1 text-xs font-bold tracking-wider transition-colors">
             {fallbackLabel}
           </span>
         )}
@@ -99,26 +111,55 @@ function TechnologyCard({ technology }: { technology: Technology }) {
 
 export function TechnologyPreviewSection({
   limit = 56,
+  items: externalItems,
+  technologies: legacyTechnologies,
+  eyebrow = "Technologies",
+  title = "Our technology capabilities",
+  description = "We use a practical mix of proven platforms, modern frameworks, cloud tools, and quality practices to build dependable digital products.",
+  href = "/technologies",
+  ctaLabel = "All technologies",
+  hideHeader = false,
   variant,
   size,
 }: TechnologyPreviewSectionProps) {
   const safeLimit = Math.min(Math.max(limit, 1), 56);
-  const { data, isLoading, error } = usePublishedTechnologies(undefined, safeLimit);
+  const initialItems = externalItems || legacyTechnologies;
 
-  const technologies = useMemo(() => data?.data || [], [data?.data]);
+  // 🎯 বাইর থেকে items/technologies পাস করা না থাকলে কেবল তখনই API ফেচ হবে
+  const shouldFetch = !initialItems;
+
+  const { data, isLoading: isApiLoading, error } = usePublishedTechnologies(
+    undefined,
+    shouldFetch ? safeLimit : undefined
+  );
+
+  const technologies = useMemo<Technology[]>(() => {
+    if (initialItems) {
+      return [...initialItems].slice(0, safeLimit);
+    }
+
+    const rawList = (data?.data || (Array.isArray(data) ? data : [])) as Technology[];
+    return [...rawList].slice(0, safeLimit);
+  }, [initialItems, data, safeLimit]);
+
+  const isLoading = shouldFetch && isApiLoading;
 
   if (isLoading) {
     return (
       <section className={sectionVariants({ variant })}>
         <div className={containerVariants({ size })}>
-          <Skeleton className="h-5 w-28 self-center rounded" />
-          <Skeleton className="mt-4 h-11 max-w-2xl self-center rounded" />
+          {!hideHeader && (
+            <div className="flex flex-col items-center justify-center space-y-3">
+              <Skeleton className="h-5 w-28 self-center rounded" />
+              <Skeleton className="h-11 max-w-2xl w-full self-center rounded" />
+            </div>
+          )}
 
-          <div className="mt-10 md:mt-14 lg:mt-16 3xl:mt-20 5xl:mt-24 grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 3xl:grid-cols-10 4xl:grid-cols-12 5xl:grid-cols-16 gap-3">
-            {Array.from({ length: 16 }).map((_, index) => (
+          <div className="3xl:mt-20 5xl:mt-24 mt-10 flex w-full flex-wrap items-stretch justify-center gap-3 md:mt-14 lg:mt-16">
+            {Array.from({ length: Math.min(safeLimit, 16) }).map((_, index) => (
               <div
                 key={index}
-                className="w-full border-border bg-surface-elevated/20 mx-auto flex h-[104px] flex-col items-center justify-center gap-3 rounded-none sm:rounded-lg border p-3"
+                className="border-border bg-surface-elevated/20 mx-auto flex h-[104px] w-[calc(50%-0.5rem)] max-w-[200px] flex-col items-center justify-center gap-3 rounded-none border p-4 sm:w-[calc(33.333%-0.85rem)] sm:rounded-lg md:w-[calc(25%-0.95rem)] lg:w-[calc(20%-1rem)] xl:w-[calc(16.666%-1.05rem)]"
               >
                 <Skeleton className="h-10 w-10 rounded-md" />
                 <Skeleton className="h-3 w-16 rounded" />
@@ -130,7 +171,8 @@ export function TechnologyPreviewSection({
     );
   }
 
-  if (error || technologies.length === 0) return null;
+  // 🎯 এরর থাকলে বা কোনো টেকনোলজি ডাটা না থাকলে পুরো সেকশনটি অটোমেটিক হাইড থাকবে
+  if ((shouldFetch && error) || technologies.length === 0) return null;
 
   return (
     <section
@@ -149,20 +191,25 @@ export function TechnologyPreviewSection({
           className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-[140px]"
         />
 
-        <div className="flex w-full flex-col items-center justify-center text-center">
-          <PreviewSectionHeader
-            variant="center"
-            eyebrow="Technologies"
-            title="Our technology capabilities"
-            description="We use a practical mix of proven platforms, modern frameworks, cloud tools, and quality practices to build dependable digital products."
-            href="/technologies"
-            ctaLabel="All technologies"
-          />
-        </div>
+        {!hideHeader && (
+          <div className="flex w-full flex-col items-center justify-center text-center">
+            <PreviewSectionHeader
+              variant="center"
+              eyebrow={eyebrow}
+              title={title}
+              description={description}
+              href={href}
+              ctaLabel={ctaLabel}
+            />
+          </div>
+        )}
 
-        <div className="mx-auto mt-10 md:mt-14 lg:mt-16 3xl:mt-20 5xl:mt-24 grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 3xl:grid-cols-10 4xl:grid-cols-12 5xl:grid-cols-16 gap-3">
-          {technologies.map((technology) => (
-            <div key={technology.id} className="w-full">
+        <div className="3xl:mt-20 5xl:mt-24 mx-auto mt-10 flex w-full flex-wrap items-stretch justify-center gap-3 md:mt-14 lg:mt-16">
+          {technologies.map((technology, index) => (
+            <div
+              key={technology.id ? String(technology.id) : index}
+              className="flex w-[calc(50%-0.5rem)] max-w-[200px] shrink-0 flex-col sm:w-[calc(33.333%-0.85rem)] md:w-[calc(25%-0.95rem)] lg:w-[calc(20%-1rem)] xl:w-[calc(16.666%-1.05rem)]"
+            >
               <TechnologyCard technology={technology} />
             </div>
           ))}

@@ -1,10 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { MediaUploader } from "@/components/media/MediaUploader";
-import { MultiSelect } from "@/shared/components";
+import { MultiSelect, Select } from "@/shared/components";
 import type { ApiResponse, PaginatedResponse } from "@/shared/types";
 import { CreateProjectSchema } from "../schemas/project.schema";
 import { ContentEditorDynamic as ContentEditor } from "@/components/content/ContentEditorDynamic";
@@ -14,50 +14,41 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { Project, CreateProjectPayload } from "../types/project.types";
-
-type SelectOption = {
-  label: string;
-  value: string;
-};
-
-type NamedEntity = {
-  id: string;
-  title: string;
-};
-
-type TitledEntity = {
-  id: string;
-  title: string;
-};
-
-type RelationResponse<T> = ApiResponse<T[] | PaginatedResponse<T>>;
-
-function extractCollection<T>(response: RelationResponse<T> | null): T[] {
-  if (!response?.data) {
-    return [];
-  }
-
-  return Array.isArray(response.data) ? response.data : response.data.data;
-}
+import { useCategories } from "@/features/category";
+import { useTags } from "@/features/tag";
+import { useTechnologies } from "@/features/technology";
+import { useServices } from "@/features/service";
+import { useClients } from "@/features/client";
+import { useIndustries } from "@/features/industry";
+import { SelectOption } from "@/shared/components/Select";
 
 interface ProjectFormProps {
   initialData?: Project;
-  onSubmit: (data: any) => Promise<void> | void;
-  [key: string]: any;
+  onSubmit: (data: CreateProjectPayload) => Promise<void> | void;
+  isSubmitting?: boolean;
+  categoryOptions?: SelectOption[];
+  tagOptions?: SelectOption[];
+  technologyOptions?: SelectOption[];
+  serviceOptions?: SelectOption[];
+  clientOptions?: SelectOption[];
+  industryOptions?: SelectOption[];
 }
 
-export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: ProjectFormProps) {
+export function ProjectForm({
+  initialData,
+  onSubmit,
+  isSubmitting = false,
+  categoryOptions: externalCategoryOptions,
+  tagOptions: externalTagOptions,
+  technologyOptions: externalTechnologyOptions,
+  serviceOptions: externalServiceOptions,
+  clientOptions: externalClientOptions,
+  industryOptions: externalIndustryOptions,
+}: ProjectFormProps) {
   const {
     register,
     control,
@@ -99,79 +90,20 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
     },
   });
 
-  const [clientOptions, setClientOptions] = useState<SelectOption[]>([]);
-  const [industryOptions, setIndustryOptions] = useState<SelectOption[]>([]);
-  const [technologyOptions, setTechnologyOptions] = useState<SelectOption[]>([]);
-  const [serviceOptions, setServiceOptions] = useState<SelectOption[]>([]);
-  const [categoryOptions, setCategoryOptions] = useState<SelectOption[]>([]);
-  const [tagOptions, setTagOptions] = useState<SelectOption[]>([]);
-
-  useEffect(() => {
-    const fetchRelations = async () => {
-      try {
-        const [cliRes, indRes, techRes, servRes, catRes, tagRes] = await Promise.all([
-          fetch("/api/admin/clients?limit=100")
-            .then((res) => res.json() as Promise<RelationResponse<NamedEntity>>)
-            .catch(() => null),
-          fetch("/api/admin/industries?limit=100")
-            .then((res) => res.json() as Promise<RelationResponse<NamedEntity>>)
-            .catch(() => null),
-          fetch("/api/admin/technologies?limit=100")
-            .then((res) => res.json() as Promise<RelationResponse<NamedEntity>>)
-            .catch(() => null),
-          fetch("/api/admin/services?limit=100")
-            .then((res) => res.json() as Promise<RelationResponse<TitledEntity>>)
-            .catch(() => null),
-          fetch("/api/admin/categories?scope=PROJECT&limit=100")
-            .then((res) => res.json() as Promise<RelationResponse<NamedEntity>>)
-            .catch(() => null),
-          fetch("/api/admin/tags?limit=100")
-            .then((res) => res.json() as Promise<RelationResponse<NamedEntity>>)
-            .catch(() => null),
-        ]);
-
-        setClientOptions(
-          extractCollection(cliRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setIndustryOptions(
-          extractCollection(indRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setTechnologyOptions(
-          extractCollection(techRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setServiceOptions(
-          extractCollection(servRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setCategoryOptions(
-          extractCollection(catRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-        setTagOptions(
-          extractCollection(tagRes).map((item) => ({
-            label: item.title,
-            value: item.id,
-          }))
-        );
-      } catch (err) {
-        console.error("Failed to load select options", err);
-      }
-    };
-    fetchRelations();
-  }, []);
+  const { data: categoriesData } = useCategories(
+    externalCategoryOptions ? undefined : { scope: "PROJECT", limit: 100 }
+  );
+  const { data: tagsData } = useTags(externalTagOptions ? undefined : { limit: 100 });
+  const { data: technologiesData } = useTechnologies(
+    externalTechnologyOptions ? undefined : { limit: 100 }
+  );
+  const { data: servicesData } = useServices(
+    externalServiceOptions ? undefined : { limit: 100 }
+  );
+  const { data: clientsData } = useClients(externalClientOptions ? undefined : { limit: 100 });
+  const { data: industriesData } = useIndustries(
+    externalIndustryOptions ? undefined : { limit: 100 }
+  );
 
   const generateSlug = (title: string) =>
     title
@@ -196,10 +128,70 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
     await onSubmit(data);
   };
 
+  const categoryOptions: SelectOption[] = useMemo(() => {
+    if (externalCategoryOptions) return externalCategoryOptions;
+    const items = Array.isArray(categoriesData)
+      ? categoriesData
+      : (categoriesData as any)?.data?.data || (categoriesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalCategoryOptions, categoriesData]);
+
+  const tagOptions: SelectOption[] = useMemo(() => {
+    if (externalTagOptions) return externalTagOptions;
+    const items = Array.isArray(tagsData)
+      ? tagsData
+      : (tagsData as any)?.data?.data || (tagsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalTagOptions, tagsData]);
+
+  const technologyOptions: SelectOption[] = useMemo(() => {
+    if (externalTechnologyOptions) return externalTechnologyOptions;
+    const items = Array.isArray(technologiesData)
+      ? technologiesData
+      : (technologiesData as any)?.data?.data || (technologiesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalTechnologyOptions, technologiesData]);
+
+  const serviceOptions: SelectOption[] = useMemo(() => {
+    if (externalServiceOptions) return externalServiceOptions;
+    const items = Array.isArray(servicesData)
+      ? servicesData
+      : (servicesData as any)?.data?.data || (servicesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalServiceOptions, servicesData]);
+
+  const clientOptions: SelectOption[] = useMemo(() => {
+    if (externalClientOptions) return externalClientOptions;
+    const items = Array.isArray(clientsData)
+      ? clientsData
+      : (clientsData as any)?.data?.data || (clientsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalClientOptions, clientsData]);
+
+  const industryOptions: SelectOption[] = useMemo(() => {
+    if (externalIndustryOptions) return externalIndustryOptions;
+    const items = Array.isArray(industriesData)
+      ? industriesData
+      : (industriesData as any)?.data?.data || (industriesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalIndustryOptions, industriesData]);
+
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom mx-auto space-y-6">
       { }
-      <Card className="border-border/70 bg-card/60 rounded-lg shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-lg shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -246,22 +238,11 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/70 bg-background/45 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-md border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-sm">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-sm">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-sm">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
               {errors.status && (
@@ -298,7 +279,7 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
             )}
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -327,28 +308,10 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
                 control={control}
                 name="clientId"
                 render={({ field }) => (
-                  <Select value={field.value || ""} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/70 bg-background/45 h-11 rounded-sm">
-                      <SelectValue placeholder="Select Client..." />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-md border shadow-md backdrop-blur-sm">
-                      <SelectItem
-                        value=""
-                        className="text-muted-foreground cursor-pointer rounded-sm"
-                      >
-                        <I18n>None</I18n>
-                      </SelectItem>
-                      {clientOptions.map((opt) => (
-                        <SelectItem
-                          key={opt.value}
-                          value={opt.value}
-                          className="cursor-pointer rounded-sm"
-                        >
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={(field.value as string | undefined | null) || ""} onValueChange={field.onChange} options={[
+                    { label: "None", value: "" },
+                    ...clientOptions.map((opt) => ({ label: opt.label, value: opt.value })),
+                  ]} placeholder="Select Client..." />
                 )}
               />
             </div>
@@ -362,28 +325,10 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
                 control={control}
                 name="industryId"
                 render={({ field }) => (
-                  <Select value={field.value || ""} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/70 bg-background/45 h-11 rounded-sm">
-                      <SelectValue placeholder="Select Industry..." />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-md border shadow-md backdrop-blur-sm">
-                      <SelectItem
-                        value=""
-                        className="text-muted-foreground cursor-pointer rounded-sm"
-                      >
-                        <I18n>None</I18n>
-                      </SelectItem>
-                      {industryOptions.map((opt) => (
-                        <SelectItem
-                          key={opt.value}
-                          value={opt.value}
-                          className="cursor-pointer rounded-sm"
-                        >
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={(field.value as string | undefined | null) || ""} onValueChange={field.onChange} options={[
+                    { label: "None", value: "" },
+                    ...industryOptions.map((opt) => ({ label: opt.label, value: opt.value })),
+                  ]} placeholder="Select Industry..." />
                 )}
               />
             </div>
@@ -470,7 +415,7 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
       </Card>
 
       { }
-      <Card className="border-border/70 bg-card/60 rounded-lg shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-lg shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -518,14 +463,14 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
             </div>
           </div>
 
-          <div className="border-border/50 space-y-2 border-t pt-5">
+          <div className="border-border space-y-2 border-t pt-5">
             <label className="text-foreground/85 text-sm font-semibold tracking-wide">
               <>
                 <I18n>Content</I18n>
               </>{" "}
               *
             </label>
-            <div className="border-border/70 bg-background/20 overflow-hidden rounded-none sm:rounded-lg border p-1">
+            <div className="border-border bg-background/20 overflow-hidden rounded-none sm:rounded-lg border p-1">
               <Controller
                 control={control}
                 name="contentJson"
@@ -543,7 +488,7 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
       </Card>
 
       { }
-      <Card className="border-border/70 bg-card/60 rounded-lg shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-lg shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
           <Controller
             control={control}
@@ -641,9 +586,9 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
       </Card>
 
       { }
-      <Card className="border-border/70 bg-card/60 rounded-lg shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-lg shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-4 p-6">
-          <h3 className="text-foreground border-border/40 border-b pb-2 text-base font-bold">
+          <h3 className="text-foreground border-border border-b pb-2 text-base font-bold">
             <>
               <I18n>Seo Title</I18n>
             </>
@@ -691,12 +636,12 @@ export function ProjectForm({ initialData, onSubmit, isSubmitting = false }: Pro
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
           >
             <>
               <I18n>Cancel</I18n>

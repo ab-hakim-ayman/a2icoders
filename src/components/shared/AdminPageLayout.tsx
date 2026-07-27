@@ -4,13 +4,6 @@ import { Newspaper } from "lucide-react";
 import { StateScreen } from "@/shared/components/StateScreen";
 
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 
 interface AdminPageLayoutProps {
@@ -51,7 +44,7 @@ export function AdminPageLayout({
     <div className="ui-admin-page bg-background min-h-screen py-8 md:py-12 lg:py-16 3xl:py-20 5xl:py-24">
       <div className="container-custom mx-auto px-4 md:px-6">
         { }
-        <div className="border-border/60 mb-6 flex flex-col gap-4 border-b pb-6 md:mb-8 md:gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-6 3xl:mb-12 3xl:gap-7 5xl:mb-14 5xl:gap-8">
+        <div className="border-border mb-6 flex flex-col gap-4 border-b pb-6 md:mb-8 md:gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-6 3xl:mb-12 3xl:gap-7 5xl:mb-14 5xl:gap-8">
           <div className="flex items-start gap-4">
             <span className="bg-primary/10 text-primary border-primary/20 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border shadow-xs">
               {icon}

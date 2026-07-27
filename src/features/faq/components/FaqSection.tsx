@@ -1,18 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-  Search,
-  Sparkles,
-  HelpCircle,
-  Plus,
-  Compass,
-  ChevronDown,
-  Layers,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Search, Sparkles, HelpCircle, Plus, Compass, ChevronDown, Layers } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import I18n from "@/shared/components/I18n";
+import { Pagination } from "@/shared/components";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 
 import {
@@ -22,13 +15,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 
 type PublicFaqItem = {
   id: string;
@@ -51,8 +38,8 @@ const containerVariants = cva(
 const faqItemVariants = cva("w-full transition-all select-none box-border border-0", {
   variants: {
     variant: {
-      classic: "border-b border-border/40 hover:border-border-strong",
-      glassmorphic: "border-b border-border/40 hover:border-border-strong backdrop-blur-3xs",
+      classic: "border-b border-border hover:border-border-strong",
+      glassmorphic: "border-b border-border hover:border-border-strong backdrop-blur-3xs",
       brutalist: "border-b-2 border-border-strong py-1",
       "gradient-glow": "border-b border-border hover:border-primary/50",
       minimal: "border-b border-border/20 hover:border-foreground/20",
@@ -98,10 +85,13 @@ const faqIconVariants = cva(
   {
     variants: {
       variant: {
-        classic: "rounded-xl border border-primary/10 bg-primary/5 text-primary group-hover/row:scale-105",
-        glassmorphic: "rounded-full bg-info/10 border border-info/20 text-info group-hover/row:scale-105",
+        classic:
+          "rounded-xl border border-primary/10 bg-primary/5 text-primary group-hover/row:scale-105",
+        glassmorphic:
+          "rounded-full bg-info/10 border border-info/20 text-info group-hover/row:scale-105",
         brutalist: "rounded-none border-2 border-border-strong bg-warning text-zinc-950",
-        "gradient-glow": "rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_15px_rgba(99,102,241,0.15)] text-primary group-hover/row:scale-105",
+        "gradient-glow":
+          "rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_15px_rgba(99,102,241,0.15)] text-primary group-hover/row:scale-105",
         minimal: "bg-transparent p-0 border-0 text-muted-foreground group-hover/row:text-primary",
       },
     },
@@ -131,6 +121,8 @@ export function FaqSection({
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const categories = useMemo(() => {
     const list = new Set<string>();
@@ -160,6 +152,17 @@ export function FaqSection({
     });
   }, [faqs, debouncedSearch, selectedCategory]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredFaqs.length / pageSize));
+  const currentPage = page > totalPages ? 1 : page;
+  const visibleFaqs = useMemo(
+    () => filteredFaqs.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filteredFaqs, currentPage]
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, selectedCategory]);
+
   const accordionProps = {
     type: "single",
     collapsible: true,
@@ -187,46 +190,31 @@ export function FaqSection({
     <section className={cn(containerVariants({ variant, size }), className)}>
       {variant !== "minimal" && variant !== "brutalist" && (
         <>
-          <div aria-hidden="true" className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-[120px]" />
-          <div aria-hidden="true" className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-[140px]" />
+          <div
+            aria-hidden="true"
+            className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-[120px]"
+          />
+          <div
+            aria-hidden="true"
+            className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-[140px]"
+          />
         </>
       )}
 
       <div className="relative z-10 mx-auto box-border w-full max-w-4xl px-4 sm:px-6">
-
-        <div className="border-border/40 mb-8 flex w-full flex-col gap-3 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-border mb-8 flex w-full flex-col gap-3 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="w-full sm:max-w-[200px]">
             <Select
               value={selectedCategory}
               onValueChange={(value: string | null) => {
                 if (value !== null) setSelectedCategory(value);
               }}
-            >
-              <SelectTrigger
-                className={cn(
-                  "border-border bg-surface-elevated/40 text-foreground shadow-3xs hover:border-border-strong focus:bg-background focus:ring-primary/10 w-full rounded-full border px-4 py-2 text-xs font-bold transition-all focus:ring-4 focus:outline-hidden",
-                  isBrutalist && "border-border-strong rounded-none border-2 font-mono uppercase shadow-md"
-                )}
-              >
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
-
-              <SelectContent
-                align="start"
-                sideOffset={6}
-                className="bg-popover/95 border-border z-50 w-full min-w-[200px] rounded-xl border p-1 shadow-lg backdrop-blur-md"
-              >
-                {categories.map((category) => (
-                  <SelectItem
-                    key={category}
-                    value={category}
-                    className="text-muted-foreground data-highlighted:bg-primary data-highlighted:text-primary-foreground data-selected:bg-primary/10 data-selected:text-primary cursor-pointer rounded-lg px-3 py-2 font-sans text-xs font-semibold outline-hidden transition-colors"
-                  >
-                    {category === "All" ? "All Categories" : category}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              options={categories.map((category) => ({
+                label: category === "All" ? "All Categories" : category,
+                value: category,
+              }))}
+              placeholder="Select category"
+            />
           </div>
 
           <div className="relative w-full shrink-0 sm:max-w-[260px]">
@@ -246,24 +234,30 @@ export function FaqSection({
         {filteredFaqs.length > 0 ? (
           <div className="w-full">
             <Accordion {...(accordionProps as any)}>
-              {filteredFaqs.map((faq: PublicFaqItem) => (
+              {visibleFaqs.map((faq: PublicFaqItem) => (
                 <AccordionItem key={faq.id} value={faq.id} className={faqItemVariants({ variant })}>
                   <AccordionTrigger className={cn("group", faqTriggerVariants({ variant }))}>
                     <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                      <div className={cn(faqIconVariants({ variant }), isBrutalist && "group-data-[state=open]:rotate-45")}>
+                      <div
+                        className={cn(
+                          faqIconVariants({ variant }),
+                          isBrutalist && "group-data-[state=open]:rotate-45"
+                        )}
+                      >
                         {renderFaqIcon()}
                       </div>
 
-                      <span className="group-hover:text-primary group-data-[state=open]:text-primary block pt-1.5 text-left text-base font-bold tracking-tight transition-colors duration-200">
+                      <span className="group-hover:text-primary group-data-[state=open]:text-primary block pt-2 text-left text-base font-bold tracking-tight transition-colors duration-200">
                         {faq.question}
                       </span>
                     </div>
 
                     <div
                       className={cn(
-                        "text-muted-foreground/60 group-hover:text-foreground shrink-0 pt-1.5 transition-all duration-300 group-data-[state=open]:rotate-180",
+                        "text-muted-foreground/60 group-hover:text-foreground shrink-0 pt-2 transition-all duration-300 group-data-[state=open]:rotate-180",
                         isBrutalist && "hidden",
-                        variant === "gradient-glow" && "group-data-[state=open]:cubic-bezier(0.16, 1, 0.3, 1) group-data-[state=open]:duration-500"
+                        variant === "gradient-glow" &&
+                          "group-data-[state=open]:cubic-bezier(0.16, 1, 0.3, 1) group-data-[state=open]:duration-500"
                       )}
                     >
                       <ChevronDown className="h-4 w-4" />
@@ -275,7 +269,7 @@ export function FaqSection({
                     {faq.category && faq.category !== "General" && (
                       <div className="mt-3 flex items-center gap-1.5">
                         <Layers className="text-muted-foreground/40 h-3 w-3" />
-                        <span className="text-muted-foreground/50 text-[10px] font-bold tracking-wider uppercase">
+                        <span className="text-muted-foreground/50 text-xs font-bold tracking-wider uppercase">
                           <I18n>Filed under:</I18n> {faq.category}
                         </span>
                       </div>
@@ -284,6 +278,17 @@ export function FaqSection({
                 </AccordionItem>
               ))}
             </Accordion>
+
+            {totalPages > 1 && (
+              <div className="mt-10 flex justify-center">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                  variant="classic"
+                />
+              </div>
+            )}
           </div>
         ) : (
           <div

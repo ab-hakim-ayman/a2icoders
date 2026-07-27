@@ -1,11 +1,11 @@
 import { Globe, ArrowLeft, Pencil } from "lucide-react";
 import { Link } from "@/shared/i18n";
 import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { StatusBadge } from "@/shared/components/ui/StatusBadge";
+import { StatusBadge } from "@/shared/components/StatusBadge";
 import { partnerService } from "@/features/partner/server";
 import { notFound } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 
@@ -37,10 +37,12 @@ export default async function ViewPartnerPage({ params }: PageProps) {
     ["Updated", new Date(partner.updatedAt).toLocaleString()],
     ["Created by", partner.createdBy?.name || partner.createdBy?.email || "N/A"],
     ["Updated by", partner.updatedBy?.name || partner.updatedBy?.email || "N/A"],
+    ["Published At", partner.publishedAt ? new Date(partner.publishedAt).toLocaleString() : "N/A"],
+    ["Archived At", partner.archivedAt ? new Date(partner.archivedAt).toLocaleString() : "N/A"],
   ];
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Globe}
         eyebrow={<I18n>Partner Details</I18n>}
@@ -48,50 +50,59 @@ export default async function ViewPartnerPage({ params }: PageProps) {
         description={partner.shortDesc}
         actions={
           <>
-            <Button className="ui-card-hover h-10 cursor-pointer rounded-xl px-5 shadow-sm">
-              <Link href={`/admin/partners/${partner.id}/edit`} className="flex items-center">
-                <Pencil className="mr-2 h-4 w-4" />
-                <I18n>Edit</I18n>
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
+            <Link
+              href={`/admin/partners/${partner.id}/edit`}
+              className={buttonVariants({
+                variant: "default",
+                className:
+                  "ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-5 shadow-sm",
+              })}
             >
-              <Link href="/admin/partners" className="flex items-center">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                <I18n>Back</I18n>
-              </Link>
-            </Button>
+              <Pencil className="h-4 w-4" />
+              <I18n>Edit</I18n>
+            </Link>
+
+            <Link
+              href="/admin/partners"
+              className={buttonVariants({
+                variant: "outline",
+                className:
+                  "border-border bg-surface-elevated text-foreground ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-4 shadow-sm",
+              })}
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <I18n>Back</I18n>
+            </Link>
           </>
         }
         badges={
           <>
             <StatusBadge status={partner.status as any} />
             {partner.isFeatured && (
-              <span className="border-primary/20 bg-primary/10 text-primary rounded-full border px-2.5 py-0.5 text-xs font-semibold">
+              <span className="border-primary/20 bg-primary/10 text-primary rounded-full border px-3 py-0.5 text-xs font-semibold">
                 <I18n>Featured</I18n>
               </span>
             )}
-            <span className="text-muted-foreground bg-muted/40 border-border/30 rounded-full border px-2.5 py-0.5 text-xs font-medium">
+            <span className="text-muted-foreground bg-muted/40 border-border rounded-full border px-3 py-0.5 text-xs font-medium">
               {partner.type}
             </span>
           </>
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] 3xl:grid-cols-5 5xl:grid-cols-8">
-        <div>
+      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="w-full space-y-6 lg:col-span-2">
           <RecordMetadataCard
             title="Overview"
+            cols={2}
             items={meta.map(([label, value]) => ({ label, value: String(value) }))}
           />
         </div>
 
         <div className="space-y-6">
           {partner.logo && (
-            <div className="border-border/50 bg-card/60 ui-card-hover overflow-hidden rounded-none sm:rounded-lg border shadow-sm">
-              <div className="border-border/50 text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+            <div className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-none border shadow-sm sm:rounded-lg">
+              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
                 <Globe className="h-3.5 w-3.5" />
                 <I18n>Partner Logo</I18n>
               </div>

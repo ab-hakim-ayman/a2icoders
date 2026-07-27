@@ -5,7 +5,11 @@ import { Prisma } from "@prisma/client";
 import { categoryRepository } from "../repositories/category.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { CreateCategoryPayload, UpdateCategoryPayload, CategoryQueryValidated } from "../types/category.types";
+import {
+  CreateCategoryPayload,
+  UpdateCategoryPayload,
+  CategoryQueryValidated,
+} from "../types/category.types";
 
 export const categoryService = {
   async getAll(params: CategoryQueryValidated) {
@@ -101,15 +105,7 @@ export const categoryService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await categoryRepository.findById(id);
     if (!existing) throw AppError.notFound("Category not found");
-    const updateData: any = {
-      status: "ARCHIVED",
-      archivedAt: new Date(),
-      publishedAt: null,
-    };
-    if (actorId) {
-      updateData.updatedBy = { connect: { id: actorId } };
-    }
-    const result = await categoryRepository.update(id, updateData);
+    const result = await categoryRepository.hardDelete(id);
     await bumpPublicCacheVersion("categories");
     return result;
   },

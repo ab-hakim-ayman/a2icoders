@@ -31,15 +31,18 @@ export const skillService = {
       publishedAt: data.status === "PUBLISHED" ? new Date() : null,
       archivedAt: data.status === "ARCHIVED" ? new Date() : null,
       createdBy: createdById ? { connect: { id: createdById } } : undefined,
-      ...(data.categoryIds && data.categoryIds.length > 0 && {
-        categories: { connect: data.categoryIds.map((id) => ({ id })) },
-      }),
-      ...(data.tagIds && data.tagIds.length > 0 && {
-        tags: { connect: data.tagIds.map((id) => ({ id })) },
-      }),
-      ...(data.profileIds && data.profileIds.length > 0 && {
-        profiles: { connect: data.profileIds.map((id) => ({ id })) },
-      }),
+      ...(data.categoryIds &&
+        data.categoryIds.length > 0 && {
+          categories: { connect: data.categoryIds.map((id) => ({ id })) },
+        }),
+      ...(data.tagIds &&
+        data.tagIds.length > 0 && {
+          tags: { connect: data.tagIds.map((id) => ({ id })) },
+        }),
+      ...(data.profileIds &&
+        data.profileIds.length > 0 && {
+          profiles: { connect: data.profileIds.map((id) => ({ id })) },
+        }),
     };
     const result = await skillRepository.create(createData);
     await bumpPublicCacheVersion("skills");
@@ -90,10 +93,7 @@ export const skillService = {
   async delete(id: string, updatedById?: string | null) {
     const existing = await skillRepository.findById(id);
     if (!existing) throw AppError.notFound("Skill not found");
-    const result = await skillRepository.softDelete(id);
-    if (updatedById) {
-      await skillRepository.update(id, { updatedBy: { connect: { id: updatedById } } });
-    }
+    const result = await skillRepository.hardDelete(id);
     await bumpPublicCacheVersion("skills");
     return result;
   },

@@ -1,25 +1,23 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { useDeletePartner, usePartners } from "@/features/partner";
 import { createPartnerColumns } from "@/features/partner";
 import { usePartnerStore } from "@/features/partner";
 import { StateScreen } from "@/shared/components/StateScreen";
+import { Pagination } from "@/shared/components";
 import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
+import { TableSearch } from "@/shared/components/tables/TableSearch";
 import { Globe, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 
 export default function AdminPartnersPage() {
+  const [searchValue, setSearchValue] = useState("");
   const router = useRouter();
   const locale = useLocale();
   const page = usePartnerStore((state) => state.page);
@@ -36,7 +34,7 @@ export default function AdminPartnersPage() {
   const deletePartner = useDeletePartner();
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure? This will delete the partner.")) {
+    if (confirm("Are you sure? This will permanently delete this partner.")) {
       await deletePartner.mutateAsync(id);
     }
   };
@@ -58,7 +56,7 @@ export default function AdminPartnersPage() {
   });
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-8 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Globe}
         title={
@@ -72,69 +70,55 @@ export default function AdminPartnersPage() {
           </>
         }
         actions={
-          <>
-            <div className="relative flex w-full items-center sm:w-48">
-              <Select
-                value={statusFilter || "ALL"}
-                onValueChange={(value) => setStatusFilter(value === "ALL" ? "" : (value as any))}
-              >
-                <SelectTrigger className="border-border/50 bg-background/50 focus:ring-primary/40 h-11 w-full rounded-xl shadow-xs transition-all focus:ring-1">
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                  <SelectItem value="ALL" className="cursor-pointer rounded-lg">
-                    <I18n>All Status</I18n>
-                  </SelectItem>
-                  <SelectItem value="DRAFT" className="cursor-pointer rounded-lg">
-                    <I18n>Draft</I18n>
-                  </SelectItem>
-                  <SelectItem value="PUBLISHED" className="cursor-pointer rounded-lg">
-                    <I18n>Published</I18n>
-                  </SelectItem>
-                  <SelectItem value="ARCHIVED" className="cursor-pointer rounded-lg">
-                    <I18n>Archived</I18n>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              onClick={() => router.push(`/${locale}/admin/partners/create`)}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              <I18n>Create New</I18n>
-            </Button>
-          </>
+          <Button
+            onClick={() => router.push(`/${locale}/admin/partners/create`)}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            <I18n>Create New</I18n>
+          </Button>
         }
       />
 
-      <UniversalDataTable columns={columns} data={partners} searchKey="title" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative flex w-full items-center sm:w-48">
+            <Select
+              value={statusFilter || "ALL"}
+              onValueChange={(value) => setStatusFilter(value === "ALL" ? "" : (value as any))}
+              options={[
+                { label: "All Status", value: "ALL" },
+                { label: "Published", value: "PUBLISHED" },
+                { label: "Draft", value: "DRAFT" },
+                { label: "Archived", value: "ARCHIVED" },
+              ]}
+              placeholder="All Status"
+            />
+          </div>
+        </div>
+        <TableSearch
+          value={searchValue}
+          onChange={setSearchValue}
+          placeholder="Search by title..."
+        />
+      </div>
+
+      <UniversalDataTable
+        columns={columns}
+        data={partners}
+        searchKey="title"
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+      />
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="border-border/30 flex items-center justify-end border-t pt-4">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-            className="border-border/80 h-9 rounded-xl px-4 text-xs shadow-xs transition-all"
-          >
-            <I18n>Previous</I18n>
-          </Button>
-          <span className="text-muted-foreground mx-4 text-xs font-medium">
-            <I18n>Page</I18n> {page} <I18n>of</I18n> {pagination.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === pagination.totalPages}
-            onClick={() => setPage(page + 1)}
-            className="border-border/80 h-9 rounded-xl px-4 text-xs shadow-xs transition-all"
-          >
-            <I18n>Next</I18n>
-          </Button>
-        </div>
+        <Pagination
+          currentPage={page}
+          totalPages={pagination.totalPages}
+          onPageChange={setPage}
+          variant="classic"
+          size="sm"
+        />
       )}
     </div>
   );

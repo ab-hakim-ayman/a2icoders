@@ -34,6 +34,6 @@ export async function DELETE(
     const { id } = await params;
     const actor = await getCurrentUser(request);
     await tagService.delete(id, actor?.id ?? null);
-    return ApiResponse.noContent("Tag archived");
+    return ApiResponse.noContent("Tag deleted");
   });
 }

@@ -1,48 +1,38 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { CreateTechnologySchema } from "../schemas/technology.schema";
 import { MediaUploader } from "@/components/media/MediaUploader";
-import { MultiSelect } from "@/shared/components";
-import type { ApiResponse, PaginatedResponse } from "@/shared/types";
+import { MultiSelect, Select } from "@/shared/components";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { Technology, CreateTechnologyPayload } from "../types/technology.types";
-
-type SelectOption = { label: string; value: string };
-type NamedEntity = { id: string; title: string };
-type RelationResponse<T> = ApiResponse<T[] | PaginatedResponse<T>>;
-
-function extractCollection<T>(response: RelationResponse<T> | null): T[] {
-  if (!response?.data) return [];
-  return Array.isArray(response.data) ? response.data : response.data.data;
-}
+import { useCategories } from "@/features/category";
+import { useTags } from "@/features/tag";
+import { SelectOption } from "@/shared/components/Select";
 
 interface TechnologyFormProps {
   initialData?: Technology;
-  onSubmit: (data: any) => Promise<void> | void;
-  [key: string]: any;
+  onSubmit: (data: CreateTechnologyPayload) => Promise<void> | void;
+  isSubmitting?: boolean;
+  categoryOptions?: SelectOption[];
+  tagOptions?: SelectOption[];
 }
 
 export function TechnologyForm({
   initialData,
   onSubmit,
   isSubmitting = false,
+  categoryOptions: externalCategoryOptions,
+  tagOptions: externalTagOptions,
 }: TechnologyFormProps) {
   const {
     register,
@@ -63,32 +53,10 @@ export function TechnologyForm({
     },
   });
 
-  const [categoryOptions, setCategoryOptions] = useState<SelectOption[]>([]);
-  const [tagOptions, setTagOptions] = useState<SelectOption[]>([]);
-
-  useEffect(() => {
-    const fetchRelations = async () => {
-      try {
-        const [catRes, tagRes] = await Promise.all([
-          fetch("/api/admin/categories?limit=100").then(
-            (res) => res.json() as Promise<RelationResponse<NamedEntity>>
-          ),
-          fetch("/api/admin/tags?limit=100").then(
-            (res) => res.json() as Promise<RelationResponse<NamedEntity>>
-          ),
-        ]);
-        setCategoryOptions(
-          extractCollection(catRes).map((item) => ({ label: item.title, value: item.id }))
-        );
-        setTagOptions(
-          extractCollection(tagRes).map((item) => ({ label: item.title, value: item.id }))
-        );
-      } catch (err) {
-        console.error("Failed to load select options", err);
-      }
-    };
-    fetchRelations();
-  }, []);
+  const { data: categoriesData } = useCategories(
+    externalCategoryOptions ? undefined : { scope: "TECHNOLOGY", limit: 100 }
+  );
+  const { data: tagsData } = useTags(externalTagOptions ? undefined : { limit: 100 });
 
   const logoAlt = useWatch({ control, name: "logoAlt" });
 
@@ -96,12 +64,32 @@ export function TechnologyForm({
     await onSubmit(data);
   };
 
+  const categoryOptions: SelectOption[] = useMemo(() => {
+    if (externalCategoryOptions) return externalCategoryOptions;
+    const items = Array.isArray(categoriesData)
+      ? categoriesData
+      : (categoriesData as any)?.data?.data || (categoriesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalCategoryOptions, categoriesData]);
+
+  const tagOptions: SelectOption[] = useMemo(() => {
+    if (externalTagOptions) return externalTagOptions;
+    const items = Array.isArray(tagsData)
+      ? tagsData
+      : (tagsData as any)?.data?.data || (tagsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalTagOptions, tagsData]);
+
   return (
     <form
       onSubmit={handleSubmit(onFormSubmit)}
       className="container-custom 3xl:space-y-9 5xl:space-y-10 mx-auto space-y-6 md:space-y-7 lg:space-y-8"
     >
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="3xl:space-y-9 5xl:space-y-10 3xl:p-9 5xl:p-10 space-y-6 p-6 md:space-y-7 md:p-7 lg:space-y-8 lg:p-8">
           <div className="3xl:gap-10 5xl:gap-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:gap-8">
             <div className="space-y-2">
@@ -142,22 +130,11 @@ export function TechnologyForm({
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-lg">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-lg">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-lg">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
               {errors.status && (
@@ -243,12 +220,12 @@ export function TechnologyForm({
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>

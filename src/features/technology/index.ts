@@ -1,7 +1,6 @@
 // Auto-generated feature barrel
 export * from './api/technology.api';
 export * from './components/TechnologyCard';
-export * from './components/TechnologyForm';
 export * from './components/TechnologyPreviewSection';
 export * from './components/TechnologySection';
 export * from './components/TechnologyTableColumns';

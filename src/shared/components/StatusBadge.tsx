@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { enumLabel } from "@/shared/utils/enum-label";
 
 export type StatusType = "PUBLISHED" | "DRAFT" | "ARCHIVED" | "PENDING" | "ACTIVE" | "INACTIVE";
 
@@ -12,7 +13,6 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   const normalizedStatus = (status || "").toUpperCase();
 
   let variant: "default" | "secondary" | "destructive" | "outline" = "default";
-  let label = status;
 
   switch (normalizedStatus) {
     case "PUBLISHED":
@@ -32,8 +32,8 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   }
 
   return (
-    <Badge variant={variant} className={cn("capitalize", className)}>
-      {label.toLowerCase()}
+    <Badge variant={variant} className={cn("font-medium", className)}>
+      {enumLabel(status)}
     </Badge>
   );
 }

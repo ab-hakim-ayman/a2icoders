@@ -91,7 +91,7 @@ export const InlineCtaBlock = createReactBlockSpec(
                     type="text"
                     value={props.block.props.buttonText}
                     onChange={(e) => updateProp("buttonText", e.target.value)}
-                    className="border-border/50 bg-background/50 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-sm outline-hidden transition-all focus:ring-1"
+                    className="border-border bg-background/50 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-sm outline-hidden transition-all focus:ring-1"
                     placeholder="Button text"
                   />
                 </div>
@@ -103,10 +103,10 @@ export const InlineCtaBlock = createReactBlockSpec(
                     type="text"
                     value={props.block.props.buttonUrl}
                     onChange={(e) => updateProp("buttonUrl", e.target.value)}
-                     className={`bg-background/50 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-sm outline-hidden transition-all focus:ring-1 ${
+                     className={`bg-background/50 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-sm outline-hidden transition-all focus:ring-1 ${
                       props.block.props.buttonUrl && !isValidUrl(props.block.props.buttonUrl)
                         ? "border-destructive text-destructive"
-                        : "border-border/50"
+                        : "border-border"
                     }`}
                     placeholder="/contact"
                   />

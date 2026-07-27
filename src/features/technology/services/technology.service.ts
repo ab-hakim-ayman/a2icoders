@@ -4,8 +4,12 @@ import { Prisma } from "@prisma/client";
 import { technologyRepository } from "../repositories/technology.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
-import { CreateTechnologyPayload, UpdateTechnologyPayload, TechnologyQueryValidated } from "../types/technology.types";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
+import {
+  CreateTechnologyPayload,
+  UpdateTechnologyPayload,
+  TechnologyQueryValidated,
+} from "../types/technology.types";
 
 export const technologyService = {
   async getAll(params: TechnologyQueryValidated) {
@@ -29,18 +33,22 @@ export const technologyService = {
       publishedAt: data.status === "PUBLISHED" ? new Date() : null,
       archivedAt: data.status === "ARCHIVED" ? new Date() : null,
       createdBy: actorId ? { connect: { id: actorId } } : undefined,
-      ...(data.categoryIds && data.categoryIds.length > 0 && {
-        categories: { connect: data.categoryIds.map((id) => ({ id })) },
-      }),
-      ...(data.tagIds && data.tagIds.length > 0 && {
-        tags: { connect: data.tagIds.map((id) => ({ id })) },
-      }),
-      ...(data.projectIds && data.projectIds.length > 0 && {
-        projects: { connect: data.projectIds.map((id) => ({ id })) },
-      }),
-      ...(data.serviceIds && data.serviceIds.length > 0 && {
-        services: { connect: data.serviceIds.map((id) => ({ id })) },
-      }),
+      ...(data.categoryIds &&
+        data.categoryIds.length > 0 && {
+          categories: { connect: data.categoryIds.map((id) => ({ id })) },
+        }),
+      ...(data.tagIds &&
+        data.tagIds.length > 0 && {
+          tags: { connect: data.tagIds.map((id) => ({ id })) },
+        }),
+      ...(data.projectIds &&
+        data.projectIds.length > 0 && {
+          projects: { connect: data.projectIds.map((id) => ({ id })) },
+        }),
+      ...(data.serviceIds &&
+        data.serviceIds.length > 0 && {
+          services: { connect: data.serviceIds.map((id) => ({ id })) },
+        }),
     };
     const result = await technologyRepository.create(createData);
     await syncMediaAttachments(
@@ -115,20 +123,7 @@ export const technologyService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await technologyRepository.findById(id);
     if (!existing) throw AppError.notFound("Technology not found");
-    const deleteUpdate: Prisma.TechnologyUpdateInput = {};
-    if (actorId) {
-      deleteUpdate.updatedBy = { connect: { id: actorId } };
-    }
-    if (Object.keys(deleteUpdate).length > 0) {
-      await technologyRepository.update(id, deleteUpdate);
-    }
-    const result = await technologyRepository.softDelete(id);
-    await syncMediaAttachments(
-      "technology",
-      result.id,
-      [{ fieldName: "logo", value: null, usageType: "LOGO" }],
-      actorId
-    );
+    const result = await technologyRepository.hardDelete(id);
     await bumpPublicCacheVersion("technologies");
     return result;
   },

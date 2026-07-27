@@ -35,7 +35,7 @@ export function BadgeList({ items, hrefPrefix }: BadgeListProps) {
         return (
           <span
             key={item.id}
-            className="border-border bg-card text-foreground inline-flex items-center rounded-full border px-5 py-2.5 text-sm font-semibold"
+            className="border-border bg-card text-foreground inline-flex items-center rounded-full border px-5 py-3 text-sm font-semibold"
           >
             {content}
           </span>

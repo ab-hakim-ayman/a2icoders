@@ -14,7 +14,7 @@ const containerVariants = cva("w-full transition-all duration-300 ease-in-out", 
     variant: {
       classic: "bg-transparent p-0 border-0 shadow-none",
       glassmorphic:
-        "bg-card/50 backdrop-blur-xl border border-border/50 p-6 sm:p-10 rounded-xl shadow-xl",
+        "bg-card/50 backdrop-blur-xl border border-border p-6 sm:p-10 rounded-xl shadow-xl",
       brutalist: "bg-card border-medium border-border-strong p-6 sm:p-10 rounded-none shadow-brand",
     },
   },
@@ -24,7 +24,7 @@ const containerVariants = cva("w-full transition-all duration-300 ease-in-out", 
 });
 
 const labelVariants = cva(
-  "text-[11px] font-semibold tracking-wider text-muted-foreground block mb-2",
+  "text-xs font-semibold tracking-wider text-muted-foreground block mb-2",
   {
     variants: {
       variant: {
@@ -37,14 +37,14 @@ const labelVariants = cva(
 );
 
 const inputVariants = cva(
-  "w-full px-3.5 text-sm transition-all outline-hidden bg-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-50",
+  "w-full px-4 text-sm transition-all outline-hidden bg-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
       variant: {
         classic:
           "h-10 rounded-lg border border-border bg-muted/50 hover:bg-muted focus:bg-background focus:border-border focus:ring-[length:var(--border-width-medium)] focus:ring-ring",
         glassmorphic:
-          "h-10 rounded-lg border border-border/60 bg-card/60 hover:border-border focus:border-border focus:ring-[length:var(--border-width-thick)] focus:ring-ring/5",
+          "h-10 rounded-lg border border-border bg-card/60 hover:border-border focus:border-border focus:ring-[length:var(--border-width-thick)] focus:ring-ring/5",
         brutalist:
           "h-10 rounded-none border-medium border-border-strong bg-card text-foreground placeholder:text-muted-foreground focus:bg-muted focus:ring-0",
       },
@@ -108,8 +108,8 @@ export function ContactForm({ showIntro = false, variant = "classic" }: ContactF
     <div className={containerVariants({ variant })}>
       {}
       {showIntro && (
-        <div className="border-border/60 mb-8 border-b pb-6">
-          <p className="text-muted-foreground text-[10px] font-bold tracking-[0.2em] uppercase">
+        <div className="border-border mb-8 border-b pb-6">
+          <p className="text-muted-foreground text-xs font-bold tracking-[0.2em] uppercase">
             <I18n>Project Brief</I18n>
           </p>
           <h3
@@ -193,14 +193,14 @@ export function ContactForm({ showIntro = false, variant = "classic" }: ContactF
                 variant === "classic" &&
                   "border-border bg-muted/50 hover:bg-muted focus-within:bg-background hover:focus-within:bg-background focus-within:border-border rounded-lg border",
                 variant === "glassmorphic" &&
-                  "border-border/60 bg-card/60 hover:border-border focus-within:border-border focus-within:ring-ring/5 rounded-lg border focus-within:ring-[length:var(--border-width-thick)]",
+                  "border-border bg-card/60 hover:border-border focus-within:border-border focus-within:ring-ring/5 rounded-lg border focus-within:ring-[length:var(--border-width-thick)]",
                 variant === "brutalist" &&
                   "bg-card border-border-strong focus-within:bg-muted border-medium focus-within:ring-ring/5 rounded-none"
               )}
             >
               <span
                 className={cn(
-                  "bg-muted/50 text-muted-foreground flex h-10 items-center border-r px-3.5 text-xs font-semibold select-none",
+                  "bg-muted/50 text-muted-foreground flex h-10 items-center border-r px-4 text-xs font-semibold select-none",
                   variant === "brutalist" &&
                     "bg-muted text-foreground border-border-strong font-mono font-bold"
                 )}
@@ -212,7 +212,7 @@ export function ContactForm({ showIntro = false, variant = "classic" }: ContactF
                 type="tel"
                 name="phone"
                 autoComplete="tel"
-                className="text-foreground placeholder:text-muted-foreground/60 h-10 min-w-0 flex-1 border-0 bg-transparent px-3.5 text-sm outline-hidden focus:ring-0"
+                className="text-foreground placeholder:text-muted-foreground/60 h-10 min-w-0 flex-1 border-0 bg-transparent px-4 text-sm outline-hidden focus:ring-0"
                 placeholder="1XXXXXXXXX"
               />
             </div>
@@ -229,7 +229,7 @@ export function ContactForm({ showIntro = false, variant = "classic" }: ContactF
             name="message"
             rows={4}
             required
-            className={cn(inputVariants({ variant }), "block min-h-[120px] resize-none p-3.5")}
+            className={cn(inputVariants({ variant }), "block min-h-[120px] resize-none p-4.5")}
             placeholder="Share goals, specifications, scope timeline parameters, or current performance blockers..."
           />
         </div>
@@ -240,7 +240,7 @@ export function ContactForm({ showIntro = false, variant = "classic" }: ContactF
             "space-y-2.5 rounded-xl border p-4 transition-colors select-none",
             variant === "brutalist"
               ? "bg-card border-border-strong border-medium rounded-none"
-              : "border-border/50 bg-muted/50"
+              : "border-border bg-muted/50"
           )}
         >
           <div className="text-muted-foreground flex items-start gap-3 text-xs leading-normal">
@@ -297,7 +297,7 @@ export function ContactForm({ showIntro = false, variant = "classic" }: ContactF
 
         {}
         <div className="border-border flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-muted-foreground max-w-xs text-[11px] leading-relaxed">
+          <p className="text-muted-foreground max-w-xs text-xs leading-relaxed">
             <I18n>
               We only deploy your tracking parameters to respond specifically to this architecture
               scope requirement.

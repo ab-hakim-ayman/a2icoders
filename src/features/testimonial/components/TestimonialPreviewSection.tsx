@@ -8,11 +8,23 @@ import { PreviewSectionHeader } from "@/shared/components";
 import { cn } from "@/lib/utils";
 import I18n from "@/shared/components/I18n";
 import { usePublishedTestimonials } from "../hooks/useTestimonial";
-import { Testimonial } from "../types/testimonial.types";
+import type { Testimonial } from "../types/testimonial.types"; // 👈 আপনার প্রজেক্টের Testimonial টাইপ নিশ্চিত করুন
 
 interface TestimonialPreviewSectionProps {
   limit?: number;
   featured?: boolean;
+
+  // 🟢 ১. যেকোনো Details Page থেকে কাস্টম টেস্টিনোমিয়াল অ্যারে পাস করার প্রপ্স
+  items?: Testimonial[];
+  testimonials?: Testimonial[]; // Legacy prop alias
+
+  // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপ্স
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
+  hideHeader?: boolean;
 }
 
 type TestimonialMeta = Testimonial & {
@@ -123,17 +135,17 @@ function QuoteTestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
     <Link
       href={`/testimonials/${testimonial.id}`}
-      className="group border-border/60 bg-card/50 text-foreground shadow-3xs hover:border-primary/30 hover:bg-card focus-visible:ring-primary/20 block w-full rounded-none sm:rounded-lg border p-4 xl:p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:ring-2 focus-visible:outline-hidden"
+      className="group border-border bg-card/50 text-foreground shadow-3xs hover:border-primary/30 hover:bg-card focus-visible:ring-primary/20 block w-full rounded-none sm:rounded-lg border p-4 xl:p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:ring-2 focus-visible:outline-hidden"
     >
       <div className="flex h-full flex-col justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="border-border/80 bg-background/50 text-muted-foreground shadow-3xs inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[10px] font-bold">
+            <span className="border-border bg-background/50 text-muted-foreground shadow-3xs inline-flex items-center gap-1 rounded-md border px-3 py-1 text-xs font-bold">
               <MapPin className="text-primary/70 h-3 w-3" />
               <span>{locationLabel}</span>
             </span>
 
-            <span className="border-border/80 bg-background/50 text-muted-foreground shadow-3xs inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[10px] font-bold">
+            <span className="border-border bg-background/50 text-muted-foreground shadow-3xs inline-flex items-center gap-1 rounded-md border px-3 py-1 text-xs font-bold">
               <Tag className="text-primary/70 h-3 w-3" />
               <span>{tagLabel}</span>
             </span>
@@ -147,12 +159,12 @@ function QuoteTestimonialCard({ testimonial }: { testimonial: Testimonial }) {
           </div>
         </div>
 
-        <div className="border-border/40 mt-4 xl:mt-6 flex items-center gap-3 border-t pt-3 xl:pt-4">
+        <div className="border-border mt-4 xl:mt-6 flex items-center gap-3 border-t pt-3 xl:pt-4">
           <AuthorAvatar testimonial={testimonial} />
           <div className="min-w-0 flex-1">
             <p className="text-foreground truncate text-xs font-bold">{testimonial.authorName}</p>
             {authorMeta && (
-              <p className="text-muted-foreground mt-0.5 truncate text-[11px] font-medium">
+              <p className="text-muted-foreground mt-0.5 truncate text-xs font-medium">
                 {authorMeta}
               </p>
             )}
@@ -186,7 +198,7 @@ function TestimonialMarqueeColumn({
         )}
       >
         {marqueeItems.map((testimonial, index) => (
-          <QuoteTestimonialCard key={`${testimonial.id}-${index}`} testimonial={testimonial} />
+          <QuoteTestimonialCard key={`${testimonial.id ? String(testimonial.id) : index}-${index}`} testimonial={testimonial} />
         ))}
       </div>
     </div>
@@ -196,9 +208,34 @@ function TestimonialMarqueeColumn({
 export function TestimonialPreviewSection({
   limit = 8,
   featured = true,
+  items: externalItems,
+  testimonials: legacyTestimonials,
+  eyebrow = "Testimonials",
+  title = "Client voices across recent delivery work",
+  description = "A simplified testimonial preview surface that can later evolve independently from the full testimonial experience.",
+  href = "/testimonials",
+  ctaLabel = "All testimonials",
+  hideHeader = false,
 }: TestimonialPreviewSectionProps) {
-  const { data, isLoading, error } = usePublishedTestimonials(featured, limit);
-  const testimonials = useMemo(() => data?.data ?? [], [data?.data]);
+  const requestedLimit = Math.max(limit, 1);
+  const initialItems = externalItems || legacyTestimonials;
+
+  // 🎯 বাইর থেকে items/testimonials পাস করা থাকলে API ফেচ স্কিপ হবে
+  const shouldFetch = !initialItems;
+
+  const { data, isLoading: isApiLoading, error } = usePublishedTestimonials(
+    shouldFetch ? featured : undefined,
+    shouldFetch ? requestedLimit : undefined
+  );
+
+  const testimonials = useMemo<Testimonial[]>(() => {
+    if (initialItems) {
+      return [...initialItems].slice(0, requestedLimit);
+    }
+
+    const rawList = (data?.data || (Array.isArray(data) ? data : [])) as Testimonial[];
+    return [...rawList].slice(0, requestedLimit);
+  }, [initialItems, data, requestedLimit]);
 
   const columns = useMemo(() => {
     const cols = [[], [], []] as [Testimonial[], Testimonial[], Testimonial[]];
@@ -208,14 +245,20 @@ export function TestimonialPreviewSection({
     return cols;
   }, [testimonials]);
 
+  const isLoading = shouldFetch && isApiLoading;
+
   if (isLoading) {
     return (
       <section className="bg-background/50 relative isolate overflow-hidden py-12 md:py-16 xl:py-20 3xl:py-24 5xl:py-28">
         <div className="container-custom grid items-center gap-8 xl:gap-10 3xl:gap-12 lg:grid-cols-[0.38fr_0.62fr] 3xl:grid-cols-5 5xl:grid-cols-8">
           <div className="animate-pulse space-y-4">
-            <div className="bg-surface-elevated/50 h-3 w-20 rounded" />
-            <div className="bg-surface-elevated/50 h-10 max-w-sm rounded" />
-            <div className="bg-surface-elevated/50 h-16 max-w-xs rounded" />
+            {!hideHeader && (
+              <>
+                <div className="bg-surface-elevated/50 h-3 w-20 rounded" />
+                <div className="bg-surface-elevated/50 h-10 max-w-sm rounded" />
+                <div className="bg-surface-elevated/50 h-16 max-w-xs rounded" />
+              </>
+            )}
           </div>
           <div className="grid h-128 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
             <div className="bg-surface-elevated/40 h-full w-full animate-pulse rounded-none sm:rounded-lg" />
@@ -227,7 +270,8 @@ export function TestimonialPreviewSection({
     );
   }
 
-  if (error || testimonials.length === 0) return null;
+  // 🎯 এরর থাকলে বা কোনো টেস্টিনোমিয়াল ডাটা না থাকলে সেকশনটি অটোমেটিক হাইড থাকবে
+  if ((shouldFetch && error) || testimonials.length === 0) return null;
 
   return (
     <section className="text-foreground bg-background relative isolate overflow-hidden py-12 md:py-16 xl:py-20 3xl:py-24 5xl:py-28">
@@ -241,19 +285,20 @@ export function TestimonialPreviewSection({
       />
 
       <div className="container-custom relative z-10 grid gap-8 xl:gap-10 3xl:gap-12 lg:grid-cols-[0.38fr_0.62fr] lg:items-center 3xl:grid-cols-5 5xl:grid-cols-8">
-        <div className="flex items-center">
-          <PreviewSectionHeader
-            eyebrow="Testimonials"
-            title="Client voices across recent delivery work"
-            description="A simplified testimonial preview surface that can later evolve independently from the full testimonial experience."
-            href="/testimonials"
-            ctaLabel="All testimonials"
-            className="flex-col sm:flex-col sm:items-start lg:flex-col"
-          />
-        </div>
+        {!hideHeader && (
+          <div className="flex items-center">
+            <PreviewSectionHeader
+              eyebrow={eyebrow}
+              title={title}
+              description={description}
+              href={href}
+              ctaLabel={ctaLabel}
+              className="flex-col sm:flex-col sm:items-start lg:flex-col"
+            />
+          </div>
+        )}
 
-        {}
-        <div className="relative h-[560px] overflow-hidden">
+        <div className={cn("relative h-[560px] overflow-hidden", hideHeader && "lg:col-span-2")}>
           <div className="from-background via-background/60 pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b to-transparent" />
           <div className="from-background via-background/60 pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t to-transparent" />
 

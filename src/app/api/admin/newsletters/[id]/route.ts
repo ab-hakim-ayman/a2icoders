@@ -31,6 +31,6 @@ export async function DELETE(
   return ApiServer.admin(request, async () => {
     const { id } = await params;
     await newsletterService.delete(id);
-    return ApiResponse.noContent("Subscriber archived");
+    return ApiResponse.noContent("Subscriber deleted");
   });
 }

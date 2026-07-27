@@ -1,13 +1,34 @@
 "use client";
 
-import { useAchievement, useDeleteAchievement } from "@/features/achievement";
-import { StateScreen } from "@/shared/components/StateScreen";
-import { Link, useRouter } from "@/shared/i18n";
-import { ArrowRight, Award, CalendarDays, Edit3, Trash2 } from "lucide-react";
-import Image from "next/image";
 import { useParams } from "next/navigation";
-import I18n from "@/shared/components/I18n";
+import { Link, useRouter } from "@/shared/i18n";
+import { RecordMetadataCard, StateScreen } from "@/shared/components";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { StatusBadge } from "@/shared/components/StatusBadge";
+import { useAchievement, useDeleteAchievement } from "@/features/achievement";
+import { ContentRenderer } from "@/components/content/ContentRenderer";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Award,
+  PencilLine,
+  Trash2,
+  ArrowLeft,
+  ImageIcon,
+  Hash,
+  Eye,
+  Clock,
+  Calendar,
+  History,
+  UserCog,
+  Link as LinkIcon,
+  Trophy,
+  FileText,
+  Star,
+  ExternalLink,
+} from "lucide-react";
+import Image from "next/image";
+import I18n from "@/shared/components/I18n";
 
 function formatDate(value: Date | string | null | undefined) {
   if (!value) return "N/A";
@@ -15,37 +36,27 @@ function formatDate(value: Date | string | null | undefined) {
   return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
 }
 
-export default function AdminAchievementDetailPage() {
+export default function AchievementDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data, isLoading, error } = useAchievement(id);
+  const { data, isLoading, isPending, error } = useAchievement(id);
   const deleteAchievement = useDeleteAchievement();
 
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading achievement details" compact />;
+  if (error) return <StateScreen state="error" title="Failed to load achievement" compact />;
+  if (!data?.data) return <StateScreen state="notFound" title="Achievement not found" compact />;
+
+  const achievement = data.data;
+
   const handleDelete = async () => {
-    if (!confirm("Are you sure? This will remove the achievement.")) return;
+    if (!confirm("Delete this achievement permanently?")) return;
     await deleteAchievement.mutateAsync(id);
     router.push("/admin/achievements");
   };
 
-  if (isLoading) return <StateScreen state="loading" title="Loading achievement details" compact />;
-
-  if (error || !data?.data)
-    return (
-      <StateScreen state={error ? "error" : "notFound"} title="Achievement not found" compact />
-    );
-
-  const achievement = data.data;
-  const meta = [
-    ["Issuer", achievement.issuer],
-    ["Date", formatDate(achievement.achievedAt)],
-    ["Order", String(achievement.order)],
-    ["Published", achievement.status === "PUBLISHED" ? "Yes" : "No"],
-    ["Created", formatDate(achievement.createdAt)],
-    ["Updated", formatDate(achievement.updatedAt)],
-  ];
-
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Award}
         eyebrow={<I18n>Achievement Details</I18n>}
@@ -54,55 +65,218 @@ export default function AdminAchievementDetailPage() {
         actions={
           <>
             <Link
-              href={"/admin/achievements/" + achievement.id + "/edit"}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl px-5 font-semibold shadow-sm"
+              href={`/admin/achievements/${achievement.id}/edit`}
+              className={buttonVariants({
+                variant: "default",
+                className:
+                  "ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-5 shadow-sm",
+              })}
             >
-              <Edit3 className="mr-2 h-4 w-4" />
+              <PencilLine className="h-4 w-4" />
               <I18n>Edit</I18n>
             </Link>
             <button
               onClick={handleDelete}
-              className="border-border bg-surface-elevated text-destructive hover:bg-muted hover:text-destructive/90 ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-none sm:rounded-lg border px-4 shadow-sm"
+              className="border-border bg-surface-elevated text-destructive hover:bg-muted hover:text-destructive/90 ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 shadow-sm"
             >
               <Trash2 className="mr-2 h-4 w-4" />
               <I18n>Delete</I18n>
             </button>
             <Link
               href="/admin/achievements"
-              className="border-border/80 bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 shadow-sm"
+              className={buttonVariants({
+                variant: "outline",
+                className:
+                  "border-border bg-surface-elevated text-foreground ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-4 shadow-sm",
+              })}
             >
+              <ArrowLeft className="h-4 w-4" />
               <I18n>Back</I18n>
             </Link>
           </>
         }
+        badges={
+          <>
+            <StatusBadge status={achievement.status as any} />
+            {achievement.isFeatured && (
+              <Badge className="border-amber-500/20 bg-amber-500/10 text-amber-500">
+                <Star className="mr-1 h-3 w-3" /> Featured
+              </Badge>
+            )}
+          </>
+        }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] 3xl:grid-cols-5 5xl:grid-cols-8">
-        <div className="space-y-6">
-          <div className="border-border/70 bg-card/60 ui-card-hover rounded-none sm:rounded-lg border p-6 shadow-sm backdrop-blur-xs">
-            <h2 className="text-foreground border-border/50 mb-4 border-b pb-3 text-sm font-bold tracking-wider uppercase">
+      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="w-full space-y-6 lg:col-span-2">
+          {/* Overview */}
+          <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
+            <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
+              <Hash className="text-primary/70 h-4 w-4" />
               <I18n>Overview</I18n>
-            </h2>
-            <dl className="grid gap-4 sm:grid-cols-2">
-              {meta.map(([label, value]) => (
-                <div key={label} className="space-y-1">
-                  <dt className="text-muted-foreground text-xs font-semibold tracking-[0.18em] uppercase">
-                    {label}
-                  </dt>
-                  <dd className="text-foreground text-sm font-medium">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            </h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
+                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+                  ID
+                </dt>
+                <dd
+                  className="text-foreground mt-1 truncate font-mono text-xs"
+                  title={achievement.id}
+                >
+                  {achievement.id}
+                </dd>
+              </div>
+              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
+                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+                  <Hash className="h-3 w-3" /> Slug
+                </dt>
+                <dd className="text-foreground mt-1 truncate text-sm font-semibold">
+                  {achievement.slug}
+                </dd>
+              </div>
+              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
+                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+                  <Award className="h-3 w-3" /> Type
+                </dt>
+                <dd className="text-foreground mt-1 text-sm font-semibold">{achievement.type}</dd>
+              </div>
+              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
+                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+                  <Trophy className="h-3 w-3" /> Issuer
+                </dt>
+                <dd className="text-foreground mt-1 text-sm font-semibold">{achievement.issuer}</dd>
+              </div>
+              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
+                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+                  <Calendar className="h-3 w-3" /> Achieved At
+                </dt>
+                <dd className="text-foreground mt-1 text-sm font-semibold">
+                  {formatDate(achievement.achievedAt)}
+                </dd>
+              </div>
+              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
+                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+                  <Star className="h-3 w-3" /> Order
+                </dt>
+                <dd className="text-foreground mt-1 text-sm font-semibold">{achievement.order}</dd>
+              </div>
+              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
+                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
+                  <FileText className="h-3 w-3" /> Short Description
+                </dt>
+                <dd className="text-foreground mt-1 line-clamp-2 text-sm">
+                  {achievement.shortDesc || "N/A"}
+                </dd>
+              </div>
+            </div>
+          </div>
+
+          {/* Content */}
+          {!!achievement.contentJson && (
+            <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
+              <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
+                <FileText className="text-primary/70 h-4 w-4" />
+                <I18n>Content</I18n>
+              </h3>
+              <ContentRenderer
+                variant="achievement"
+                content={achievement.contentJson as any}
+                legacyContent={
+                  typeof achievement.contentJson === "string"
+                    ? (achievement.contentJson as string)
+                    : null
+                }
+              />
+            </div>
+          )}
+
+          {/* Certificate */}
+          {achievement.certificateUrl && (
+            <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
+              <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
+                <ExternalLink className="text-primary/70 h-4 w-4" />
+                <I18n>Certificate</I18n>
+              </h3>
+              <a
+                href={achievement.certificateUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary inline-flex items-center gap-1 text-sm hover:underline"
+              >
+                <LinkIcon className="h-3.5 w-3.5" />
+                {achievement.certificateUrl}
+              </a>
+            </div>
+          )}
+
+          {/* Icon */}
+          <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
+            <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
+              <ImageIcon className="text-primary/70 h-4 w-4" />
+              <I18n>Icon</I18n>
+            </h3>
+            {achievement.icon ? (
+              <div className="border-border bg-muted/20 relative h-16 w-16 overflow-hidden rounded-md border">
+                <Image
+                  src={achievement.icon}
+                  alt={achievement.title}
+                  fill
+                  unoptimized
+                  className="object-contain p-2"
+                />
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-sm">N/A</p>
+            )}
           </div>
         </div>
-        <div className="space-y-6">
-          {achievement.heroImage && (
-            <div className="border-border/70 bg-card/60 ui-card-hover overflow-hidden rounded-none sm:rounded-lg border shadow-sm">
-              <div className="border-border/70 text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <CalendarDays className="h-3.5 w-3.5" />
+
+        <div className="w-full space-y-6">
+          {/* Media */}
+          {achievement.image && (
+            <div className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
+              <div className="text-muted-foreground bg-muted/20 border-border flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <ImageIcon className="h-3.5 w-3.5" />
                 <I18n>Image</I18n>
               </div>
-              <div className="bg-muted/20 relative h-72 w-full">
+              <div className="bg-muted/20 relative h-48 w-full">
+                <Image
+                  src={achievement.image}
+                  alt={achievement.title}
+                  fill
+                  unoptimized
+                  className="object-contain p-4"
+                />
+              </div>
+            </div>
+          )}
+
+          {achievement.cardImage && (
+            <div className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
+              <div className="text-muted-foreground bg-muted/20 border-border flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <I18n>Card Image</I18n>
+              </div>
+              <div className="bg-muted/20 relative h-48 w-full">
+                <Image
+                  src={achievement.cardImage}
+                  alt={achievement.title}
+                  fill
+                  unoptimized
+                  className="object-contain p-4"
+                />
+              </div>
+            </div>
+          )}
+
+          {achievement.heroImage && (
+            <div className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
+              <div className="text-muted-foreground bg-muted/20 border-border flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <I18n>Hero Image</I18n>
+              </div>
+              <div className="bg-muted/20 relative h-48 w-full">
                 <Image
                   src={achievement.heroImage}
                   alt={achievement.title}
@@ -113,25 +287,81 @@ export default function AdminAchievementDetailPage() {
               </div>
             </div>
           )}
-          <div className="border-border/70 bg-card/60 ui-card-hover rounded-none sm:rounded-lg border p-6 shadow-sm backdrop-blur-xs">
-            <h2 className="text-foreground border-border/50 mb-4 border-b pb-3 text-sm font-bold tracking-wider uppercase">
-              <I18n>Icon</I18n>
-            </h2>
-            {achievement.icon ? (
-              <div className="relative h-16 w-16 overflow-hidden rounded-md border border-border/50 bg-muted/20">
+
+          {achievement.ogImage && (
+            <div className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
+              <div className="text-muted-foreground bg-muted/20 border-border flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <Eye className="h-3.5 w-3.5" />
+                <I18n>OG Image</I18n>
+              </div>
+              <div className="bg-muted/20 relative h-48 w-full">
                 <Image
-                  src={achievement.icon}
-                  alt={achievement.title}
+                  src={achievement.ogImage}
+                  alt="OG Image"
                   fill
                   unoptimized
-                  className="object-contain p-2"
+                  className="object-contain p-4"
                 />
               </div>
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                <I18n>No icon specified.</I18n>
-              </p>
-            )}
+            </div>
+          )}
+
+          {/* Activity */}
+          <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
+            <h3 className="text-muted-foreground mb-3 flex items-center gap-2 text-sm font-semibold">
+              <History className="text-primary/70 h-4 w-4" />
+              <I18n>Activity</I18n>
+            </h3>
+            <div className="space-y-3 text-xs">
+              <div className="bg-muted/30 border-border rounded-lg border p-4">
+                <span className="text-muted-foreground block text-xs font-bold uppercase">
+                  Published At
+                </span>
+                <span className="text-foreground mt-0.5 block font-semibold">
+                  {formatDate(achievement.publishedAt)}
+                </span>
+              </div>
+              <div className="bg-muted/30 border-border rounded-lg border p-4">
+                <span className="text-muted-foreground block text-xs font-bold uppercase">
+                  Archived At
+                </span>
+                <span className="text-foreground mt-0.5 block font-semibold">
+                  {formatDate(achievement.archivedAt)}
+                </span>
+              </div>
+              <div className="bg-muted/30 border-border rounded-lg border p-4">
+                <span className="text-muted-foreground block text-xs font-bold uppercase">
+                  <Clock className="mr-1 inline h-3 w-3" /> Created At
+                </span>
+                <span className="text-foreground mt-0.5 block font-semibold">
+                  {formatDate(achievement.createdAt)}
+                </span>
+              </div>
+              <div className="bg-muted/30 border-border rounded-lg border p-4">
+                <span className="text-muted-foreground block text-xs font-bold uppercase">
+                  <Clock className="mr-1 inline h-3 w-3" /> Updated At
+                </span>
+                <span className="text-foreground mt-0.5 block font-semibold">
+                  {formatDate(achievement.updatedAt)}
+                </span>
+              </div>
+              <div className="bg-muted/30 border-border rounded-lg border p-4">
+                <span className="text-muted-foreground block text-xs font-bold uppercase">
+                  <UserCog className="mr-1 inline h-3 w-3" /> Created By
+                </span>
+                <span className="text-foreground mt-0.5 block font-semibold">
+                  {achievement.createdBy?.name || achievement.createdBy?.email || "N/A"}
+                </span>
+              </div>
+              <div className="bg-muted/30 border-border rounded-lg border p-4">
+                <span className="text-muted-foreground block text-xs font-bold uppercase">
+                  <UserCog className="mr-1 inline h-3 w-3" /> Updated By
+                </span>
+                <span className="text-foreground mt-0.5 block font-semibold">
+                  {achievement.updatedBy?.name || achievement.updatedBy?.email || "N/A"}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

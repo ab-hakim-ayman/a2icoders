@@ -51,7 +51,7 @@ export default function EditQuotePage() {
   const quote = data.data;
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}
@@ -66,7 +66,7 @@ export default function EditQuotePage() {
         actions={
           <Link
             href={"/admin/quotes/" + id}
-            className="border-border/80 bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm font-medium shadow-sm"
+            className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm font-medium shadow-sm"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             <I18n>Back</I18n>

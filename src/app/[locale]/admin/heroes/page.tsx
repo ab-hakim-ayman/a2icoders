@@ -4,9 +4,12 @@ import { Button } from "@/components/ui/button";
 import { useDeleteHero, useHeroes } from "@/features/hero";
 import { createHeroColumns } from "@/features/hero";
 import { useHeroStore } from "@/features/hero";
+import { Pagination } from "@/shared/components";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
+import { TableSearch } from "@/shared/components/tables/TableSearch";
 import { Plus, Sparkles } from "lucide-react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
@@ -21,10 +24,12 @@ export default function AdminHeroesPage() {
 
   const { data, isLoading, error } = useHeroes({ page, limit: 10 });
 
+  const [searchValue, setSearchValue] = useState("");
+
   const deleteHero = useDeleteHero();
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure? This will archive the hero.")) {
+    if (confirm("Are you sure? This will permanently delete this hero.")) {
       deleteHero.mutateAsync(id);
     }
   };
@@ -46,7 +51,7 @@ export default function AdminHeroesPage() {
   });
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-8 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Sparkles}
         title={
@@ -72,32 +77,30 @@ export default function AdminHeroesPage() {
         }
       />
 
-      <UniversalDataTable columns={columns} data={heroes} searchKey="title" />
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <TableSearch
+          value={searchValue}
+          onChange={setSearchValue}
+          placeholder="Search by title..."
+        />
+      </div>
+
+      <UniversalDataTable
+        columns={columns}
+        data={heroes}
+        searchKey="title"
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+      />
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="border-border/30 flex items-center justify-end border-t pt-4">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-            className="border-border/80 ui-card-hover bg-surface-elevated text-foreground h-9 rounded-xl px-4 text-xs shadow-xs"
-          >
-            <I18n>Previous</I18n>
-          </Button>
-          <span className="text-muted-foreground mx-4 text-xs font-medium">
-            <I18n>Page</I18n> {page} <I18n>of</I18n> {pagination.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === pagination.totalPages}
-            onClick={() => setPage(page + 1)}
-            className="border-border/80 ui-card-hover bg-surface-elevated text-foreground h-9 rounded-xl px-4 text-xs shadow-xs"
-          >
-            <I18n>Next</I18n>
-          </Button>
-        </div>
+        <Pagination
+          currentPage={page}
+          totalPages={pagination.totalPages}
+          onPageChange={setPage}
+          variant="glassmorphic"
+          size="sm"
+        />
       )}
     </div>
   );

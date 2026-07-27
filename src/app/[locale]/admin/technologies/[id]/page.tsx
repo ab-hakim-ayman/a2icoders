@@ -2,20 +2,24 @@
 
 import { useTechnology } from "@/features/technology";
 import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { StatusBadge } from "@/shared/components/ui/StatusBadge";
-import { ArrowLeft, Cpu, FolderKanban, Pencil } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
-
+import { StatusBadge } from "@/shared/components/StatusBadge";
+import { Cpu } from "lucide-react";
+import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "@/shared/i18n";
 import I18n from "@/shared/components/I18n";
-import { useLocale } from "next-intl";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { RelatedRecordsSection } from "@/shared/components/admin/RelatedRecordsSection";
+
+function formatDate(value: Date | string | null | undefined) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
+}
 
 export default function ViewTechnologyPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const locale = useLocale();
   const { data, isLoading, error } = useTechnology(id);
 
   if (isLoading) return <StateScreen state="loading" title="Loading technology details" compact />;
@@ -26,38 +30,64 @@ export default function ViewTechnologyPage() {
 
   const tech = data.data;
 
-  const meta = [
-    ["Order", String(tech.order)],
-    ["Published", tech.status === "PUBLISHED" ? "Yes" : "No"],
-    ["Archived", tech.status === "ARCHIVED" ? "Yes" : "No"],
-    ["Projects count", String(tech._count?.projects || 0)],
-    ["Created", new Date(tech.createdAt).toLocaleString()],
-    ["Updated", new Date(tech.updatedAt).toLocaleString()],
+  const overview = [
+    { label: "ID", value: tech.id },
+    { label: "Title", value: tech.title },
+    { label: "Order", value: String(tech.order) },
+    { label: "Status", value: tech.status },
   ];
 
+  const audit = [
+    { label: "Created At", value: formatDate(tech.createdAt) },
+    { label: "Updated At", value: formatDate(tech.updatedAt) },
+    { label: "Published At", value: formatDate(tech.publishedAt) },
+    { label: "Archived At", value: formatDate(tech.archivedAt) },
+    {
+      label: "Created By",
+      value:
+        (tech as any).createdBy?.profile?.fullName ||
+        (tech as any).createdBy?.name ||
+        (tech as any).createdBy?.email ||
+        "N/A",
+    },
+    {
+      label: "Updated By",
+      value:
+        (tech as any).updatedBy?.profile?.fullName ||
+        (tech as any).updatedBy?.name ||
+        (tech as any).updatedBy?.email ||
+        "N/A",
+    },
+    { label: "Created By ID", value: tech.createdById || "N/A" },
+    { label: "Updated By ID", value: tech.updatedById || "N/A" },
+  ];
+
+  const media = [];
+  if (tech.logo) {
+    media.push({ label: "Logo", value: tech.logo });
+  }
+
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Cpu}
-        eyebrow={<I18n>Technology Details Workspace</I18n>}
+        eyebrow={<I18n>Technology Details</I18n>}
         title={<>{tech.title}</>}
         actions={
           <>
-            <Button
-              onClick={() => router.push(`/${locale}/admin/technologies/${tech.id}/edit`)}
-              className="ui-card-hover h-10 cursor-pointer rounded-xl px-5 shadow-sm"
-            >
-              <Pencil className="mr-2 h-4 w-4" />
-              <I18n>Edit</I18n>
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => router.push(`/${locale}/admin/technologies`)}
-              className="border-border/80 bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              <I18n>Back</I18n>
-            </Button>
+            <Link href={`/admin/technologies/${tech.id}/edit`}>
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 ui-card-hover h-10 rounded-xl px-5 font-semibold shadow-sm">
+                <I18n>Edit</I18n>
+              </Button>
+            </Link>
+            <Link href="/admin/technologies">
+              <Button
+                variant="outline"
+                className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 rounded-xl px-5 shadow-sm"
+              >
+                <I18n>Back</I18n>
+              </Button>
+            </Link>
           </>
         }
         badges={
@@ -67,39 +97,60 @@ export default function ViewTechnologyPage() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] 3xl:grid-cols-5 5xl:grid-cols-8">
+      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <div className="space-y-6">
-          <RecordMetadataCard
-            title="Overview"
-            items={meta.map(([label, value]) => ({ label, value: String(value) }))}
+          <RecordMetadataCard title="Overview" cols={2} items={overview} />
+
+          <RelatedRecordsSection
+            title="Categories"
+            records={tech.categories?.map((c: any) => ({ id: c.id, title: c.title }))}
+            hrefPrefix="categories"
+            variant="badges"
           />
+          <RelatedRecordsSection
+            title="Tags"
+            records={tech.tags?.map((t: any) => ({ id: t.id, title: t.title }))}
+            hrefPrefix="tags"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Projects"
+            records={tech.projects?.map((p: any) => ({ id: p.id, title: p.title }))}
+            hrefPrefix="projects"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Services"
+            records={tech.services?.map((s: any) => ({ id: s.id, title: s.title }))}
+            hrefPrefix="services"
+            variant="badges"
+          />
+        </div>
+
+        <div className="space-y-6 lg:col-span-2">
+          <RecordMetadataCard title="Audit Trail" cols={2} items={audit} />
 
           {tech.shortDesc && (
-            <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
-              <CardContent className="space-y-4 p-5">
-                <div className="text-muted-foreground border-border/50 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
-                  <FolderKanban className="text-primary/70 h-4 w-4" />
+            <Card className="border-border bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
+              <CardContent className="space-y-4 p-6">
+                <div className="text-muted-foreground border-border flex items-center gap-2 border-b pb-2 text-sm font-semibold">
                   <I18n>Description</I18n>
                 </div>
                 <p className="text-foreground/90 text-sm leading-relaxed">{tech.shortDesc}</p>
               </CardContent>
             </Card>
           )}
-        </div>
 
-        <div className="space-y-6">
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
-            <CardContent className="space-y-4 p-5">
-              <div className="text-muted-foreground border-border/50 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
-                <FolderKanban className="text-primary/70 h-4 w-4" />
-                <I18n>Associated Projects</I18n>
+          {tech.logo && (
+            <Card className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm backdrop-blur-xs">
+              <div className="border-border text-muted-foreground bg-muted/20 border-b px-4 py-3 text-xs font-semibold">
+                <I18n>Logo</I18n>
               </div>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                <I18n>This technology is currently linked with</I18n> {tech._count?.projects || 0}{" "}
-                <I18n>project entries.</I18n>
-              </p>
-            </CardContent>
-          </Card>
+              <div className="bg-muted/10 flex items-center justify-center p-8">
+                <span className="text-muted-foreground font-mono text-sm">{tech.logo}</span>
+              </div>
+            </Card>
+          )}
         </div>
       </div>
     </div>

@@ -19,7 +19,7 @@ export default function GlobalError({
     <html lang={defaultLocale}>
       <body className="bg-foreground text-background flex min-h-screen w-screen flex-col items-center justify-center p-6 text-center font-sans antialiased">
         <div className="max-w-md space-y-4">
-          <span className="border-destructive/20 bg-destructive/10 text-destructive inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold">
+          <span className="border-destructive/20 bg-destructive/10 text-destructive inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold">
             <I18n>Core Router Error</I18n>
           </span>
           <h2 className="text-xl font-black tracking-tight text-zinc-100">

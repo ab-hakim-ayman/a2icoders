@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useMemo, useEffect } from "react";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { MediaUploader } from "@/components/media/MediaUploader";
-import { MultiSelect } from "@/shared/components";
+import { MultiSelect, Select } from "@/shared/components";
 import { CreateCaseStudySchema } from "../schemas/case-study.schema";
 import { ContentEditorDynamic as ContentEditor } from "@/components/content/ContentEditorDynamic";
 
@@ -13,25 +13,35 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { CaseStudy, CreateCaseStudyPayload } from "../types/case-study.types";
+import { useCategories } from "@/features/category";
+import { useTags } from "@/features/tag";
+import { useProjects } from "@/features/project";
+import { useTestimonials } from "@/features/testimonial";
+import { SelectOption } from "@/shared/components/Select";
 
 interface CaseStudyFormProps {
   initialData?: CaseStudy;
-  onSubmit: (data: any) => Promise<void> | void;
-  [key: string]: any;
+  onSubmit: (data: CreateCaseStudyPayload) => Promise<void> | void;
+  isSubmitting?: boolean;
+  projectOptions?: SelectOption[];
+  testimonialOptions?: SelectOption[];
+  categoryOptions?: SelectOption[];
+  tagOptions?: SelectOption[];
 }
 
-export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: CaseStudyFormProps) {
+export function CaseStudyForm({
+  initialData,
+  onSubmit,
+  isSubmitting = false,
+  projectOptions: externalProjectOptions,
+  testimonialOptions: externalTestimonialOptions,
+  categoryOptions: externalCategoryOptions,
+  tagOptions: externalTagOptions,
+}: CaseStudyFormProps) {
   const {
     register,
     control,
@@ -64,44 +74,16 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
     },
   });
 
-  const [projectOptions, setProjectOptions] = useState<{ label: string; value: string }[]>([]);
-  const [testimonialOptions, setTestimonialOptions] = useState<{ label: string; value: string }[]>(
-    []
+  const { data: projectsData } = useProjects(
+    externalProjectOptions ? undefined : { limit: 100 }
   );
-  const [categoryOptions, setCategoryOptions] = useState<{ label: string; value: string }[]>([]);
-  const [tagOptions, setTagOptions] = useState<{ label: string; value: string }[]>([]);
-
-  useEffect(() => {
-    const fetchRelations = async () => {
-      try {
-        const [projRes, testRes, catRes, tagRes] = await Promise.all([
-          fetch("/api/admin/projects?limit=100")
-            .then((res) => res.json())
-            .catch(() => null),
-          fetch("/api/admin/testimonials?limit=100")
-            .then((res) => res.json())
-            .catch(() => null),
-          fetch("/api/admin/categories?scope=CASE_STUDY&limit=100")
-            .then((res) => res.json())
-            .catch(() => null),
-          fetch("/api/admin/tags?limit=100")
-            .then((res) => res.json())
-            .catch(() => null),
-        ]);
-        const getArray = (res: any) =>
-          Array.isArray(res?.data) ? res.data : Array.isArray(res?.data?.data) ? res.data.data : [];
-        setProjectOptions(getArray(projRes).map((p: any) => ({ label: p.title, value: p.id })));
-        setTestimonialOptions(
-          getArray(testRes).map((t: any) => ({ label: t.authorName, value: t.id }))
-        );
-        setCategoryOptions(getArray(catRes).map((c: any) => ({ label: c.title, value: c.id })));
-        setTagOptions(getArray(tagRes).map((t: any) => ({ label: t.title, value: t.id })));
-      } catch (err) {
-        console.error("Failed to load select options", err);
-      }
-    };
-    fetchRelations();
-  }, []);
+  const { data: testimonialsData } = useTestimonials(
+    externalTestimonialOptions ? undefined : { limit: 100 }
+  );
+  const { data: categoriesData } = useCategories(
+    externalCategoryOptions ? undefined : { scope: "CASE_STUDY", limit: 100 }
+  );
+  const { data: tagsData } = useTags(externalTagOptions ? undefined : { limit: 100 });
 
   const generateSlug = (title: string) =>
     title
@@ -127,9 +109,49 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
     await onSubmit(data);
   };
 
+  const projectOptions: SelectOption[] = useMemo(() => {
+    if (externalProjectOptions) return externalProjectOptions;
+    const items = Array.isArray(projectsData)
+      ? projectsData
+      : (projectsData as any)?.data?.data || (projectsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalProjectOptions, projectsData]);
+
+  const testimonialOptions: SelectOption[] = useMemo(() => {
+    if (externalTestimonialOptions) return externalTestimonialOptions;
+    const items = Array.isArray(testimonialsData)
+      ? testimonialsData
+      : (testimonialsData as any)?.data?.data || (testimonialsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.authorName, value: item.id }))
+      : [];
+  }, [externalTestimonialOptions, testimonialsData]);
+
+  const categoryOptions: SelectOption[] = useMemo(() => {
+    if (externalCategoryOptions) return externalCategoryOptions;
+    const items = Array.isArray(categoriesData)
+      ? categoriesData
+      : (categoriesData as any)?.data?.data || (categoriesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalCategoryOptions, categoriesData]);
+
+  const tagOptions: SelectOption[] = useMemo(() => {
+    if (externalTagOptions) return externalTagOptions;
+    const items = Array.isArray(tagsData)
+      ? tagsData
+      : (tagsData as any)?.data?.data || (tagsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalTagOptions, tagsData]);
+
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom space-y-6 3xl:space-y-8 5xl:space-y-10">
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 3xl:space-y-8 5xl:space-y-10 p-6 3xl:p-8 5xl:p-10">
           <div className="grid grid-cols-1 gap-6 3xl:gap-8 5xl:gap-10 md:grid-cols-2">
             <div className="space-y-2">
@@ -167,22 +189,11 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-lg">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-lg">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-lg">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
             </div>
@@ -194,22 +205,7 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
                 control={control}
                 name="projectId"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue placeholder="Select Project..." />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      {projectOptions.map((opt) => (
-                        <SelectItem
-                          key={opt.value}
-                          value={opt.value}
-                          className="cursor-pointer rounded-lg"
-                        >
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={projectOptions.map((opt) => ({ label: opt.label, value: opt.value }))} placeholder="Select Project..." />
                 )}
               />
               {errors.projectId && (
@@ -285,7 +281,7 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
             </div>
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -312,11 +308,11 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
             />
           </div>
 
-          <div className="border-border/50 space-y-2 border-t pt-5">
+          <div className="border-border space-y-2 border-t pt-5">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
               <I18n>Content</I18n>
             </label>
-            <div className="border-border/50 bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
+            <div className="border-border bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
               <Controller
                 control={control}
                 name="contentJson"
@@ -333,7 +329,7 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 3xl:gap-8 5xl:gap-10 p-6 3xl:p-8 5xl:p-10 sm:grid-cols-2">
           <Controller
             control={control}
@@ -425,9 +421,9 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-4 p-6 3xl:p-8 5xl:p-10">
-          <h3 className="text-foreground border-border/50 border-b pb-2 text-base font-bold">
+          <h3 className="text-foreground border-border border-b pb-2 text-base font-bold">
             SEO
           </h3>
           <div className="grid grid-cols-1 gap-4">
@@ -467,12 +463,12 @@ export function CaseStudyForm({ initialData, onSubmit, isSubmitting = false }: C
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>

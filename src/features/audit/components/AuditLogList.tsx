@@ -48,7 +48,7 @@ export function AuditLogList({ auditLogs, onSelect }: AuditLogListProps) {
             {rows.map((log) => (
               <tr key={log.id}>
                 <td>
-                  <span className="border-border bg-muted/50 text-foreground inline-flex rounded-full border px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase">
+                  <span className="border-border bg-muted/50 text-foreground inline-flex rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase">
                     {" "}
                     {log.action}{" "}
                   </span>
@@ -68,7 +68,7 @@ export function AuditLogList({ auditLogs, onSelect }: AuditLogListProps) {
                   {onSelect ? (
                     <button
                       type="button"
-                      className="border-border bg-surface-elevated text-foreground hover:bg-muted inline-flex items-center justify-center gap-2 rounded-none sm:rounded-xl border px-4 py-2.5 text-sm font-semibold shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                      className="border-border bg-surface-elevated text-foreground hover:bg-muted inline-flex items-center justify-center gap-2 rounded-none sm:rounded-xl border px-4 py-3 text-sm font-semibold shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                       onClick={() => onSelect(log.id)}
                     >
                       {" "}

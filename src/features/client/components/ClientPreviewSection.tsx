@@ -9,34 +9,77 @@ import { PreviewSectionHeader } from "@/shared/components";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
 import { Link } from "@/shared/i18n";
 import { usePublishedClients } from "../hooks/useClient";
+import { Client } from "../types/client.types"; // 👈 আপনার প্রজেক্টের Client টাইপ অনুযায়ী নিশ্চিত করুন
 
 interface ClientPreviewSectionProps {
   limit?: number;
+  
+  // 🟢 ১. যেকোনো Details Page থেকে ম্যানুয়ালি ক্লায়েন্ট অ্যারে পাস করার ব্যবস্থা
+  items?: Client[];
+  
+  // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপস
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
+  hideHeader?: boolean;
 }
 
-export function ClientPreviewSection({ limit = 14 }: ClientPreviewSectionProps) {
-  const { data, isLoading } = usePublishedClients({ limit });
+export function ClientPreviewSection({
+  limit = 14,
+  items: externalItems,
+  eyebrow = "Client roster",
+  title = "Trusted by ambitious teams and growing businesses",
+  description = "A selection of organizations we are proud to support through meaningful digital work.",
+  href = "/clients",
+  ctaLabel = "View all clients",
+  hideHeader = false,
+}: ClientPreviewSectionProps) {
+  const requestedLimit = Math.max(limit, 1);
 
-  // ১. সর্টিং এবং লিমিট করার লজিক একসাথে একটিমাত্র useMemo-তে আনা হলো
+  // 🎯 যদি বাইর থেকে items না আসে, কেবল তখনই API ফেচ হবে
+  const shouldFetch = !externalItems;
+
+  const { data, isLoading: isApiLoading } = usePublishedClients(
+    shouldFetch ? { limit: requestedLimit } : undefined
+  );
+
   const visibleClients = useMemo(() => {
+    // 🎯 বাইর থেকে সরাসরি items পাস করলে সেটি প্রাধান্য পাবে
+    if (externalItems) {
+      return [...externalItems]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .slice(0, requestedLimit);
+    }
+
     const rawData = data?.data || (Array.isArray(data) ? data : []);
     return [...rawData]
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .slice(0, limit);
-  }, [data, limit]);
+      .slice(0, requestedLimit);
+  }, [externalItems, data, requestedLimit]);
 
-  // ২. জটিল calc ম্যাথ বাদ দিয়ে CSS Grid-এর জন্য ক্লিন কঙ্কাল (Skeleton) লেআউট
+  const isLoading = shouldFetch && isApiLoading;
+
+  // 🟢 স্কেলেটন লেআউট
   if (isLoading) {
     return (
-      <section className="bg-background relative isolate w-full overflow-hidden py-12 sm:py-16 lg:py-20 3xl:py-24">
+      <section className="bg-background 3xl:py-24 relative isolate w-full overflow-hidden py-12 sm:py-16 lg:py-20">
         <div className="container-custom">
-          <Skeleton className="mb-4 h-4 w-24 rounded" />
-          <Skeleton className="mb-2 h-10 w-72 rounded" />
-          <Skeleton className="mb-8 h-5 w-96 rounded" />
+          {!hideHeader && (
+            <div className="mb-8 space-y-2">
+              <Skeleton className="h-4 w-24 rounded" />
+              <Skeleton className="h-10 w-72 rounded" />
+              <Skeleton className="h-5 w-96 rounded" />
+            </div>
+          )}
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7 3xl:grid-cols-9 4xl:grid-cols-11 5xl:grid-cols-14">
-            {Array.from({ length: limit }).map((_, i) => (
-              <Card key={i} className="border-border bg-card/50 flex min-h-[118px] flex-col items-center justify-center gap-3 border p-3">
+          <div className="flex w-full flex-wrap items-stretch justify-center gap-3">
+            {Array.from({ length: requestedLimit }).map((_, i) => (
+              <Card
+                key={i}
+                className="border-border bg-card/50 flex min-h-[118px] w-[calc(50%-0.5rem)] max-w-[200px] flex-col items-center justify-center gap-3 border p-4 sm:w-[calc(33.333%-0.85rem)] md:w-[calc(25%-0.95rem)] lg:w-[calc(20%-1rem)] xl:w-[calc(16.666%-1.05rem)]"
+              >
                 <Skeleton className="h-12 w-12 rounded-md" />
                 <Skeleton className="h-3 w-16" />
               </Card>
@@ -47,30 +90,41 @@ export function ClientPreviewSection({ limit = 14 }: ClientPreviewSectionProps) 
     );
   }
 
+  // 🎯 ডাটা না থাকলে পুরো সেকশনটি অটোমেটিক হাইড থাকবে
   if (!visibleClients.length) return null;
 
   return (
-    <section className="bg-background relative isolate w-full overflow-hidden py-12 sm:py-16 lg:py-20 3xl:py-24">
+    <section className="bg-background 3xl:py-24 relative isolate w-full overflow-hidden py-12 sm:py-16 lg:py-20">
       <div className="bg-primary/10 pointer-events-none absolute top-0 left-0 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]" />
       <div className="bg-primary/5 pointer-events-none absolute right-0 bottom-0 h-80 w-80 translate-x-1/3 translate-y-1/3 rounded-full blur-[130px]" />
 
       <div className="container-custom relative">
-        <ScrollReveal className="mb-10">
-          <PreviewSectionHeader
-            eyebrow="Client roster"
-            title="Trusted by ambitious teams and growing businesses"
-            description="A selection of organizations we are proud to support through meaningful digital work."
-            href="/clients"
-            ctaLabel="View all clients"
-          />
-        </ScrollReveal>
+        {/* 🎯 hideHeader = false হলেই কেবল হেডার দেখাবে */}
+        {!hideHeader && (
+          <ScrollReveal className="mb-10">
+            <PreviewSectionHeader
+              eyebrow={eyebrow}
+              title={title}
+              description={description}
+              href={href}
+              ctaLabel={ctaLabel}
+            />
+          </ScrollReveal>
+        )}
 
-        {/* ৩. ফ্লেক্সের বিদঘুটে ক্যালকুলেশন বাদ দিয়ে খাঁটি ও ক্লিন টেইলউইন্ড CSS Grid */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7 3xl:grid-cols-9 4xl:grid-cols-11 5xl:grid-cols-14">
+        {/* 🔧 EXACT SAME CARD GRID MATRIX */}
+        <div className="flex w-full flex-wrap items-stretch justify-center gap-3">
           {visibleClients.map((client, index) => (
-            <ScrollReveal key={client.id} delay={(index % 7) * 40} className="h-full w-full">
-              <Card className="group border-border bg-card hover:border-primary/40 hover:bg-primary-subtle flex min-h-[118px] cursor-pointer flex-col items-center justify-center gap-3 border p-3 text-center transition-all duration-300 ease-out hover:-translate-y-1">
-                <Link href={`/clients/${client.id}`} className="flex flex-col items-center gap-3 w-full">
+            <ScrollReveal
+              key={client.id}
+              delay={(index % 7) * 40}
+              className="flex w-[calc(50%-0.5rem)] max-w-[200px] shrink-0 flex-col sm:w-[calc(33.333%-0.85rem)] md:w-[calc(25%-0.95rem)] lg:w-[calc(20%-1rem)] xl:w-[calc(16.666%-1.05rem)]"
+            >
+              <Card className="group border-border bg-card hover:border-primary/40 hover:bg-primary-subtle flex h-full min-h-[118px] w-full cursor-pointer flex-col items-center justify-center gap-3 border p-4 text-center transition-all duration-300 ease-out hover:-translate-y-1">
+                <Link
+                  href={`/clients/${client.id}`}
+                  className="flex w-full flex-col items-center gap-3"
+                >
                   <span className="sr-only">{client.title}</span>
                   <div className="relative h-12 w-12 shrink-0 transition-transform duration-300 group-hover:scale-105">
                     {client.logo ? (

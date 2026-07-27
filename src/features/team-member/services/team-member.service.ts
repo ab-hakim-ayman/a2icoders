@@ -4,7 +4,11 @@ import { bumpPublicCacheVersion } from "@/core/server/cache";
 import { teamMemberRepository } from "../repositories/team-member.repository";
 import { teamRepository } from "@/features/team/server";
 import { userRepository } from "@/features/user/server";
-import { CreateTeamMemberPayload, UpdateTeamMemberPayload, TeamMemberQueryValidated } from "../types/team-member.types";
+import {
+  CreateTeamMemberPayload,
+  UpdateTeamMemberPayload,
+  TeamMemberQueryValidated,
+} from "../types/team-member.types";
 
 export const teamMemberService = {
   async getAll(params: TeamMemberQueryValidated) {
@@ -70,7 +74,7 @@ export const teamMemberService = {
   async delete(id: string) {
     const existing = await teamMemberRepository.findById(id);
     if (!existing) throw AppError.notFound("Team member not found");
-    const result = await teamMemberRepository.softDelete(id);
+    const result = await teamMemberRepository.hardDelete(id);
     await bumpPublicCacheVersion("teams");
     return result;
   },

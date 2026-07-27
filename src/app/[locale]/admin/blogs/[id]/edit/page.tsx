@@ -32,8 +32,8 @@ export default function EditBlogPage() {
   }
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
-      {}
+    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
+      { }
       <AdminPageHeader
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}
@@ -63,7 +63,7 @@ export default function EditBlogPage() {
         }
       />
 
-      {}
+      { }
       <div className="ui-admin-muted-panel ui-card-hover mb-6 flex items-center gap-3">
         <Newspaper className="text-primary/80 h-4 w-4 shrink-0" />
         <span>
@@ -74,7 +74,7 @@ export default function EditBlogPage() {
         </span>
       </div>
 
-      {}
+      { }
       <div className="ui-admin-section ui-card-hover">
         <BlogForm
           initialData={data.data}

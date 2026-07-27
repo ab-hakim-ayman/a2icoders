@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
-import type { MediaEntityType } from "@/shared/types/media";
+import type { MediaEntityType, MediaResourceType } from "@/shared/types/media";
+import { deleteCloudinaryAsset } from "@/core/server/media";
 
 const ENTITY_TYPE_MAP: Record<string, MediaEntityType> = {
   "site-info": "SITE_INFO",
@@ -39,10 +40,26 @@ export async function cleanupMediaAttachmentsForEntity(
     throw new Error(`Unsupported media entity type: ${entityType}`);
   }
 
-  await tx.mediaAttachment.deleteMany({
+  const deletedAttachments = await tx.mediaAttachment.deleteMany({
     where: {
       entityType: normalizedEntityType,
       entityId,
     },
   });
+
+  if (deletedAttachments.count > 0) {
+    const orphanedMedia = await tx.media.findMany({
+      where: {
+        attachments: { none: {} },
+      },
+    });
+
+    for (const media of orphanedMedia) {
+      try {
+        await deleteCloudinaryAsset(media.providerAssetId, media.resourceType as MediaResourceType);
+      } catch {}
+
+      await tx.media.delete({ where: { id: media.id } });
+    }
+  }
 }

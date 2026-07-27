@@ -104,15 +104,7 @@ export const partnerService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await partnerRepository.findById(id);
     if (!existing) throw AppError.notFound("Partner not found");
-    const updateData: any = { status: "ARCHIVED", archivedAt: new Date() };
-    if (actorId) updateData.updatedBy = { connect: { id: actorId } };
-    const result = await partnerRepository.update(id, updateData);
-    await syncMediaAttachments(
-      "partner",
-      result.id,
-      [{ fieldName: "logo", value: null, usageType: "LOGO" }],
-      actorId
-    );
+    const result = await partnerRepository.hardDelete(id);
     await bumpPublicCacheVersion("partners");
     return result;
   },

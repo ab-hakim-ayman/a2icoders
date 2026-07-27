@@ -1,13 +1,17 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Select } from "@/shared/components/Select";
 import { useDeleteTag, useTags } from "@/features/tag";
 import { createTagColumns } from "@/features/tag";
 import { useTagStore } from "@/features/tag";
 import { StateScreen } from "@/shared/components/StateScreen";
+import { Pagination } from "@/shared/components";
 import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
+import { TableSearch } from "@/shared/components/tables/TableSearch";
 import { Plus, Tags } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
@@ -17,12 +21,18 @@ export default function TagsPage() {
   const locale = useLocale();
   const page = useTagStore((state) => state.page);
   const setPage = useTagStore((state) => state.setPage);
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [searchValue, setSearchValue] = useState("");
 
-  const { data, isLoading, error } = useTags({ page, limit: 10 });
+  const { data, isLoading, error } = useTags({
+    page,
+    limit: 10,
+    status: statusFilter ? (statusFilter as "DRAFT" | "PUBLISHED" | "ARCHIVED") : undefined,
+  });
   const deleteTag = useDeleteTag();
 
   const handleDelete = async (id: string) => {
-    if (confirm("Confirm Archive")) await deleteTag.mutateAsync(id);
+    if (confirm("Confirm Delete")) await deleteTag.mutateAsync(id);
   };
 
   if (isLoading) {
@@ -36,13 +46,14 @@ export default function TagsPage() {
   const pagination = data?.data?.pagination;
 
   const columns = createTagColumns({
+    locale,
     onView: (id) => router.push(`/${locale}/admin/tags/${id}`),
     onEdit: (id) => router.push(`/${locale}/admin/tags/${id}/edit`),
     onDelete: handleDelete,
   });
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-8 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Tags}
         title={<I18n>Tags</I18n>}
@@ -58,32 +69,45 @@ export default function TagsPage() {
         }
       />
 
-      <UniversalDataTable columns={columns} data={tags} searchKey="title" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Select
+            value={statusFilter || "all"}
+            onValueChange={(value) =>
+              setStatusFilter(value === "all" || value === null ? "" : value)
+            }
+            options={[
+              { label: "All Status", value: "all" },
+              { label: "Draft", value: "DRAFT" },
+              { label: "Published", value: "PUBLISHED" },
+              { label: "Archived", value: "ARCHIVED" },
+            ]}
+            placeholder="All Status"
+          />
+        </div>
+        <TableSearch
+          value={searchValue}
+          onChange={setSearchValue}
+          placeholder="Search by title..."
+        />
+      </div>
+
+      <UniversalDataTable
+        columns={columns}
+        data={tags}
+        searchKey="title"
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+      />
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="border-border/30 flex items-center justify-end border-t pt-4">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-            className="border-border/80 bg-surface-elevated text-foreground ui-card-hover h-9 rounded-xl px-4 text-xs shadow-sm"
-          >
-            <I18n>Previous</I18n>
-          </Button>
-          <span className="text-muted-foreground mx-4 text-xs font-medium">
-            <I18n>Page</I18n> {page} <I18n>of</I18n> {pagination.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === pagination.totalPages}
-            onClick={() => setPage(page + 1)}
-            className="border-border/80 bg-surface-elevated text-foreground ui-card-hover h-9 rounded-xl px-4 text-xs shadow-sm"
-          >
-            <I18n>Next</I18n>
-          </Button>
-        </div>
+        <Pagination
+          currentPage={page}
+          totalPages={pagination.totalPages}
+          onPageChange={setPage}
+          variant="classic"
+          size="sm"
+        />
       )}
     </div>
   );

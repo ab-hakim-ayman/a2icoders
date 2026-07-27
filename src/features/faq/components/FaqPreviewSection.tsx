@@ -1,20 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
-  Search,
   Sparkles,
   HelpCircle,
   Plus,
   Compass,
   ChevronDown,
-  Layers,
+  ArrowUpRight,
+  MessageSquare,
 } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import I18n from "@/shared/components/I18n";
 import { usePublishedFaqs } from "../hooks/useFaq";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ScrollReveal } from "@/shared/components/ScrollReveal";
+import { Link } from "@/shared/i18n";
 
 import {
   Accordion,
@@ -23,15 +25,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-type PublicFaqItem = {
+export type PublicFaqItem = {
   id: string;
   question: string;
   answer: string;
@@ -52,8 +46,8 @@ const containerVariants = cva(
 const faqItemVariants = cva("w-full transition-all select-none box-border border-0", {
   variants: {
     variant: {
-      classic: "border-b border-border/40 hover:border-border-strong",
-      glassmorphic: "border-b border-border/40 hover:border-border-strong backdrop-blur-3xs",
+      classic: "border-b border-border hover:border-border-strong",
+      glassmorphic: "border-b border-border hover:border-border-strong backdrop-blur-3xs",
       brutalist: "border-b-2 border-border-strong py-1",
       "gradient-glow": "border-b border-border hover:border-primary/50",
       minimal: "border-b border-border/20 hover:border-foreground/20",
@@ -79,7 +73,7 @@ const faqTriggerVariants = cva(
 );
 
 const faqContentVariants = cva(
-  "text-xs sm:text-sm leading-relaxed text-muted-foreground font-medium max-w-3xl pb-5 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
+  "text-xs sm:text-sm leading-relaxed text-muted-foreground font-medium max-w-none pb-5 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
   {
     variants: {
       variant: {
@@ -111,62 +105,49 @@ const faqIconVariants = cva(
 );
 
 interface FaqSectionProps extends VariantProps<typeof containerVariants> {
-  title?: string;
-  subtitle?: string;
-  description?: string;
+  items?: PublicFaqItem[];
   faqs?: PublicFaqItem[];
+  limit?: number;
+
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
+  hideHeader?: boolean;
+
   emptyLabel?: string;
   className?: string;
 }
 
 export function FaqPreviewSection({
+  items: externalItems,
+  faqs: legacyFaqs,
+  limit = 10,
+  eyebrow = "Got Questions?",
   title = "Frequently Asked Questions",
-  subtitle,
-  description,
-  faqs: initialFaqs,
-  emptyLabel = "No FAQs found",
+  description = "Find quick answers to common questions regarding our software architecture, engineering standards, and SLAs.",
+  href = "/faqs",
+  ctaLabel = "Explore All FAQs",
+  hideHeader = false,
+  emptyLabel = "No FAQs found at the moment.",
   variant = "classic",
   size,
   className,
 }: FaqSectionProps = {}) {
-  const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
-  const { data, isLoading } = usePublishedFaqs();
-  const faqs = initialFaqs || data?.data || [];
+  const initialFaqs = externalItems || legacyFaqs;
+  const shouldFetch = !initialFaqs;
 
-  const categories = useMemo(() => {
-    const list = new Set<string>();
-    faqs.forEach((faq: PublicFaqItem) => {
-      const cat = faq.category?.trim();
-      if (cat) list.add(cat);
-    });
-    return ["All", ...Array.from(list)];
-  }, [faqs]);
+  const { data, isLoading: isApiLoading, error } = usePublishedFaqs();
 
-  // 🛠️ লজিক ফিক্স: কেস-সেন্সিটিভিটি ইস্যু এড়াতে সরাসরি সিলেক্টেড ক্যাটাগরি ম্যাচিং
-  const filteredFaqs = useMemo(() => {
-    const query = search.trim().toLowerCase();
+  const faqs = useMemo<PublicFaqItem[]>(() => {
+    if (initialFaqs) return initialFaqs.slice(0, limit);
+    const rawList = data?.data || (Array.isArray(data) ? data : []);
+    return rawList.slice(0, limit);
+  }, [initialFaqs, data, limit]);
 
-    return faqs.filter((faq: PublicFaqItem) => {
-      const currentCat = faq.category?.trim() || "General";
-      const matchesCategory = selectedCategory === "All" || currentCat === selectedCategory;
-
-      const matchesSearch =
-        !query ||
-        faq.question.toLowerCase().includes(query) ||
-        faq.answer.toLowerCase().includes(query);
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [faqs, search, selectedCategory]);
-
-  // আপনার ওরিজিনাল অ্যাকোর্ডিয়ন প্রপ্স অবজেক্ট
-  const accordionProps = {
-    type: "single",
-    collapsible: true,
-    className: "w-full",
-  } as const;
+  const isLoading = shouldFetch && isApiLoading;
 
   const isBrutalist = variant === "brutalist";
 
@@ -185,6 +166,31 @@ export function FaqPreviewSection({
     }
   };
 
+  if (isLoading) {
+    return (
+      <section className={cn(containerVariants({ variant, size }), className)}>
+        <div className="container-custom mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-16 items-start">
+            <div className="space-y-4">
+              <Skeleton className="h-4 w-28 rounded" />
+              <Skeleton className="h-10 w-3/4 rounded" />
+              <Skeleton className="h-20 w-full rounded" />
+            </div>
+            <div className="space-y-4">
+              <Skeleton className="h-16 w-full rounded-lg" />
+              <Skeleton className="h-16 w-full rounded-lg" />
+              <Skeleton className="h-16 w-full rounded-lg" />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if ((shouldFetch && error) || faqs.length === 0) {
+    return null;
+  }
+
   return (
     <section className={cn(containerVariants({ variant, size }), className)}>
       {variant !== "minimal" && variant !== "brutalist" && (
@@ -194,122 +200,122 @@ export function FaqPreviewSection({
         </>
       )}
 
-      {isLoading && !initialFaqs ? (
-        <div className="relative z-10 mx-auto box-border w-full max-w-4xl px-4 sm:px-6 space-y-4">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
-      ) : (
+      <div className="container-custom mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[400px_1fr] gap-12 lg:gap-16 items-start">
 
-      <div className="relative z-10 mx-auto box-border w-full max-w-4xl px-4 sm:px-6">
+          {/* LEFT COLUMN */}
+          {!hideHeader && (
+            <ScrollReveal className="sticky top-28 space-y-6">
+              <div className="space-y-3">
+                <span className="text-primary text-xs font-bold tracking-[0.2em] uppercase block">
+                  <I18n>{eyebrow}</I18n>
+                </span>
+                <h2 className="text-foreground text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight">
+                  <I18n>{title}</I18n>
+                </h2>
+                <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed font-medium">
+                  <I18n>{description}</I18n>
+                </p>
+              </div>
 
-        <div className="border-border/40 mb-8 flex w-full flex-col gap-3 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="w-full sm:max-w-[200px]">
-            <Select
-              value={selectedCategory}
-              onValueChange={(value: string | null) => {
-                if (value !== null) setSelectedCategory(value);
-              }}
-            >
-              <SelectTrigger
-                className={cn(
-                  "border-border bg-surface-elevated/40 text-foreground shadow-3xs hover:border-border-strong focus:bg-background focus:ring-primary/10 w-full rounded-full border px-4 py-2 text-xs font-bold transition-all focus:ring-4 focus:outline-hidden",
-                  isBrutalist && "border-border-strong rounded-none border-2 font-mono uppercase shadow-md"
-                )}
-              >
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
+              <div className="bg-card/60 border border-border rounded-xl p-6 shadow-xs space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                    <MessageSquare className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-foreground text-sm font-bold"><I18n>Still have questions?</I18n></h4>
+                    <p className="text-muted-foreground text-xs font-medium"><I18n>Can't find the answer you are looking for?</I18n></p>
+                  </div>
+                </div>
 
-              <SelectContent
-                align="start"
-                sideOffset={6}
-                className="bg-popover/95 border-border z-50 w-full min-w-[200px] rounded-xl border p-1 shadow-lg backdrop-blur-md"
-              >
-                {categories.map((category) => (
-                  <SelectItem
-                    key={category}
-                    value={category}
-                    className="text-muted-foreground data-highlighted:bg-primary data-highlighted:text-primary-foreground data-selected:bg-primary/10 data-selected:text-primary cursor-pointer rounded-lg px-3 py-2 font-sans text-xs font-semibold outline-hidden transition-colors"
+                <Link
+                  href="/contact"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold uppercase tracking-wider shadow-xs transition-all hover:-translate-y-0.5"
+                >
+                  <I18n>Talk to an Architect</I18n>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              {href && ctaLabel && (
+                <div className="pt-2">
+                  <Link
+                    href={href}
+                    className="text-primary hover:text-primary/80 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider transition-colors"
                   >
-                    {category === "All" ? "All Categories" : category}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="relative w-full shrink-0 sm:max-w-[260px]">
-            <Search className="text-muted-foreground/70 pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by keyword..."
-              className={cn(
-                "border-border bg-surface-elevated/40 text-foreground shadow-3xs placeholder:text-muted-foreground/60 hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-full border py-2 pr-4 pl-10 text-xs font-medium transition-all focus:ring-4 focus:outline-hidden",
-                isBrutalist && "border-border-strong rounded-none border-2 font-mono uppercase"
+                    <I18n>{ctaLabel}</I18n>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </div>
               )}
-            />
-          </div>
-        </div>
+            </ScrollReveal>
+          )}
 
-        {filteredFaqs.length > 0 ? (
-          <div className="w-full">
-            {/* 🎯 আপনার ওরিউিনাল টাইপ কাস্টিং সিস্টেম অপরিবর্তিত রাখা হলো */}
-            <Accordion {...(accordionProps as any)}>
-              {filteredFaqs.map((faq: PublicFaqItem) => (
-                <AccordionItem key={faq.id} value={faq.id} className={faqItemVariants({ variant })}>
-                  <AccordionTrigger className={cn("group", faqTriggerVariants({ variant }))}>
-                    <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                      <div className={cn(faqIconVariants({ variant }), isBrutalist && "group-data-[state=open]:rotate-45")}>
-                        {renderFaqIcon()}
-                      </div>
+          {/* RIGHT COLUMN */}
+          <div className="w-full min-w-0">
+            {filteredFaqsLengthCheck(faqs) ? (
+              /* 🟢 FIX 1: Spread Object for Safe Base UI / Radix Props Compatibility */
+              <Accordion
+                {...({
+                  type: "single",
+                  collapsible: "true",
+                  className: "w-full space-y-2",
+                } as Record<string, unknown>)}
+              >
+                {faqs.map((faq: PublicFaqItem, index: number) => (
+                  <AccordionItem
+                    key={faq.id ? String(faq.id) : index}
+                    value={faq.id ? String(faq.id) : String(index)}
+                    className={faqItemVariants({ variant })}
+                  >
+                    <AccordionTrigger className={cn("group", faqTriggerVariants({ variant }))}>
+                      <div className="flex min-w-0 flex-1 items-start gap-3.5 pr-4">
+                        <div className={cn(faqIconVariants({ variant }), isBrutalist && "group-data-[state=open]:rotate-45")}>
+                          {renderFaqIcon()}
+                        </div>
 
-                      <span className="group-hover:text-primary group-data-[state=open]:text-primary block pt-1.5 text-left text-base font-bold tracking-tight transition-colors duration-200">
-                        {faq.question}
-                      </span>
-                    </div>
-
-                    <div
-                      className={cn(
-                        "text-muted-foreground/60 group-hover:text-foreground shrink-0 pt-1.5 transition-all duration-300 group-data-[state=open]:rotate-180",
-                        isBrutalist && "hidden",
-                        variant === "gradient-glow" && "group-data-[state=open]:cubic-bezier(0.16, 1, 0.3, 1) group-data-[state=open]:duration-500"
-                      )}
-                    >
-                      <ChevronDown className="h-4 w-4" />
-                    </div>
-                  </AccordionTrigger>
-
-                  <AccordionContent className={faqContentVariants({ variant })}>
-                    <p>{faq.answer}</p>
-                    {faq.category && faq.category !== "General" && (
-                      <div className="mt-3 flex items-center gap-1.5">
-                        <Layers className="text-muted-foreground/40 h-3 w-3" />
-                        <span className="text-muted-foreground/50 text-[10px] font-bold tracking-wider uppercase">
-                          <I18n>Filed under:</I18n> {faq.category}
+                        <span className="group-hover:text-primary group-data-[state=open]:text-primary block pt-2 text-left text-sm sm:text-base font-bold tracking-tight transition-colors duration-200">
+                          {faq.question}
                         </span>
                       </div>
-                    )}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
-        ) : (
-          <div
-            className={cn(
-              "border-border bg-surface-elevated/30 text-muted-foreground w-full rounded-xl border border-dashed px-6 py-12 text-center text-sm font-medium",
-              isBrutalist && "border-border-strong rounded-none border-2 font-mono uppercase"
+
+                      <div
+                        className={cn(
+                          "text-muted-foreground/60 group-hover:text-foreground shrink-0 pt-2 transition-all duration-300 group-data-[state=open]:rotate-180",
+                          isBrutalist && "hidden",
+                          variant === "gradient-glow" && "group-data-[state=open]:cubic-bezier(0.16, 1, 0.3, 1) group-data-[state=open]:duration-500"
+                        )}
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </div>
+                    </AccordionTrigger>
+
+                    <AccordionContent className={faqContentVariants({ variant })}>
+                      <p>{faq.answer}</p>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <div
+                className={cn(
+                  "border-border bg-card/40 text-muted-foreground w-full rounded-xl border border-dashed px-6 py-12 text-center text-sm font-medium",
+                  isBrutalist && "border-border-strong rounded-none border-2 font-mono uppercase"
+                )}
+              >
+                <HelpCircle className="text-muted-foreground/40 mx-auto mb-3 h-8 w-8 stroke-[1.5]" />
+                <p><I18n>{emptyLabel}</I18n></p>
+              </div>
             )}
-          >
-            <Search className="text-muted-foreground/40 mx-auto mb-3 h-8 w-8 stroke-[1.5]" />
-            <p>{emptyLabel}</p>
           </div>
-        )}
+
+        </div>
       </div>
-      )}
     </section>
   );
+}
+
+function filteredFaqsLengthCheck(faqs: PublicFaqItem[]) {
+  return faqs && faqs.length > 0;
 }

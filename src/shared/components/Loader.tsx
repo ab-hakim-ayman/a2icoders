@@ -29,7 +29,7 @@ const loaderVariants = cva("transition-all duration-300 select-none ease-in-out"
         "inline-flex h-4 w-1.5 translate-y-0.5 bg-primary rounded-xs opacity-0 animate-[loader-blink_0.8s_steps(2,start)_infinite]",
 
       upload:
-        "flex flex-col items-center justify-center p-6 border border-dashed border-border/80 bg-muted/20 rounded-xl gap-3",
+        "flex flex-col items-center justify-center p-6 border border-dashed border-border bg-muted/20 rounded-xl gap-3",
     },
     size: {
       sm: "",
@@ -71,17 +71,17 @@ export function Loader({
   if (mode === "skeleton") {
     const gridCols =
       size === "sm"
-        ? "grid-cols-1 md:grid-cols-2"
+        ? "grid-cols-1 sm:grid-cols-2"
         : size === "lg"
-          ? "grid-cols-1 md:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8"
-          : "grid-cols-1 md:grid-cols-3 3xl:grid-cols-4 5xl:grid-cols-6";
+          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8"
+          : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 5xl:grid-cols-6";
 
     return (
       <div className={cn(loaderVariants({ mode, size }), gridCols, className)} {...props}>
         {Array.from({ length: itemsCount }).map((_, i) => (
           <div
             key={i}
-            className="group border-border/60 bg-card/40 shadow-3xs relative space-y-4 overflow-hidden rounded-none sm:rounded-lg border p-5"
+            className="group border-border bg-card/40 shadow-3xs relative space-y-4 overflow-hidden rounded-none sm:rounded-lg border p-6"
           >
             <div className="pointer-events-none absolute inset-0 -translate-x-full animate-[loader-shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/5 to-transparent dark:via-zinc-800/15" />
             <Skeleton
@@ -147,13 +147,13 @@ export function Loader({
     return (
       <div className={cn(loaderVariants({ mode, size }), className)} {...props}>
         <div className="animate-in zoom-in-95 flex scale-95 flex-col items-center justify-center gap-6 duration-300 ease-out">
-          <div className="bg-card/30 border-border/40 relative rounded-full border p-4 shadow-xs backdrop-blur-xs">
+          <div className="bg-card/30 border-border relative rounded-full border p-4 shadow-xs backdrop-blur-xs">
             <Spinner className={cn("text-primary stroke-[2.5]", spinnerClasses)} />
           </div>
           {message && (
             <p
               className={cn(
-                "text-muted-foreground/90 bg-card/60 border-border/50 shadow-3xs rounded-full border px-4 py-1.5 font-medium tracking-tight antialiased",
+                "text-muted-foreground/90 bg-card/60 border-border shadow-3xs rounded-full border px-4 py-2 font-medium tracking-tight antialiased",
                 textSize
               )}
             >
@@ -206,7 +206,7 @@ export function Loader({
 
     return (
       <div className={cn(loaderVariants({ mode, size }), className)} {...props}>
-        <div className="bg-primary/10 border-primary/20 text-primary relative flex animate-bounce items-center justify-center rounded-full border p-3">
+        <div className="bg-primary/10 border-primary/20 text-primary relative flex animate-bounce items-center justify-center rounded-full border p-4">
           <CloudUpload className={iconSize} />
         </div>
         <div className="w-full max-w-[200px] space-y-1 text-center">

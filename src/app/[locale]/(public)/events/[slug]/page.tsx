@@ -1,4 +1,4 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Link } from "@/shared/i18n";
@@ -11,6 +11,8 @@ import {
   Clock,
   Video,
   Users,
+  CheckCircle2,
+  Sparkles,
 } from "lucide-react";
 import { eventService } from "@/features/event/server";
 import {
@@ -21,12 +23,18 @@ import {
 import {
   StickyTableOfContents,
   FaqAccordion,
-  SectionHeading,
+  ImageGallery,
 } from "@/components/content/details";
 import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
 import I18n from "@/shared/components/I18n";
 import { FaTwitter, FaLinkedin, FaFacebook } from "react-icons/fa";
+
+// 🎯 Universal Ecosystem Components Integration
+import { TeamMemberPreviewSection } from "@/features/team-member/components/TeamMemberPreviewSection";
+import { TechnologyPreviewSection } from "@/features/technology/components/TechnologyPreviewSection";
+import { ServicePreviewSection } from "@/features/service/components/ServicePreviewSection";
+import { NewsletterPreviewSection } from "@/features/newsletter/components/NewsletterPreviewSection";
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -43,7 +51,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       (plainContent.length > 160 ? plainContent.substring(0, 160) + "..." : plainContent);
 
     return {
-      title: event.seoTitle || event.title,
+      title: `${event.seoTitle || event.title} | Events & Keynotes`,
       description,
       openGraph: {
         title: event.seoTitle || event.title,
@@ -56,18 +64,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
     };
   } catch {
-    return { title: "Not Found" };
+    return { title: "Event Not Found" };
   }
-}
-
-function truncate(str: string, length: number) {
-  if (!str) return "";
-  return str.length > length ? str.substring(0, length) + "..." : str;
 }
 
 export default async function EventDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  let event;
+  let event: any;
   try {
     event = await eventService.getPublicBySlug(slug);
   } catch {
@@ -80,17 +83,12 @@ export default async function EventDetailPage({ params }: PageProps) {
 
   const isPast = endsAt ? endsAt < now : startsAt < now;
   const isLive = startsAt <= now && (endsAt ? endsAt >= now : false);
-  const isUpcoming = startsAt > now;
 
-  let eventStatusLabel = "Status Upcoming";
-  let statusColor = "bg-blue-500/10 text-blue-500 border-blue-500/20";
+  let eventStatusLabel = "Upcoming Session";
   if (isLive) {
-    eventStatusLabel = "Status Live";
-    statusColor = "bg-red-500/10 text-red-500 border-red-500/20 animate-pulse";
-  }
-  else if (isPast) {
-    eventStatusLabel = "Status Past";
-    statusColor = "bg-muted text-muted-foreground border-border";
+    eventStatusLabel = "Live Stream Active";
+  } else if (isPast) {
+    eventStatusLabel = "Concluded Session";
   }
 
   const dateOpts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
@@ -111,10 +109,10 @@ export default async function EventDetailPage({ params }: PageProps) {
   } else if (formattedEndTime) {
     displayDate = `${formattedStartDate} · ${formattedStartTime} – ${formattedEndTime}`;
   } else {
-    displayDate = `${formattedStartDate} ${"Starts At"}`;
+    displayDate = `${formattedStartDate} @ ${formattedStartTime}`;
   }
 
-  // TOC
+  // TOC Extraction
   const toc = extractToc(event.contentJson, "event") || [];
   const showToc = toc.length >= 2;
 
@@ -124,7 +122,7 @@ export default async function EventDetailPage({ params }: PageProps) {
   const shareUrl = `https://a2icoders.com/events/${event.slug}`;
   const shareTitle = encodeURIComponent(event.title);
 
-  // JSON-LD
+  // Schema.org Event JSON-LD
   const plainContent = event.contentJson ? extractPlainText(event.contentJson) : "";
   const description = event.seoDescription || event.shortDesc || plainContent.substring(0, 160);
 
@@ -144,9 +142,7 @@ export default async function EventDetailPage({ params }: PageProps) {
     eventStatus: "https://schema.org/EventScheduled",
   };
 
-  if (mainImage) {
-    eventJsonLd.image = [mainImage];
-  }
+  if (mainImage) eventJsonLd.image = [mainImage];
 
   if (event.format !== "ONLINE" && event.location) {
     eventJsonLd.location = {
@@ -156,261 +152,290 @@ export default async function EventDetailPage({ params }: PageProps) {
     };
   }
 
-  if (event.isFree && event.registrationUrl) {
+  if (event.registrationUrl) {
     eventJsonLd.offers = {
       "@type": "Offer",
       url: event.registrationUrl,
-      price: "0",
+      price: event.isFree ? "0" : "Registration Required",
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
     };
   }
 
-  // Related events
-  const publishedEvents = await eventService.getPublished({ isUpcoming: true, limit: 4 });
-  const relatedEvents = publishedEvents.data.filter((e) => e.id !== event.id).slice(0, 3);
-
-  // FAQ JSON-LD
   const faqs = event.faqs || [];
-  const faqJsonLd =
-    faqs.length > 0
-      ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer || "See details in event description.",
-          },
-        })),
-      }
-      : null;
 
   return (
-    <article className="bg-background text-foreground min-h-screen pb-24">
+    <article className="bg-background text-foreground selection:bg-primary/15 min-h-screen w-full pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
       />
-      {faqJsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-        />
-      )}
 
-      {/* Hero Banner */}
+      {/* 🟢 1. Hero Feature Banner */}
       <FeatureDetailsBanner
         variant="gradient-glow"
         backHref="/events"
-        backLabel="Events"
-        eyebrow="Event Information"
+        backLabel="All Events"
+        eyebrow="Keynote & Summit"
         title={event.title}
-        description={event.shortDesc || `Join us for ${event.title}.`}
+        description={event.shortDesc || `Join our system architects and engineers for ${event.title}.`}
         badges={[
           eventStatusLabel,
-          event.format === "ONLINE" ? "Online" : event.format === "HYBRID" ? "Hybrid" : "In Person"
+          event.format === "ONLINE" ? "Global Virtual Stream" : event.format === "HYBRID" ? "Hybrid Format" : "In-Person Keynote"
         ]}
         stats={[
-          { label: "Date", value: new Date(event.startsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) },
-          { label: "Status", value: eventStatusLabel },
+          { label: "Date", value: formattedStartDate },
+          { label: "Status", value: isLive ? "LIVE NOW" : isPast ? "Ended" : "Open Pass" },
         ]}
         videoSrc={event.heroVideoUrl || undefined}
         imageSrc={mainImage || undefined}
         imageAlt={`${event.title} event banner`}
         imagePosition="center"
       >
-        <div className="mt-8">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           {!isPast && event.registrationUrl ? (
             <a
               href={event.registrationUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-primary text-primary-foreground shadow-brand hover:bg-primary-hover hover:shadow-brand-hover inline-flex items-center gap-2 rounded-full px-8 py-4 text-sm font-bold tracking-wider uppercase transition-all"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 inline-flex items-center gap-2 rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all"
             >
-              <I18n>Register Now</I18n>
+              <I18n>Claim Event Pass</I18n>
               <Ticket className="h-4 w-4" />
             </a>
           ) : isPast ? (
             <Link
               href="/events"
-              className="bg-muted text-muted-foreground border-border hover:bg-muted/80 hover:text-foreground inline-flex items-center gap-2 rounded-full border px-8 py-4 text-sm font-bold tracking-wider uppercase transition-all"
+              className="bg-surface-elevated border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wider transition-all"
             >
-              <I18n>Explore Upcoming Events</I18n>
+              <I18n>Browse Upcoming Summits</I18n>
               <ArrowRight className="h-4 w-4" />
             </Link>
           ) : null}
         </div>
       </FeatureDetailsBanner>
 
-      {/* Event At A Glance Metrics Grid */}
-      <section className="container-custom mx-auto mb-20 mt-12 px-4 sm:px-6">
-        <ScrollReveal delay={200}>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 bg-surface-elevated border border-border rounded-none sm:rounded-xl p-8 md:p-12 shadow-soft">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
+      {/* 🟢 2. At-A-Glance Telemetry Metric Strip */}
+      <section className="container-custom mx-auto mb-16 mt-8 px-4 sm:px-6">
+        <ScrollReveal delay={150}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4 bg-card/60 border border-border backdrop-blur-md rounded-xl p-6 shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
                 <Clock className="h-4 w-4" />
-                <span className="text-[10px] font-black tracking-widest uppercase"><I18n>Date & Time</I18n></span>
               </div>
-              <p className="text-foreground text-sm font-bold">{displayDate}</p>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Timing</I18n></p>
+                <p className="text-foreground text-xs font-bold truncate">{formattedStartTime}</p>
+              </div>
             </div>
 
-            {event.format !== "ONLINE" && event.location && (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-muted-foreground">
+            {event.format !== "ONLINE" && event.location ? (
+              <div className="flex items-center gap-3">
+                <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
                   <MapPin className="h-4 w-4" />
-                  <span className="text-[10px] font-black tracking-widest uppercase"><I18n>Location</I18n></span>
                 </div>
-                <p className="text-foreground text-sm font-bold">{event.location}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Location</I18n></p>
+                  <p className="text-foreground text-xs font-bold truncate">{event.location}</p>
+                </div>
               </div>
-            )}
-
-            {event.format !== "OFFLINE" && (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-muted-foreground">
+            ) : (
+              <div className="flex items-center gap-3">
+                <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
                   <Video className="h-4 w-4" />
-                  <span className="text-[10px] font-black tracking-widest uppercase"><I18n>Online Access</I18n></span>
                 </div>
-                <p className="text-foreground text-sm font-bold">Joining Details Provided</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Virtual Hub</I18n></p>
+                  <p className="text-foreground text-xs font-bold truncate"><I18n>Live Webcast</I18n></p>
+                </div>
               </div>
             )}
 
             {event.capacity && (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="flex items-center gap-3">
+                <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
                   <Users className="h-4 w-4" />
-                  <span className="text-[10px] font-black tracking-widest uppercase"><I18n>Capacity</I18n></span>
                 </div>
-                <p className="text-foreground text-sm font-bold">{event.capacity} Attendees</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Capacity</I18n></p>
+                  <p className="text-foreground text-xs font-bold truncate">{event.capacity} <I18n>Seats</I18n></p>
+                </div>
               </div>
             )}
 
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
                 <Ticket className="h-4 w-4" />
-                <span className="text-[10px] font-black tracking-widest uppercase"><I18n>Access</I18n></span>
               </div>
-              <p className="text-foreground text-sm font-bold">
-                {event.isFree ? "Free To Attend" : "Registration Required"}
-              </p>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Access Model</I18n></p>
+                <p className="text-foreground text-xs font-bold truncate">
+                  {event.isFree ? "Complimentary Pass" : "Invite Only"}
+                </p>
+              </div>
+            </div>
+
+            <div className="hidden lg:flex items-center gap-3">
+              <div className="bg-emerald-500/10 text-emerald-500 p-2.5 rounded-lg">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Protocol</I18n></p>
+                <p className="text-foreground text-xs font-bold"><I18n>Confirmed Event</I18n></p>
+              </div>
             </div>
           </div>
         </ScrollReveal>
       </section>
 
-      {/* Main Content Area (Two-Column Layout) */}
-      {(event.contentJson || (!event.contentJson && event.shortDesc)) && (
-        <section className="container-custom px-4 sm:px-6 mb-24">
-          <div className="grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16 3xl:grid-cols-[260px_1fr]">
+      {/* 🟢 3. Main Reading Area & Event Content */}
+      <section className="container-custom px-4 sm:px-6 mb-20">
+        <div className="grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16 3xl:grid-cols-[260px_1fr]">
 
-            {/* Left Rail (Sticky TOC & Share) */}
-            <aside className="hidden lg:block sticky top-28 self-start space-y-12">
-              {showToc && (
-                <div className="border-l border-border pl-4">
-                  <p className="text-muted-foreground mb-5 text-[10px] font-black tracking-widest uppercase select-none">
-                    <I18n>Event Agenda</I18n>
-                  </p>
-                  <StickyTableOfContents items={toc} />
-                </div>
-              )}
-
-              <div className="pl-4">
-                <p className="text-muted-foreground mb-4 text-[10px] font-black tracking-widest uppercase select-none">
-                  <I18n>Share Event</I18n>
+          {/* Sticky Sidebar */}
+          <aside className="hidden lg:block sticky top-28 self-start space-y-10">
+            {showToc && (
+              <div className="border-l-2 border-border pl-4">
+                <p className="text-muted-foreground mb-4 text-xs font-black tracking-widest uppercase select-none">
+                  <I18n>Event Agenda</I18n>
                 </p>
-                <div className="flex flex-col gap-3">
-                  <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-sm font-medium">
-                    <div className="bg-muted w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaTwitter className="w-4 h-4" /></div> Twitter
-                  </a>
-                  <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-sm font-medium">
-                    <div className="bg-muted w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaLinkedin className="w-4 h-4" /></div> LinkedIn
-                  </a>
-                  <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-sm font-medium">
-                    <div className="bg-muted w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaFacebook className="w-4 h-4" /></div> Facebook
-                  </a>
-                </div>
+                <StickyTableOfContents items={toc} />
               </div>
-            </aside>
+            )}
 
-            {/* Reading Column */}
-            <div className="w-full min-w-0">
-              {showToc && (
-                <div className="mb-10 lg:hidden border-l border-border pl-4">
-                  <p className="text-muted-foreground mb-5 text-[10px] font-black tracking-widest uppercase select-none">
-                    <I18n>Event Agenda</I18n>
-                  </p>
-                  <StickyTableOfContents items={toc} />
+            <div className="border-l-2 border-border pl-4 space-y-4">
+              <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
+                <I18n>Share Keynote</I18n>
+              </p>
+              <div className="flex flex-col gap-2.5">
+                <a
+                  href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                >
+                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaTwitter className="w-3.5 h-3.5" /></div>
+                  Twitter
+                </a>
+                <a
+                  href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                >
+                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaLinkedin className="w-3.5 h-3.5" /></div>
+                  LinkedIn
+                </a>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                >
+                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaFacebook className="w-3.5 h-3.5" /></div>
+                  Facebook
+                </a>
+              </div>
+
+              {!isPast && event.registrationUrl && (
+                <div className="pt-4 border-t border-border">
+                  <a
+                    href={event.registrationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold tracking-wider uppercase transition-all shadow-xs"
+                  >
+                    <I18n>Reserve Pass</I18n>
+                    <Ticket className="h-3.5 w-3.5" />
+                  </a>
                 </div>
               )}
+            </div>
+          </aside>
 
-              <div className="prose prose-base sm:prose-lg dark:prose-invert prose-headings:tracking-tight prose-headings:text-foreground prose-headings:font-bold prose-p:leading-relaxed prose-p:text-muted-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-img:rounded-lg prose-img:border prose-img:border-border max-w-none font-medium prose-blockquote:border-primary prose-blockquote:bg-surface-elevated/40 prose-blockquote:py-2 prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:not-italic">
-                {event.contentJson ? (
-                  <ContentRenderer content={event.contentJson} variant="event" />
-                ) : (
-                  <p>{event.shortDesc}</p>
-                )}
+          {/* Core Content Renderer */}
+          <div className="w-full min-w-0">
+            {showToc && (
+              <div className="mb-8 lg:hidden border-l-2 border-border pl-4">
+                <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
+                  <I18n>Event Agenda</I18n>
+                </p>
+                <StickyTableOfContents items={toc} />
               </div>
+            )}
 
-              {/* Demo Video (if any) */}
-              {event.demoVideoUrl && (
-                <div className="mt-16">
-                  <h3 className="text-2xl font-bold mb-6">Event Preview</h3>
-                  <div className="relative aspect-video w-full rounded-none sm:rounded-xl overflow-hidden shadow-soft border border-border bg-muted">
-                    <iframe
-                      src={event.demoVideoUrl.replace("watch?v=", "embed/")}
-                      className="w-full h-full"
-                      allowFullScreen
-                      title="Demo Video"
-                    />
-                  </div>
-                </div>
+            <div className="prose prose-base sm:prose-lg dark:prose-invert max-w-none font-medium prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-p:leading-relaxed prose-img:rounded-xl">
+              {event.contentJson ? (
+                <ContentRenderer content={event.contentJson} variant="event" />
+              ) : (
+                <p className="text-muted-foreground leading-relaxed">{event.shortDesc}</p>
               )}
+            </div>
 
-              {/* Mobile Share */}
-              <div className="mt-10 pt-10 border-t border-border flex lg:hidden items-center justify-between">
-                <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase select-none">
-                  <I18n>Share Event:</I18n>
-                </span>
-                <div className="flex items-center gap-3">
-                  <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} className="bg-muted w-10 h-10 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary hover:border-primary/50 transition-all"><FaTwitter className="w-4 h-4" /></a>
-                  <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`} className="bg-muted w-10 h-10 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary hover:border-primary/50 transition-all"><FaLinkedin className="w-4 h-4" /></a>
-                  <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} className="bg-muted w-10 h-10 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary hover:border-primary/50 transition-all"><FaFacebook className="w-4 h-4" /></a>
+            {/* Event Video Walkthrough */}
+            {event.demoVideoUrl && (
+              <div className="mt-14 pt-10 border-t border-border">
+                <h3 className="text-xl font-bold tracking-tight mb-6"><I18n>Keynote Teaser & Preview</I18n></h3>
+                <div className="relative aspect-video w-full rounded-xl overflow-hidden shadow-md border border-border bg-muted">
+                  <iframe
+                    src={event.demoVideoUrl.replace("watch?v=", "embed/")}
+                    className="w-full h-full border-0"
+                    allowFullScreen
+                    title="Event Teaser"
+                  />
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-      )}
+            )}
 
-      {/* Visual Gallery */}
-      {uniqueImages.length > 0 && (
-        <section className="bg-muted/30 border-y border-border py-20 sm:py-24">
-          <div className="container-custom">
-            <ScrollReveal>
-              <SectionHeading title={"Event Gallery"} centered />
-            </ScrollReveal>
-            <div className={`mt-12 grid gap-6 ${uniqueImages.length === 1 ? "grid-cols-1" : uniqueImages.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6"}`}>
-              {uniqueImages.map((img: string, idx: number) => (
-                <ScrollReveal key={idx} delay={idx * 100} className={`border-border bg-card shadow-soft hover:shadow-soft-hover relative overflow-hidden rounded-2xl border transition-all ui-card-hover ${uniqueImages.length === 1 ? "aspect-21/9" : uniqueImages.length === 2 ? "aspect-4/3" : "aspect-square"}`}>
-                  <Image src={img} alt={"Gallery Image"} fill className="object-cover transition-transform duration-700 hover:scale-105" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
-                </ScrollReveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* FAQ Section */}
-      {faqs && faqs.length > 0 && (
-        <section className="py-20 sm:py-28 border-t border-border">
-          <div className="container-custom mx-auto">
-            <ScrollReveal className="text-center mb-16">
-              <span className="text-primary mb-4 inline-block text-[10px] font-bold tracking-[0.2em] uppercase">
-                <I18n>Got Questions?</I18n>
+            {/* Mobile Share Bar */}
+            <div className="mt-8 pt-8 border-t border-border flex lg:hidden items-center justify-between">
+              <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase select-none">
+                <I18n>Share Keynote:</I18n>
               </span>
-              <h2 className="text-foreground text-3xl sm:text-4xl font-black tracking-tight">
+              <div className="flex items-center gap-2.5">
+                <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaTwitter className="w-3.5 h-3.5" /></a>
+                <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaLinkedin className="w-3.5 h-3.5" /></a>
+                <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaFacebook className="w-3.5 h-3.5" /></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 🟢 4. Key Speakers & Presenters (Prisma Team Member Model) */}
+      <TeamMemberPreviewSection
+        limit={4}
+        eyebrow="Keynote Speakers"
+        title="Meet the event hosts & industry speakers"
+        description="Learn from top system architects, cloud engineers, and technical leaders."
+      />
+
+      {/* 🟢 5. Technologies & Ecosystem (Prisma Technology Model) */}
+      <TechnologyPreviewSection
+        limit={12}
+        eyebrow="Tech Stack"
+        title="Technologies & architecture covered in this session"
+      />
+
+      {/* 🟢 6. Visual Gallery */}
+      {uniqueImages.length > 0 && (
+        <section className="bg-card/40 border-y border-border py-16 sm:py-20">
+          <div className="container-custom mx-auto px-4 sm:px-6">
+            <ScrollReveal className="mb-10 text-center">
+              <p className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-2"><I18n>Visual Archives</I18n></p>
+              <h2 className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight"><I18n>Event Highlights Gallery</I18n></h2>
+            </ScrollReveal>
+            <ImageGallery images={uniqueImages} />
+          </div>
+        </section>
+      )}
+
+      {/* 🟢 7. FAQ Section */}
+      {faqs && faqs.length > 0 && (
+        <section className="py-20 sm:py-24 border-t border-border">
+          <div className="container-custom mx-auto px-4 sm:px-6 max-w-4xl">
+            <ScrollReveal className="text-center mb-12">
+              <span className="text-primary mb-2 inline-block text-xs font-bold tracking-[0.2em] uppercase">
+                <I18n>Need Assistance?</I18n>
+              </span>
+              <h2 className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight">
                 <I18n>Frequently Asked Questions</I18n>
               </h2>
             </ScrollReveal>
@@ -421,147 +446,67 @@ export default async function EventDetailPage({ params }: PageProps) {
         </section>
       )}
 
-      {/* Related / Upcoming Events */}
-      {relatedEvents.length > 0 && (
-        <section className="bg-muted/30 border-t border-border py-20 sm:py-28">
-          <div className="container-custom">
-            <ScrollReveal className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div>
-                <span className="text-primary mb-4 inline-block text-[10px] font-bold tracking-[0.2em] uppercase">
-                  <I18n>More Opportunities</I18n>
-                </span>
-                <h2 className="text-foreground text-3xl sm:text-4xl font-black tracking-tight">
-                  <I18n>Upcoming Events</I18n>
-                </h2>
-              </div>
-              <Link
-                href="/events"
-                className="text-primary hover:text-primary-hover hidden items-center gap-2 font-bold tracking-wider uppercase text-xs transition-colors sm:flex"
-              >
-                <I18n>View All Events</I18n>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </ScrollReveal>
+      {/* 🟢 8. Related Capabilities / Execution Services */}
+      <ServicePreviewSection
+        limit={3}
+        eyebrow="Related Services"
+        title="Architectural solutions discussed in this summit"
+      />
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
-              {relatedEvents.map((relatedEvent, idx) => (
-                <ScrollReveal key={relatedEvent.id} delay={idx * 100}>
-                  <Link
-                    href={`/events/${relatedEvent.slug}`}
-                    className="group border-border bg-card shadow-soft hover:shadow-soft-hover ui-card-hover flex h-full flex-col overflow-hidden rounded-2xl border transition-all"
-                  >
-                    {relatedEvent.cardImage ? (
-                      <div className="bg-muted relative aspect-[16/10] w-full overflow-hidden border-b border-border/50">
-                        <Image
-                          src={relatedEvent.cardImage}
-                          alt={relatedEvent.title}
-                          fill
-                          className="object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      </div>
-                    ) : (
-                      <div className="bg-muted/50 flex aspect-[16/10] w-full items-center justify-center border-b border-border/50">
-                        <CalendarDays className="text-muted-foreground/30 h-10 w-10" />
-                      </div>
-                    )}
-                    <div className="flex flex-1 flex-col p-6 lg:p-8">
-                      <div className="text-primary mb-4 flex items-center gap-2 text-[9px] font-bold tracking-widest uppercase border border-primary/20 bg-primary/5 w-fit px-3 py-1.5 rounded-full">
-                        {relatedEvent.format === "ONLINE"
-                          ? "Online"
-                          : relatedEvent.format === "HYBRID"
-                            ? "Hybrid"
-                            : "In Person"}
-                      </div>
-                      <h3 className="text-foreground group-hover:text-primary mb-4 line-clamp-2 text-xl font-bold leading-tight transition-colors">
-                        {relatedEvent.title}
-                      </h3>
-                      <div className="mt-auto space-y-3">
-                        <p className="text-muted-foreground flex items-center gap-3 text-sm font-medium">
-                          <Clock className="text-foreground/50 h-4 w-4" />
-                          {new Intl.DateTimeFormat("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          }).format(new Date(relatedEvent.startsAt))}
-                        </p>
-                        {relatedEvent.location && relatedEvent.format !== "ONLINE" && (
-                          <p className="text-muted-foreground line-clamp-1 flex items-center gap-3 text-sm font-medium">
-                            <MapPin className="text-foreground/50 h-4 w-4 shrink-0" />
-                            <span className="truncate">{relatedEvent.location}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                </ScrollReveal>
-              ))}
+      {/* 🟢 9. Newsletter Dispatch Component */}
+      <NewsletterPreviewSection
+        eyebrow="Stay Informed"
+        title="Get notified about upcoming keynotes & developer workshops"
+      />
+
+      {/* 🟢 10. Final Action CTA */}
+      <section className="container-custom px-4 sm:px-6 mt-16 text-center">
+        <ScrollReveal>
+          <div className="bg-card border border-border shadow-xl rounded-2xl p-10 sm:p-14 relative overflow-hidden text-center">
+            <div className="bg-primary/5 pointer-events-none absolute -top-10 -right-10 h-64 w-64 rounded-full blur-3xl" />
+            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+              {!isPast && event.registrationUrl ? (
+                <>
+                  <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+                    <I18n>Reserve your seat today</I18n>
+                  </h2>
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                    <I18n>Register now to join software architects, developers, and technology leaders. Registration is limited.</I18n>
+                  </p>
+                  <div className="pt-2 flex flex-wrap justify-center gap-4">
+                    <a
+                      href={event.registrationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5"
+                    >
+                      <I18n>Register Now</I18n>
+                      <Ticket className="h-4 w-4" />
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+                    <I18n>This event has concluded</I18n>
+                  </h2>
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                    <I18n>Don't miss our upcoming technical sessions. Explore future events or read our engineering blogs.</I18n>
+                  </p>
+                  <div className="pt-2 flex flex-wrap justify-center gap-4">
+                    <Link
+                      href="/events"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5"
+                    >
+                      <I18n>Browse Upcoming Events</I18n>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </>
+              )}
             </div>
           </div>
-        </section>
-      )}
-
-      {/* Dynamic Final CTA */}
-      <section className="border-t border-border bg-background py-16 sm:py-24">
-        <div className="container-custom px-4 sm:px-6 text-center">
-          <ScrollReveal>
-            <div className="bg-foreground text-background shadow-brand ui-reveal-up flex flex-col items-center justify-center rounded-[2rem] border border-transparent px-8 py-16 sm:py-20 text-center relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-72 h-72 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-              <div className="absolute bottom-0 left-0 w-72 h-72 bg-primary/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/3"></div>
-
-              <div className="relative z-10">
-                {!isPast && event.registrationUrl ? (
-                  <>
-                    <h2 className="max-w-2xl mx-auto text-3xl md:text-5xl leading-tight font-black tracking-tight">
-                      <I18n>Secure your spot today</I18n>
-                    </h2>
-                    <p className="text-background/80 mt-6 max-w-xl mx-auto text-sm md:text-lg leading-relaxed font-medium">
-                      <I18n>
-                        Register now to join industry leaders and experts. Spaces are limited.
-                      </I18n>
-                    </p>
-                    <div className="mt-10 flex flex-wrap justify-center gap-4">
-                      <a
-                        href={event.registrationUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-primary text-primary-foreground hover:bg-primary-hover hover:scale-105 inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 text-sm font-bold shadow-soft transition-all"
-                      >
-                        <span><I18n>Register Now</I18n></span>
-                        <Ticket className="h-4 w-4" />
-                      </a>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <h2 className="max-w-2xl mx-auto text-3xl md:text-5xl leading-tight font-black tracking-tight">
-                      <I18n>This event has concluded</I18n>
-                    </h2>
-                    <p className="text-background/80 mt-6 max-w-xl mx-auto text-sm md:text-lg leading-relaxed font-medium">
-                      <I18n>
-                        Don't miss out on future opportunities. Explore our upcoming events or read our latest insights.
-                      </I18n>
-                    </p>
-                    <div className="mt-10 flex flex-wrap justify-center gap-4">
-                      <Link
-                        href="/events"
-                        className="bg-primary text-primary-foreground hover:bg-primary-hover hover:scale-105 inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 text-sm font-bold shadow-soft transition-all"
-                      >
-                        <I18n>Explore Upcoming Events</I18n>
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                      <Link
-                        href="/blogs"
-                        className="bg-background/10 hover:bg-background/20 text-background backdrop-blur-sm border border-background/20 inline-flex items-center gap-2 rounded-full px-8 py-4 text-sm font-bold transition-all"
-                      >
-                        <I18n>Read Insights</I18n>
-                      </Link>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
+        </ScrollReveal>
       </section>
     </article>
   );

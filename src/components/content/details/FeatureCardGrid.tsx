@@ -18,7 +18,7 @@ export function FeatureCardGrid({ items }: FeatureCardGridProps) {
       {items.map((item, index) => (
         <div
           key={index}
-          className="group border-border/60 bg-card shadow-soft sm:p-8ui-card-hover flex flex-col rounded-none sm:rounded-lg border p-6"
+          className="group border-border bg-card shadow-soft sm:p-8ui-card-hover flex flex-col rounded-none sm:rounded-lg border p-6"
         >
           <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground mb-6 inline-flex h-12 w-12 items-center justify-center rounded-xl transition-colors">
             {}

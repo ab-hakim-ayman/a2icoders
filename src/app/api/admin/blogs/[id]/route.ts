@@ -34,6 +34,6 @@ export async function DELETE(
     const { id } = await params;
     const actor = (await getCurrentUser(request))!;
     await blogService.delete(id, actor.id);
-    return ApiResponse.noContent("Blog archived");
+    return ApiResponse.noContent("Blog deleted");
   });
 }

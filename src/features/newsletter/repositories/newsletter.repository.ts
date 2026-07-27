@@ -59,6 +59,10 @@ export const newsletterRepository = {
     });
   },
 
+  async hardDelete(id: string) {
+    return prisma.newsletter.delete({ where: { id } });
+  },
+
   async unsubscribe(email: string) {
     return prisma.newsletter.update({
       where: { email },

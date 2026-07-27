@@ -1,5 +1,6 @@
+"use client";
+
 import { ArrowUpRight, Mail, Radio, Rocket } from "lucide-react";
-import { getCachedCurrentSiteInfo } from "@/features/site-info/server";
 import { PreviewSectionHeader } from "@/shared/components";
 import { SubscribeForm } from "./SubscribeForm";
 import { Badge } from "@/components/ui/badge";
@@ -7,17 +8,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import I18n from "@/shared/components/I18n";
 
-const newsletterTopics = ["Product updates", "Engineering notes", "Team announcements"];
+const defaultTopics = ["Product updates", "Engineering notes", "Team announcements"];
 
 const containerVariants = cva(
   "relative w-full overflow-hidden bg-background text-foreground transition-all duration-300",
   {
     variants: {
       variant: {
-        classic: "bg-background border-y border-border/40",
-        glassmorphic: "bg-background/80 backdrop-blur-md border-y border-border/40",
+        classic: "bg-background border-y border-border",
+        glassmorphic: "bg-background/80 backdrop-blur-md border-y border-border",
         brutalist: "bg-background border-y-4 border-border-strong ",
-        "gradient-glow": "bg-background border-y border-border/60",
+        "gradient-glow": "bg-background border-y border-border",
         minimal: "bg-background border-0",
       },
       size: {
@@ -31,13 +32,13 @@ const containerVariants = cva(
 );
 
 const previewBadgeVariants = cva(
-  "font-sans text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1 inline-flex items-center gap-2 select-none",
+  "font-sans text-xs font-bold uppercase tracking-[0.2em] px-3 py-1 inline-flex items-center gap-2 select-none",
   {
     variants: {
       variant: {
         classic: "bg-primary/5 border border-primary/10 text-primary rounded-full",
         glassmorphic:
-          "bg-card/40 backdrop-blur-xs border border-border/80 text-foreground/80 rounded-full shadow-3xs",
+          "bg-card/40 backdrop-blur-xs border border-border text-foreground/80 rounded-full shadow-3xs",
         brutalist:
           "bg-background border-2 border-border-strong text-foreground rounded-none font-bold",
         "gradient-glow": "bg-primary/10 border border-primary/20 text-primary rounded-xl",
@@ -53,7 +54,7 @@ const cardVariants = cva("relative w-full transition-all duration-300 p-8 sm:p-1
     variant: {
       classic: "rounded-xl border border-border bg-card shadow-lg",
       glassmorphic:
-        "rounded-xl border border-border/40 bg-card/40 backdrop-blur-xl shadow-xl shadow-foreground/5 ",
+        "rounded-xl border border-border bg-card/40 backdrop-blur-xl shadow-xl shadow-foreground/5 ",
       brutalist: "rounded-none border-4 border-border-strong bg-card shadow-brand ",
       "gradient-glow": "rounded-xl border border-primary/20 bg-card shadow-brand",
       minimal: "rounded-xl border border-border/20 bg-background shadow-none",
@@ -63,14 +64,14 @@ const cardVariants = cva("relative w-full transition-all duration-300 p-8 sm:p-1
 });
 
 const topicTagVariants = cva(
-  "inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold transition-all select-none",
+  "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold transition-all select-none",
   {
     variants: {
       variant: {
         classic:
           "rounded-xl border border-border bg-card text-foreground/80 shadow-3xs hover:border-primary/50",
         glassmorphic:
-          "rounded-full border border-border/40 bg-surface-elevated/40 backdrop-blur-xs text-foreground/80 shadow-3xs",
+          "rounded-full border border-border bg-surface-elevated/40 backdrop-blur-xs text-foreground/80 shadow-3xs",
         brutalist:
           "rounded-none border-2 border-border-strong text-zinc-950 bg-warning hover:bg-warning font-mono shadow-md",
         "gradient-glow": "rounded-lg border border-primary/20 bg-primary-subtle text-primary",
@@ -83,57 +84,80 @@ const topicTagVariants = cva(
 );
 
 interface NewsletterPreviewSectionProps extends VariantProps<typeof containerVariants> {
+  // 🟢 ১. কাস্টম হেডার প্রপস
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
+  hideHeader?: boolean;
+
+  // 🟢 ২. কাস্টম কন্টেন্ট প্রপস
+  badgeText?: string;
+  contactInfo?: string;
+  topics?: string[];
+
   className?: string;
 }
 
-export async function NewsletterPreviewSection({
+export function NewsletterPreviewSection({
+  eyebrow = "Newsletter ecosystem",
+  title = "Engineering insights, built for builders.",
+  description = "Subscribe to get granular, deeply technical changelogs, structural engineering notes, and product evolution mapping directly from our production workflow.",
+  href = "/newsletters",
+  ctaLabel = "All newsletter",
+  hideHeader = false,
+  badgeText = "System Dispatches",
+  contactInfo,
+  topics = defaultTopics,
   variant = "classic",
   size,
   className,
 }: NewsletterPreviewSectionProps) {
-  const siteInfo = await getCachedCurrentSiteInfo();
-  const directContact = siteInfo?.email || siteInfo?.phone;
   const isBrutalist = variant === "brutalist";
 
   return (
     <section className={cn(containerVariants({ variant, size }), className)}>
-      {}
       <div className="container-custom relative">
         <div className="grid gap-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-20 3xl:grid-cols-5 5xl:grid-cols-8">
           <div className="space-y-8">
             <div className="space-y-5">
               <Badge variant="outline" className={previewBadgeVariants({ variant })}>
                 <Radio className={cn("h-3 w-3 animate-pulse", !isBrutalist && "text-primary")} />
-                <I18n>System Dispatches</I18n>
+                <I18n>{badgeText}</I18n>
               </Badge>
 
-              <PreviewSectionHeader
-                eyebrow="Newsletter ecosystem"
-                title="Engineering insights, built for builders."
-                description="Subscribe to get granular, deeply technical changelogs, structural engineering notes, and product evolution mapping directly from our production workflow."
-                href="/newsletters"
-                ctaLabel="All newsletter"
-                variant={"stacked"}
-                className="mb-0 max-w-2xl font-sans"
-              />
+              {!hideHeader && (
+                <PreviewSectionHeader
+                  eyebrow={eyebrow}
+                  title={title}
+                  description={description}
+                  href={href}
+                  ctaLabel={ctaLabel}
+                  variant={"stacked"}
+                  className="mb-0 max-w-2xl font-sans"
+                />
+              )}
             </div>
 
-            <div className="border-border max-w-xl border-t pt-8">
-              <p className="text-muted-foreground text-[10px] font-black tracking-[0.15em] uppercase">
-                <I18n>Payload Architecture</I18n>
-              </p>
+            {topics && topics.length > 0 && (
+              <div className="border-border max-w-xl border-t pt-8">
+                <p className="text-muted-foreground text-xs font-black tracking-[0.15em] uppercase">
+                  <I18n>Payload Architecture</I18n>
+                </p>
 
-              <div className="mt-4 flex flex-wrap gap-2">
-                {newsletterTopics.map((item) => (
-                  <div key={item} className={topicTagVariants({ variant })}>
-                    <Rocket
-                      className={cn("h-3.5 w-3.5", !isBrutalist && "text-muted-foreground/70")}
-                    />
-                    {item}
-                  </div>
-                ))}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {topics.map((item) => (
+                    <div key={item} className={topicTagVariants({ variant })}>
+                      <Rocket
+                        className={cn("h-3.5 w-3.5", !isBrutalist && "text-muted-foreground/70")}
+                      />
+                      {item}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div className={cardVariants({ variant })}>
@@ -149,7 +173,7 @@ export async function NewsletterPreviewSection({
                   : "border-border border-b"
               )}
             >
-              <span className="text-muted-foreground/80 text-[10px] font-black tracking-[0.2em] uppercase">
+              <span className="text-muted-foreground/80 text-xs font-black tracking-[0.2em] uppercase">
                 <I18n>Data Feed Ingestion</I18n>
               </span>
               <ArrowUpRight className="text-muted-foreground/40 h-4 w-4" />
@@ -184,8 +208,8 @@ export async function NewsletterPreviewSection({
             <div className="text-muted-foreground mt-6 flex items-start gap-3 text-xs">
               <Mail className="text-muted-foreground/40 mt-0.5 h-4 w-4 shrink-0" />
               <p className="leading-5">
-                {directContact
-                  ? `Need enterprise telemetry query support? Connect at ${directContact}.`
+                {contactInfo
+                  ? `Need enterprise telemetry query support? Connect at ${contactInfo}.`
                   : "Unsubscribe flawlessly in one click. Your data privacy is hardcoded into our core rules."}
               </p>
             </div>

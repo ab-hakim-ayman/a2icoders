@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { heroRepository } from "../repositories/hero.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { CreateHeroPayload, UpdateHeroPayload, HeroQueryValidated } from "../types/hero.types";
 
 export const heroService = {
@@ -119,13 +119,7 @@ export const heroService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await heroRepository.findById(id);
     if (!existing) throw AppError.notFound("Hero not found");
-    const updateData: Prisma.HeroUpdateInput = {
-      status: "ARCHIVED",
-      archivedAt: new Date(),
-      isActive: false,
-      ...(actorId ? { updatedBy: { connect: { id: actorId } } } : {}),
-    };
-    const result = await heroRepository.update(id, updateData);
+    const result = await heroRepository.hardDelete(id);
     await bumpPublicCacheVersion("heroes");
     return result;
   },

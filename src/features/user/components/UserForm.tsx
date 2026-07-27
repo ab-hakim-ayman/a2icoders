@@ -6,19 +6,14 @@ import type { z } from "zod";
 import { MediaUploader } from "@/components/media/MediaUploader";
 import { CreateUserSchema, UpdateUserSchema } from "../schemas/user.schema";
 import { ACCOUNT_STATUSES, USER_ROLES } from "@/shared/types";
+import { enumLabel } from "@/shared/utils/enum-label";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
@@ -93,10 +88,13 @@ export function UserForm({
   };
 
   return (
-    <form onSubmit={handleSubmit(onFormSubmit)} className="mx-auto container-custom space-y-6 md:space-y-8 xl:space-y-10 3xl:space-y-12 5xl:space-y-14">
-      <Card className="border-border/70 bg-card/60 rounded-xl shadow-xs backdrop-blur-xs">
-        <CardContent className="space-y-6 md:space-y-8 xl:space-y-10 3xl:space-y-12 5xl:space-y-14 p-6 md:p-8 xl:p-10 3xl:p-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-4 md:gap-6 xl:gap-8 3xl:gap-10 5xl:gap-12">
+    <form
+      onSubmit={handleSubmit(onFormSubmit)}
+      className="container-custom 3xl:space-y-12 5xl:space-y-14 mx-auto space-y-6 md:space-y-8 xl:space-y-10"
+    >
+      <Card className="border-border bg-card/60 rounded-xl shadow-xs backdrop-blur-xs">
+        <CardContent className="3xl:space-y-12 5xl:space-y-14 3xl:p-12 space-y-6 p-6 md:space-y-8 md:p-8 xl:space-y-10 xl:p-10">
+          <div className="3xl:grid-cols-5 5xl:grid-cols-8 3xl:gap-10 5xl:gap-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 xl:gap-8">
             {mode === "create" ? (
               <div className="space-y-2">
                 <label className="text-foreground/85 text-sm font-semibold tracking-wide">
@@ -117,7 +115,7 @@ export function UserForm({
                 )}
               </div>
             ) : (
-              <div className="border-border/80 bg-muted/50 text-muted-foreground rounded-none sm:rounded-md border p-4 text-sm md:col-span-2">
+              <div className="border-border bg-muted/50 text-muted-foreground rounded-none border p-4 text-sm sm:rounded-md md:col-span-2">
                 <I18n>
                   Email and password are handled through the invite and reset flows, so the edit
                   workspace focuses on access and profile details.
@@ -157,18 +155,7 @@ export function UserForm({
                 control={control}
                 name={"role" as any}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/70 bg-background/45 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-lg border shadow-md backdrop-blur-sm">
-                      {USER_ROLES.map((role) => (
-                        <SelectItem key={role} value={role} className="cursor-pointer rounded-sm">
-                          {role}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={USER_ROLES.map((role) => ({ label: enumLabel(role), value: role }))} />
                 )}
               />
             </div>
@@ -183,22 +170,7 @@ export function UserForm({
                 control={control}
                 name={"status" as any}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/70 bg-background/45 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-lg border shadow-md backdrop-blur-sm">
-                      {ACCOUNT_STATUSES.map((status) => (
-                        <SelectItem
-                          key={status}
-                          value={status}
-                          className="cursor-pointer rounded-sm"
-                        >
-                          {status}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={ACCOUNT_STATUSES.map((status) => ({ label: enumLabel(status), value: status }))} />
                 )}
               />
             </div>
@@ -225,9 +197,9 @@ export function UserForm({
         </CardContent>
       </Card>
 
-      <Card className="border-border/70 bg-card/60 rounded-xl shadow-xs backdrop-blur-xs">
-        <CardContent className="space-y-6 md:space-y-8 xl:space-y-10 3xl:space-y-12 5xl:space-y-14 p-6 md:p-8 xl:p-10 3xl:p-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-4 md:gap-6 xl:gap-8 3xl:gap-10 5xl:gap-12">
+      <Card className="border-border bg-card/60 rounded-xl shadow-xs backdrop-blur-xs">
+        <CardContent className="3xl:space-y-12 5xl:space-y-14 3xl:p-12 space-y-6 p-6 md:space-y-8 md:p-8 xl:space-y-10 xl:p-10">
+          <div className="3xl:grid-cols-5 5xl:grid-cols-8 3xl:gap-10 5xl:gap-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 xl:gap-8">
             <div className="space-y-2">
               <label className="text-foreground/85 text-sm font-semibold tracking-wide">
                 <>
@@ -265,7 +237,7 @@ export function UserForm({
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-4 md:gap-6 xl:gap-8 3xl:gap-10 5xl:gap-12">
+          <div className="3xl:grid-cols-5 5xl:grid-cols-8 3xl:gap-10 5xl:gap-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 xl:gap-8">
             <div className="space-y-2">
               <label className="text-foreground/85 text-sm font-semibold tracking-wide">
                 <>
@@ -311,7 +283,7 @@ export function UserForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-4 md:gap-6 xl:gap-8 3xl:gap-10 5xl:gap-12">
+          <div className="3xl:grid-cols-5 5xl:grid-cols-8 3xl:gap-10 5xl:gap-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 xl:gap-8">
             <div className="space-y-2">
               <label className="text-foreground/85 text-sm font-semibold tracking-wide">
                 <>
@@ -364,7 +336,7 @@ export function UserForm({
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-4 md:gap-6 xl:gap-8 3xl:gap-10 5xl:gap-12">
+          <div className="3xl:grid-cols-5 5xl:grid-cols-8 3xl:gap-10 5xl:gap-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 xl:gap-8">
             <div className="space-y-2">
               <label className="text-foreground/85 text-sm font-semibold tracking-wide">
                 <>
@@ -389,7 +361,7 @@ export function UserForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-4 md:gap-6 xl:gap-8 3xl:gap-10 5xl:gap-12">
+          <div className="3xl:grid-cols-5 5xl:grid-cols-8 3xl:gap-10 5xl:gap-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 xl:gap-8">
             <div className="space-y-2">
               <label className="text-foreground/85 text-sm font-semibold tracking-wide">
                 <>
@@ -422,7 +394,7 @@ export function UserForm({
         </CardContent>
       </Card>
 
-      <div className="flex flex-col gap-4 md:gap-6 xl:gap-8 pt-4 md:pt-6 xl:pt-8">
+      <div className="flex flex-col gap-4 pt-4 md:gap-6 md:pt-6 xl:gap-8 xl:pt-8">
         {Object.keys(errors).length > 0 && (
           <Alert
             variant="destructive"
@@ -436,12 +408,12 @@ export function UserForm({
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 md:gap-4 xl:gap-6 border-t pt-5 md:pt-6 xl:pt-8">
+        <div className="border-border flex justify-end gap-3 border-t pt-5 md:gap-4 md:pt-6 xl:gap-6 xl:pt-8">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-md px-5 shadow-xs transition-colors"
+            className="border-border h-10 cursor-pointer rounded-md px-5 shadow-xs transition-colors"
           >
             <>
               <I18n>Cancel</I18n>

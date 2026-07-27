@@ -1,11 +1,11 @@
 "use client";
 
-import I18n from "@/shared/components/I18n";
-
+import { useMemo } from "react";
 import Image from "next/image";
 import { PreviewSectionHeader } from "@/shared/components";
 import { Link } from "@/shared/i18n";
 import { usePublishedTeamMembers } from "../hooks/useTeamMember";
+import type { TeamMember } from "../types/team-member.types"; // 👈 আপনার প্রজেক্টের TeamMember টাইপ নিশ্চিত করুন
 
 function getMemberName(member: {
   user: {
@@ -44,23 +44,72 @@ function truncate(input: string, maxLength: number) {
 
 interface TeamMemberPreviewSectionProps {
   limit?: number;
+
+  // 🟢 ১. যেকোনো Details Page থেকে কাস্টম টিম মেম্বার অ্যারে পাস করার প্রপ্স
+  items?: TeamMember[];
+  members?: TeamMember[]; // Legacy prop alias
+
+  // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপ্স
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
+  hideHeader?: boolean;
 }
 
-export function TeamMemberPreviewSection({ limit = 4 }: TeamMemberPreviewSectionProps) {
-  const { data, isLoading, error } = usePublishedTeamMembers({ limit });
+export function TeamMemberPreviewSection({
+  limit = 4,
+  items: externalItems,
+  members: legacyMembers,
+  eyebrow = "Public team profiles",
+  title = "A few of the people behind execution and leadership.",
+  description = "These preview cards stay compact and clickable, while the full team-members page handles broader storytelling and profile discovery.",
+  href = "/team-members",
+  ctaLabel = "Explore all profiles",
+  hideHeader = false,
+}: TeamMemberPreviewSectionProps) {
+  const requestedLimit = Math.max(limit, 1);
+  const initialItems = externalItems || legacyMembers;
+
+  // 🎯 যদি বাইর থেকে items/members না আসে, কেবল তখনই API ফেচ হবে
+  const shouldFetch = !initialItems;
+
+  const { data, isLoading: isApiLoading, error } = usePublishedTeamMembers(
+    shouldFetch ? { limit: requestedLimit } : undefined
+  );
+
+  const members = useMemo<TeamMember[]>(() => {
+    if (initialItems) {
+      return [...initialItems]
+        .filter((member: any) => member.isVisible ?? true)
+        .slice(0, requestedLimit);
+    }
+
+    const rawList = (data?.data || (Array.isArray(data) ? data : [])) as TeamMember[];
+    return [...rawList]
+      .filter((member: any) => member.isVisible ?? true)
+      .slice(0, requestedLimit);
+  }, [initialItems, data, requestedLimit]);
+
+  const isLoading = shouldFetch && isApiLoading;
 
   if (isLoading) {
     return (
       <section className="bg-background relative isolate w-full overflow-hidden py-6 sm:py-8">
         <div className="container-custom">
-          <div className="bg-surface-elevated/50 mb-4 h-10 w-56 animate-pulse rounded" />
-          <div className="bg-surface-elevated/50 mb-10 h-4 w-72 animate-pulse rounded" />
+          {!hideHeader && (
+            <div className="mb-10 space-y-2">
+              <div className="bg-surface-elevated/50 h-10 w-56 animate-pulse rounded" />
+              <div className="bg-surface-elevated/50 h-4 w-72 animate-pulse rounded" />
+            </div>
+          )}
 
-          <div className="mt-10 grid w-full grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8 gap-5">
-            {[1, 2, 3, 4].map((_, idx) => (
+          <div className="mt-10 flex w-full flex-wrap items-stretch justify-center gap-5">
+            {Array.from({ length: Math.min(requestedLimit, 4) }).map((_, index) => (
               <div
-                key={idx}
-                className="w-full border-border bg-surface-elevated/40 h-[400px] animate-pulse rounded-none sm:rounded-xl border"
+                key={index}
+                className="border-border bg-surface-elevated/40 min-h-[400px] w-full shrink-0 animate-pulse rounded-none border sm:w-[calc(50%-12px)] sm:rounded-xl lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
               />
             ))}
           </div>
@@ -69,38 +118,37 @@ export function TeamMemberPreviewSection({ limit = 4 }: TeamMemberPreviewSection
     );
   }
 
-  if (error) return null;
-
-  const members = (data?.data || []).filter((member) => member.isVisible);
-
-  if (members.length === 0) return null;
+  // 🎯 এরর থাকলে বা কোনো মেম্বার ডাটা না থাকলে পুরো সেকশনটি অটোমেটিক হাইড থাকবে
+  if ((shouldFetch && error) || members.length === 0) return null;
 
   return (
     <section className="bg-background relative isolate w-full overflow-hidden py-6 sm:py-8">
       <div className="container-custom">
-        <PreviewSectionHeader
-          eyebrow="Public team profiles"
-          title="A few of the people behind execution and leadership."
-          description="These preview cards stay compact and clickable, while the full team-members page handles broader storytelling and profile discovery."
-          href="/team-members"
-          ctaLabel="Explore all profiles"
-        />
+        {!hideHeader && (
+          <PreviewSectionHeader
+            eyebrow={eyebrow}
+            title={title}
+            description={description}
+            href={href}
+            ctaLabel={ctaLabel}
+          />
+        )}
 
-        <div className="mt-10 grid w-full grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8 gap-5">
-          {members.map((member) => {
+        <div className="mt-10 flex w-full flex-wrap items-stretch justify-center gap-5">
+          {members.map((member: any, index: number) => {
             const displayName = getMemberName(member);
             const designation = getMemberDesignation(member);
 
             return (
               <Link
-                key={member.id}
+                key={member.id ? String(member.id) : index}
                 href={`/team-members/${member.id}`}
-                className="w-full group border-border bg-background flex h-full flex-col overflow-hidden rounded-xl border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                className="group border-border bg-background flex w-full shrink-0 flex-col overflow-hidden rounded-xl border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
               >
                 <div className="bg-surface-elevated/40 relative aspect-[1/1.08] overflow-hidden">
-                  {member.user.profile?.avatar || member.user.avatar ? (
+                  {member.user?.profile?.avatar || member.user?.avatar ? (
                     <Image
-                      src={member.user.profile?.avatar || member.user.avatar || ""}
+                      src={member.user?.profile?.avatar || member.user?.avatar || ""}
                       alt={displayName}
                       fill
                       sizes="(min-width: 1280px) 20vw, (min-width: 768px) 40vw, 100vw"
@@ -113,14 +161,16 @@ export function TeamMemberPreviewSection({ limit = 4 }: TeamMemberPreviewSection
                     </div>
                   )}
                 </div>
-                <div className="p-5">
+                <div className="p-6">
                   <div className="flex flex-wrap gap-2">
-                    <span className="border-border bg-surface-elevated/40 text-muted-foreground inline-flex rounded-full border px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase">
-                      {member.role
-                        .split("_")
-                        .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-                        .join(" ")}
-                    </span>
+                    {member.role && (
+                      <span className="border-border bg-surface-elevated/40 text-muted-foreground inline-flex rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase">
+                        {member.role
+                          .split("_")
+                          .map((word: string) => word.charAt(0) + word.slice(1).toLowerCase())
+                          .join(" ")}
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-foreground group-hover:text-primary mt-4 min-h-13 text-xl font-semibold tracking-[-0.04em] transition-colors">
                     {displayName}
@@ -128,7 +178,9 @@ export function TeamMemberPreviewSection({ limit = 4 }: TeamMemberPreviewSection
                   <p className="text-muted-foreground mt-2 text-sm font-medium">
                     {truncate(designation, 52)}
                   </p>
-                  <p className="text-muted-foreground mt-3 text-sm">{member.team.title}</p>
+                  {member.team?.title && (
+                    <p className="text-muted-foreground mt-3 text-sm">{member.team.title}</p>
+                  )}
                 </div>
               </Link>
             );

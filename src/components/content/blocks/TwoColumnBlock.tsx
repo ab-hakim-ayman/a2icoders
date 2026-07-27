@@ -26,7 +26,7 @@ export const TwoColumnBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="group border-border/40 bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
+          className="group border-border bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
         >
           <button
             type="button"
@@ -42,7 +42,7 @@ export const TwoColumnBlock = createReactBlockSpec(
             <Trash2 className="h-5 w-5" />
           </button>
 
-          <div className="border-border/30 text-muted-foreground mb-8 flex items-center gap-2 border-b pb-3">
+          <div className="border-border text-muted-foreground mb-8 flex items-center gap-2 border-b pb-3">
             <Columns className="h-5 w-5" />
             <span className="text-sm font-semibold">
               <I18n>Two-Column Layout</I18n>
@@ -50,34 +50,34 @@ export const TwoColumnBlock = createReactBlockSpec(
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 3xl:gap-8 5xl:gap-10">
-            <div className="bg-background/50 border-border/30 hover:border-border/60 flex flex-col gap-3 rounded-none sm:rounded-xl border p-5 transition-all">
+            <div className="bg-background/50 border-border hover:border-border flex flex-col gap-3 rounded-none sm:rounded-xl border p-6 transition-all">
               <input
                 type="text"
                 value={props.block.props.leftHeading}
                 onChange={(e) => updateProp("leftHeading", e.target.value)}
-                className="focus:border-border/50 placeholder:text-muted-foreground/50 w-full border-b border-transparent bg-transparent pb-1 text-xl font-bold tracking-tight outline-hidden transition-colors"
+                className="focus:border-border placeholder:text-muted-foreground/50 w-full border-b border-transparent bg-transparent pb-1 text-xl font-bold tracking-tight outline-hidden transition-colors"
                 placeholder="Left Heading"
               />
               <textarea
                 value={props.block.props.leftContent}
                 onChange={(e) => updateProp("leftContent", e.target.value)}
-                className="text-muted-foreground focus:border-border/50 placeholder:text-muted-foreground/40 min-h-[140px] w-full resize-none border-b border-transparent bg-transparent text-sm outline-hidden transition-colors"
+                className="text-muted-foreground focus:border-border placeholder:text-muted-foreground/40 min-h-[140px] w-full resize-none border-b border-transparent bg-transparent text-sm outline-hidden transition-colors"
                 placeholder="Enter content for the left column..."
               />
             </div>
 
-            <div className="bg-background/50 border-border/30 hover:border-border/60 flex flex-col gap-3 rounded-none sm:rounded-xl border p-5 transition-all">
+            <div className="bg-background/50 border-border hover:border-border flex flex-col gap-3 rounded-none sm:rounded-xl border p-6 transition-all">
               <input
                 type="text"
                 value={props.block.props.rightHeading}
                 onChange={(e) => updateProp("rightHeading", e.target.value)}
-                className="focus:border-border/50 placeholder:text-muted-foreground/50 w-full border-b border-transparent bg-transparent pb-1 text-xl font-bold tracking-tight outline-hidden transition-colors"
+                className="focus:border-border placeholder:text-muted-foreground/50 w-full border-b border-transparent bg-transparent pb-1 text-xl font-bold tracking-tight outline-hidden transition-colors"
                 placeholder="Right Heading"
               />
               <textarea
                 value={props.block.props.rightContent}
                 onChange={(e) => updateProp("rightContent", e.target.value)}
-                className="text-muted-foreground focus:border-border/50 placeholder:text-muted-foreground/40 min-h-[140px] w-full resize-none border-b border-transparent bg-transparent text-sm outline-hidden transition-colors"
+                className="text-muted-foreground focus:border-border placeholder:text-muted-foreground/40 min-h-[140px] w-full resize-none border-b border-transparent bg-transparent text-sm outline-hidden transition-colors"
                 placeholder="Enter content for the right column..."
               />
             </div>

@@ -199,7 +199,7 @@ export const quoteRepository = {
   },
   async delete(id: string) {
     await prisma.$transaction(async (tx) => {
-      await cleanupMediaAttachmentsForEntity(tx, "QUOTE", id);
+      await cleanupMediaAttachmentsForEntity(tx, "quote", id);
       await tx.quote.delete({ where: { id } });
     });
     return { deleted: true };

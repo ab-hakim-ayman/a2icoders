@@ -69,7 +69,7 @@ export function SiteInfoForm({ initialData, onSubmit, isSubmitting = false }: Si
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom space-y-6">
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -121,7 +121,7 @@ export function SiteInfoForm({ initialData, onSubmit, isSubmitting = false }: Si
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
           <Controller
             control={control}
@@ -186,7 +186,7 @@ export function SiteInfoForm({ initialData, onSubmit, isSubmitting = false }: Si
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
           <div className="space-y-2">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
@@ -247,7 +247,7 @@ export function SiteInfoForm({ initialData, onSubmit, isSubmitting = false }: Si
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl border shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl border shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
           <div className="space-y-2">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
@@ -297,9 +297,9 @@ export function SiteInfoForm({ initialData, onSubmit, isSubmitting = false }: Si
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl border shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl border shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-4 p-6">
-          <h3 className="text-foreground border-border/50 border-b pb-2 text-base font-bold">
+          <h3 className="text-foreground border-border border-b pb-2 text-base font-bold">
             <I18n>Seo</I18n>
           </h3>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -335,7 +335,7 @@ export function SiteInfoForm({ initialData, onSubmit, isSubmitting = false }: Si
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl border shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl border shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
           <div className="space-y-2">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
@@ -399,12 +399,12 @@ export function SiteInfoForm({ initialData, onSubmit, isSubmitting = false }: Si
         </CardContent>
       </Card>
 
-      <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+      <div className="border-border flex justify-end gap-3 border-t pt-5">
         <Button
           type="button"
           variant="outline"
           onClick={() => window.history.back()}
-          className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+          className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
         >
           <I18n>Cancel</I18n>
         </Button>

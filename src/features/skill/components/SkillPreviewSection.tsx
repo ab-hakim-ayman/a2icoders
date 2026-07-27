@@ -18,7 +18,7 @@ const sectionVariants = cva(
     variants: {
       variant: {
         classic: "bg-background border-border shadow-2xs",
-        glassmorphic: "bg-card/40 backdrop-blur-md border-border/60 shadow-xs",
+        glassmorphic: "bg-card/40 backdrop-blur-md border-border shadow-xs",
         brutalist:
           "bg-background border-3 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none",
         "gradient-glow":
@@ -51,6 +51,17 @@ const containerVariants = cva(
 interface SkillPreviewSectionProps
   extends VariantProps<typeof sectionVariants>, VariantProps<typeof containerVariants> {
   limit?: number;
+
+  // 🟢 ১. কাস্টম স্কিল ডাটা পাস করার প্রপ্স
+  items?: Skill[];
+  skills?: Skill[]; // Legacy prop alias
+
+  // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপ্স
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
   hideHeader?: boolean;
 }
 
@@ -101,7 +112,7 @@ function SkillCard({ skill }: { skill: Skill }) {
             onError={() => setImageFailed(true)}
           />
         ) : (
-          <span className="text-muted-foreground group-hover:text-primary max-w-full truncate px-1 text-[10px] font-bold tracking-wider">
+          <span className="text-muted-foreground group-hover:text-primary max-w-full truncate px-1 text-xs font-bold tracking-wider">
             {fallbackLabel}
           </span>
         )}
@@ -115,32 +126,59 @@ function SkillCard({ skill }: { skill: Skill }) {
 
 export function SkillPreviewSection({
   limit = 16,
+  items: externalItems,
+  skills: legacySkills,
+  eyebrow = "Skills",
+  title = "Capabilities across the current delivery stack",
+  description = "A curated selection of practical skills shaping our product, engineering, design, and delivery work.",
+  href = "/skills",
+  ctaLabel = "All skills",
+  hideHeader = false,
   variant,
   size,
-  hideHeader = false,
 }: SkillPreviewSectionProps) {
-  const { data, isLoading, error } = usePublishedSkills(undefined, limit);
+  const requestedLimit = Math.max(limit, 1);
+  const initialItems = externalItems || legacySkills;
 
-  const skills = useMemo(
-    () =>
-      [...(data?.data || [])].sort(
-        (a, b) => (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title)
-      ),
-    [data?.data]
+  // 🎯 বাইর থেকে items/skills পাস করা থাকলে API ফেচ স্কিপ হবে
+  const shouldFetch = !initialItems;
+
+  const { data, isLoading: isApiLoading, error } = usePublishedSkills(
+    undefined,
+    shouldFetch ? requestedLimit : undefined
   );
 
+  const skills = useMemo<Skill[]>(() => {
+    if (initialItems) {
+      return [...initialItems]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title))
+        .slice(0, requestedLimit);
+    }
+
+    const rawList = (data?.data || (Array.isArray(data) ? data : [])) as Skill[];
+    return [...rawList]
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title))
+      .slice(0, requestedLimit);
+  }, [initialItems, data, requestedLimit]);
+
   const rows = useMemo(() => splitIntoRows(skills), [skills]);
+
+  const isLoading = shouldFetch && isApiLoading;
 
   if (isLoading) {
     return (
       <section className={sectionVariants({ variant })}>
         <div className={cn(containerVariants({ size }))}>
-          <Skeleton className="h-5 w-28 self-center rounded" />
-          <Skeleton className="mt-4 h-11 max-w-2xl self-center rounded" />
+          {!hideHeader && (
+            <div className="flex flex-col items-center justify-center space-y-3">
+              <Skeleton className="h-5 w-28 self-center rounded" />
+              <Skeleton className="h-11 max-w-2xl w-full self-center rounded" />
+            </div>
+          )}
           <div className="mt-10 w-full space-y-4">
             {Array.from({ length: 2 }).map((_, rIndex) => (
               <div key={rIndex} className="flex justify-center gap-4 overflow-hidden py-1">
-                {Array.from({ length: 6 }).map((__, index) => (
+                {Array.from({ length: Math.min(Math.ceil(requestedLimit / 2), 6) }).map((__, index) => (
                   <Skeleton key={index} className="h-24 w-44 shrink-0 rounded-xl" />
                 ))}
               </div>
@@ -151,7 +189,8 @@ export function SkillPreviewSection({
     );
   }
 
-  if (error || skills.length === 0) return null;
+  // 🎯 এরর থাকলে বা কোনো স্কিল ডাটা না থাকলে সেকশনটি অটোমেটিক হাইড থাকবে
+  if ((shouldFetch && error) || skills.length === 0) return null;
 
   return (
     <section
@@ -161,7 +200,6 @@ export function SkillPreviewSection({
       )}
     >
       <div className={containerVariants({ size })}>
-        {}
         <div
           aria-hidden="true"
           className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-[120px]"
@@ -175,39 +213,37 @@ export function SkillPreviewSection({
           <div className="flex w-full flex-col items-center justify-center text-center">
             <PreviewSectionHeader
               variant="center"
-              eyebrow="Skills"
-              title="Capabilities across the current delivery stack"
-              description="A curated selection of practical skills shaping our product, engineering, design, and delivery work."
-              href="/skills"
-              ctaLabel="All skills"
+              eyebrow={eyebrow}
+              title={title}
+              description={description}
+              href={href}
+              ctaLabel={ctaLabel}
             />
           </div>
         )}
 
-        {}
         <div className="relative mx-auto mt-10 flex w-full flex-col items-center justify-center overflow-hidden py-1">
-          {}
           <div className="from-background via-background/60 pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r to-transparent lg:w-24" />
           <div className="from-background via-background/60 pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l to-transparent lg:w-24" />
 
           <div className="flex w-full flex-col items-center justify-center space-y-4">
-            {}
             <Marquee pauseOnHover className="w-full justify-center [--duration:35s] [--gap:1rem]">
-              {rows[0].map((skill) => (
-                <SkillCard key={`row1-${skill.id}`} skill={skill} />
+              {rows[0].map((skill, index) => (
+                <SkillCard key={`row1-${skill.id ? String(skill.id) : index}`} skill={skill} />
               ))}
             </Marquee>
 
-            {}
-            <Marquee
-              reverse
-              pauseOnHover
-              className="w-full justify-center [--duration:40s] [--gap:1rem]"
-            >
-              {rows[1].map((skill) => (
-                <SkillCard key={`row2-${skill.id}`} skill={skill} />
-              ))}
-            </Marquee>
+            {rows[1].length > 0 && (
+              <Marquee
+                reverse
+                pauseOnHover
+                className="w-full justify-center [--duration:40s] [--gap:1rem]"
+              >
+                {rows[1].map((skill, index) => (
+                  <SkillCard key={`row2-${skill.id ? String(skill.id) : index}`} skill={skill} />
+                ))}
+              </Marquee>
+            )}
           </div>
         </div>
       </div>

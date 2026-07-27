@@ -48,7 +48,7 @@ export const MetricGridBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="group border-border/40 bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
+          className="group border-border bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
         >
           <button
             type="button"
@@ -64,7 +64,7 @@ export const MetricGridBlock = createReactBlockSpec(
             <Trash2 className="h-5 w-5" />
           </button>
 
-          <div className="border-border/30 text-muted-foreground mb-8 flex items-center gap-2 border-b pb-3">
+          <div className="border-border text-muted-foreground mb-8 flex items-center gap-2 border-b pb-3">
             <Activity className="h-5 w-5" />
             <span className="text-sm font-semibold">
               <I18n>Metric Grid (Max 4)</I18n>
@@ -75,27 +75,27 @@ export const MetricGridBlock = createReactBlockSpec(
             {metrics.map((metric, idx) => (
               <div
                 key={idx}
-                className="group/metric border-border/30 bg-muted/10 hover:border-border/60 hover:bg-muted/30 relative flex flex-col gap-3 rounded-none sm:rounded-xl border p-5 transition-all duration-300 hover:shadow-xs"
+                className="group/metric border-border bg-muted/10 hover:border-border hover:bg-muted/30 relative flex flex-col gap-3 rounded-none sm:rounded-xl border p-6 transition-all duration-300 hover:shadow-xs"
               >
                 <input
                   type="text"
                   value={metric.value}
                   onChange={(e) => updateMetric(idx, "value", e.target.value)}
-                  className="text-primary focus:border-border/50 placeholder:text-primary/30 w-full border-b border-transparent bg-transparent pb-1 text-3xl font-bold tracking-tight outline-hidden transition-colors"
+                  className="text-primary focus:border-border placeholder:text-primary/30 w-full border-b border-transparent bg-transparent pb-1 text-3xl font-bold tracking-tight outline-hidden transition-colors"
                   placeholder="e.g. 99%"
                 />
                 <input
                   type="text"
                   value={metric.label}
                   onChange={(e) => updateMetric(idx, "label", e.target.value)}
-                  className="text-foreground focus:border-border/50 placeholder:text-muted-foreground/50 w-full border-b border-transparent bg-transparent text-sm font-semibold outline-hidden transition-colors"
+                  className="text-foreground focus:border-border placeholder:text-muted-foreground/50 w-full border-b border-transparent bg-transparent text-sm font-semibold outline-hidden transition-colors"
                   placeholder="Metric Label"
                 />
                 <input
                   type="text"
                   value={metric.description}
                   onChange={(e) => updateMetric(idx, "description", e.target.value)}
-                  className="text-muted-foreground focus:border-border/50 placeholder:text-muted-foreground/40 w-full border-b border-transparent bg-transparent text-sm outline-hidden transition-colors"
+                  className="text-muted-foreground focus:border-border placeholder:text-muted-foreground/40 w-full border-b border-transparent bg-transparent text-sm outline-hidden transition-colors"
                   placeholder="Short description..."
                 />
 
@@ -113,7 +113,7 @@ export const MetricGridBlock = createReactBlockSpec(
               <button
                 type="button"
                 onClick={addMetric}
-                className="border-border/50 text-muted-foreground hover:bg-muted/30 hover:border-border hover:text-foreground flex h-full min-h-[140px] cursor-pointer flex-col items-center justify-center gap-2 rounded-none sm:rounded-xl border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
+                className="border-border text-muted-foreground hover:bg-muted/30 hover:border-border hover:text-foreground flex h-full min-h-[140px] cursor-pointer flex-col items-center justify-center gap-2 rounded-none sm:rounded-xl border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
               >
                 <Plus className="h-6 w-6" /> <I18n>Add Metric</I18n>
               </button>

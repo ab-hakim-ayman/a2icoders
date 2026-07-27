@@ -34,6 +34,6 @@ export async function DELETE(
     const { id } = await params;
     const actor = await getCurrentUser(request);
     await technologyService.delete(id, actor?.id ?? null);
-    return ApiResponse.noContent("Technology archived");
+    return ApiResponse.noContent("Technology deleted");
   });
 }

@@ -51,7 +51,7 @@ export function GalleryCinemaViewer({ items, coverImage, hasContent }: Props) {
     >
       <div className="container-custom">
         <ScrollReveal className="mb-16 text-center">
-          <span className="text-primary mb-4 inline-block text-[10px] font-bold tracking-[0.2em] uppercase">
+          <span className="text-primary mb-4 inline-block text-xs font-bold tracking-[0.2em] uppercase">
             <I18n>The Gallery</I18n>
           </span>
           <h2 className="text-foreground text-3xl font-black tracking-tight sm:text-5xl">
@@ -87,7 +87,7 @@ export function GalleryCinemaViewer({ items, coverImage, hasContent }: Props) {
               <div className="mt-8 flex flex-col justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-start">
                 <div>
                   <div className="mb-4 flex items-center gap-3">
-                    <span className="bg-primary/10 text-primary border-primary/20 rounded-full border px-3 py-1 text-[10px] font-black tracking-widest uppercase">
+                    <span className="bg-primary/10 text-primary border-primary/20 rounded-full border px-3 py-1 text-xs font-black tracking-widest uppercase">
                       {activeItem.type}
                     </span>
                   </div>

@@ -1,7 +1,6 @@
 // Auto-generated feature barrel
 export * from './api/user.api';
 export * from './components/InviteUserForm';
-export * from './components/UserDetail';
 export * from './components/UserForm';
 export * from './components/UserTableColumns';
 export * from './hooks/useUser';

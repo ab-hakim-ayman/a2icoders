@@ -55,7 +55,7 @@ export default async function CareerApplyPage({ params }: PageProps) {
       {/* 🛠️ কাস্টম ফর্ম র‍্যাপ সেকশন */}
       <section className="container-custom px-4 sm:px-6 py-16 max-w-4xl mx-auto">
         <ScrollReveal
-          className="border border-border/80 bg-card/40 rounded-none sm:rounded-lg p-8 sm:p-12 relative overflow-hidden shadow-2xs transition-colors hover:bg-card"
+          className="border border-border bg-card/40 rounded-none sm:rounded-lg p-8 sm:p-12 relative overflow-hidden shadow-2xs transition-colors hover:bg-card"
         >
           <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
           

@@ -6,3 +6,4 @@ export * from './schemas/audit.schema';
 export * from './types/audit.types';
 export * from './store/audit.store';
 export * from './api/audit.api';
+export * from './components/AuditLogTableColumns';

@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { usePublishedGalleries } from "../hooks/useGallery";
+import type { Gallery } from "../types/gallery.types"; // 👈 আপনার প্রজেক্টের Gallery টাইপ ফাইল ইম্পোর্ট করুন
 
 const sectionVariants = cva(
   "relative w-full transition-all duration-500 overflow-hidden flex justify-center items-center mx-auto",
@@ -52,23 +53,60 @@ const containerVariants = cva(
 interface GalleryPreviewSectionProps
   extends VariantProps<typeof sectionVariants>, VariantProps<typeof containerVariants> {
   limit?: number;
+  
+  // 🟢 ১. কাস্টম গ্যালারি ডাটা পাস করার প্রপস
+  items?: Gallery[];
+  galleries?: Gallery[]; // Legacy prop alias
+
+  // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপস
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
   hideHeader?: boolean;
-  cardVariant?: "classic" | "glassmorphic" | "brutalist" | "gradient-glow" | "minimal";
+  
+  cardVariant?: "default" | "glass" | "minimal" | "gradient";
 }
 
 export function GalleryPreviewSection({
   limit = 4,
+  items: externalItems,
+  galleries: legacyGalleries,
+  eyebrow = "Gallery",
+  title = "Visual Highlights",
+  description = "Explore snapshots of our latest innovations and events.",
+  href = "/galleries",
+  ctaLabel = "All galleries",
   variant = "classic",
   size,
   hideHeader = false,
-  cardVariant = "classic",
+  cardVariant = "default",
 }: GalleryPreviewSectionProps) {
-  const { data, isLoading, error } = usePublishedGalleries({ limit });
+  const requestedLimit = Math.max(limit, 1);
+  const initialItems = externalItems || legacyGalleries;
 
-  const galleries = useMemo(
-    () => [...(data?.data || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, limit),
-    [data?.data, limit]
+  // 🎯 বাইর থেকে items পাস করা হলে API ফেচ স্কিপ হবে
+  const shouldFetch = !initialItems;
+
+  const { data, isLoading: isApiLoading, error } = usePublishedGalleries(
+    shouldFetch ? { limit: requestedLimit } : undefined
   );
+
+  const galleries = useMemo<Gallery[]>(() => {
+    if (initialItems) {
+      return [...initialItems]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .slice(0, requestedLimit);
+    }
+
+    const rawList = (data?.data || (Array.isArray(data) ? data : [])) as Gallery[];
+    return [...rawList]
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .slice(0, requestedLimit);
+  }, [initialItems, data, requestedLimit]);
+
+  const isLoading = shouldFetch && isApiLoading;
 
   if (isLoading) {
     return (
@@ -80,10 +118,13 @@ export function GalleryPreviewSection({
               <Skeleton className="h-9 w-64 rounded-lg" />
             </div>
           )}
-          {}
-          <div className="grid w-full justify-center gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <Skeleton key={index} className="h-[320px] w-full shrink-0 rounded-none sm:rounded-xl" />
+
+          <div className="flex flex-wrap justify-center gap-6 items-stretch w-full">
+            {Array.from({ length: Math.min(requestedLimit, 4) }).map((_, index) => (
+              <Skeleton
+                key={index}
+                className="h-[360px] w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)] shrink-0 rounded-xl"
+              />
             ))}
           </div>
         </div>
@@ -91,7 +132,8 @@ export function GalleryPreviewSection({
     );
   }
 
-  if (error || !galleries.length) return null;
+  // 🎯 ডাটা না থাকলে অটোমেটিক পুরো সেকশন হাইড হবে
+  if ((shouldFetch && error) || !galleries.length) return null;
 
   return (
     <section
@@ -101,7 +143,6 @@ export function GalleryPreviewSection({
       )}
     >
       <div className={containerVariants({ size })}>
-        {}
         {variant !== "minimal" && variant !== "brutalist" && (
           <div
             aria-hidden="true"
@@ -109,40 +150,39 @@ export function GalleryPreviewSection({
           />
         )}
 
-        {}
         {!hideHeader && (
           <div className="mb-6 flex w-full flex-col items-center justify-center text-center">
             <ScrollReveal className="w-full">
               <PreviewSectionHeader
                 variant="center"
-                eyebrow="Gallery"
-                title="Visual Highlights"
-                description="Explore snapshots of our latest innovations and events."
-                href="/galleries"
-                ctaLabel="All galleries"
+                eyebrow={eyebrow}
+                title={title}
+                description={description}
+                href={href}
+                ctaLabel={ctaLabel}
               />
             </ScrollReveal>
           </div>
         )}
 
-        {}
-          <div className="mt-6 w-full">
-            <ScrollReveal>
-              <div className="mx-auto box-border grid w-full grid-cols-1 items-stretch justify-center gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8 3xl:gap-7 5xl:gap-8">
-              {galleries.map((gallery) => (
+        <div className="mt-6 w-full">
+          {/* 🎯 Centered + Fluid Responsive Matrix Grid */}
+          <div className="flex flex-wrap justify-center gap-6 items-stretch w-full">
+            {galleries.map((gallery, index) => (
+              <ScrollReveal
+                key={gallery.id ? String(gallery.id) : index}
+                delay={(index % 4) * 60}
+                className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)] flex flex-col shrink-0"
+              >
                 <GalleryCard
-                  key={gallery.id}
                   gallery={gallery}
-
-                  cardVariant={
-                    cardVariant === "classic" && variant !== "classic"
-                      ? (variant as any)
-                      : cardVariant
-                  }
+                  variant={cardVariant}
+                  size="md"
+                  className="w-full h-full"
                 />
-              ))}
-            </div>
-          </ScrollReveal>
+              </ScrollReveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>

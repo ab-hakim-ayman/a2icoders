@@ -5,7 +5,7 @@ import { TeamMemberPreviewSection } from "@/features/team-member";
 import { ClientPreviewSection } from "@/features/client";
 import { PartnerPreviewSection } from "@/features/partner";
 import { GalleryPreviewSection } from "@/features/gallery";
-import { PublicQuoteShowcase } from "@/features/quote";
+import { PublicQuotePreviewSection } from "@/features/quote";
 import { FaqPreviewSection } from "@/features/faq";
 import { NewsletterPreviewSection } from "@/features/newsletter/server";
 
@@ -20,7 +20,7 @@ export default function PublicAboutPage() {
       <FeatureBanner {...A2I_BANNER_MANIFEST.about} />
 
       {/* 2. The Mission (About Details) */}
-      <section id="our-mission" className="bg-background pt-20">
+      <section id="our-mission" className="bg-background py-12 sm:py-16 lg:py-20">
         <AboutSection />
       </section>
 
@@ -50,7 +50,7 @@ export default function PublicAboutPage() {
       <section className="bg-muted/20 py-24">
         <div className="container-custom mx-auto mb-16 text-center">
           <ScrollReveal>
-            <span className="text-primary mb-4 inline-block text-[10px] font-bold tracking-[0.2em] uppercase">
+            <span className="text-primary mb-4 inline-block text-xs font-bold tracking-[0.2em] uppercase">
               <I18n>Meet the Minds</I18n>
             </span>
             <h2 className="text-foreground text-4xl font-black tracking-tight sm:text-5xl">
@@ -74,10 +74,9 @@ export default function PublicAboutPage() {
         <GalleryPreviewSection />
 
         <div className="mt-32">
-          <PublicQuoteShowcase
-           
+          <PublicQuotePreviewSection
             title="Voices of Leadership"
-            subtitle="Culture & Vision"
+            eyebrow="Culture & Vision"
             description="Hear directly from our founders and engineering leaders about what drives our pursuit of excellence."
           />
         </div>

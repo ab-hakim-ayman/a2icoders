@@ -1,11 +1,33 @@
 "use client";
 
-import { useTeamMember } from "@/features/team-member";
-import { TeamPreviewSection } from "@/features/team";
-import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
-import { ArrowRight, Link as LinkIcon } from "lucide-react";
+import Image from "next/image";
 import { useParams } from "next/navigation";
+import { useTeamMember } from "@/features/team-member";
+import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
+import { ScrollReveal } from "@/shared/components/ScrollReveal";
+import { Link } from "@/shared/i18n";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Users,
+  Briefcase,
+  Code2,
+  Mail,
+  Phone,
+  Globe,
+  CheckCircle2,
+  Sparkles,
+  User as UserIcon
+} from "lucide-react";
+import { FaLinkedin, FaGithub } from "react-icons/fa";
 import I18n from "@/shared/components/I18n";
+
+// 🎯 Universal Ecosystem Components Integration
+import { ProjectPreviewSection } from "@/features/project/components/ProjectPreviewSection";
+import { TechnologyPreviewSection } from "@/features/technology/components/TechnologyPreviewSection";
+import { BlogPreviewSection } from "@/features/blog/components/BlogPreviewSection";
+import { TeamMemberPreviewSection } from "@/features/team-member/components/TeamMemberPreviewSection";
+import { PublicQuotePreviewSection } from "@/features/quote/components/PublicQuotePreviewSection";
 
 function getMemberName(member: {
   user: {
@@ -21,201 +43,294 @@ export default function PublicTeamMemberDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data, isLoading, error } = useTeamMember(id);
 
-  if (isLoading)
+  if (isLoading) {
     return (
-      <div className="container-custom py-10">
-        <div className="border-border bg-surface-elevated text-muted-foreground rounded-none sm:rounded-xl border p-8 text-sm shadow-md">
-          <>
-            <I18n>teammembers.page.team-members.[id].page.loading</I18n>
-          </>
+      <div className="container-custom mx-auto px-4 py-20 text-center">
+        <div className="bg-card/60 border border-border rounded-xl p-12 max-w-md mx-auto space-y-4">
+          <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">
+            <I18n>Loading team member profile...</I18n>
+          </p>
         </div>
       </div>
     );
-  if (error || !data?.data)
+  }
+
+  if (error || !data?.data) {
     return (
-      <div className="container-custom py-10">
-        <div className="bg-destructive/10 text-destructive border-destructive/20 rounded-none sm:rounded-xl border p-6 px-4 py-3 text-sm">
-          <>
-            <I18n>teammembers.page.team-members.[id].page.notFound</I18n>
-          </>
+      <div className="container-custom mx-auto px-4 py-20 text-center">
+        <div className="bg-destructive/10 border border-destructive/20 text-destructive rounded-xl p-8 max-w-md mx-auto">
+          <p className="text-xs font-bold uppercase tracking-wider">
+            <I18n>Team member profile not found</I18n>
+          </p>
         </div>
       </div>
     );
+  }
 
   const member = data.data;
   const profile = member.user.profile;
-  const socialLinks = {
-    github: profile?.githubUrl,
-    linkedin: profile?.linkedinUrl,
-    portfolio: profile?.portfolioUrl,
-    facebook: profile?.facebookUrl,
-  };
+
+  const socialLinks = [
+    { label: "GitHub", url: profile?.githubUrl, icon: FaGithub },
+    { label: "LinkedIn", url: profile?.linkedinUrl, icon: FaLinkedin },
+    { label: "Portfolio", url: profile?.portfolioUrl, icon: Globe },
+  ].filter((item) => Boolean(item.url));
+
+  const formattedRole = member.role
+    .split("_")
+    .map((word: string) => word.charAt(0) + word.slice(1).toLowerCase())
+    .join(" ");
+
+  const formattedTeamType = member.team.type
+    .split("_")
+    .map((word: string) => word.charAt(0) + word.slice(1).toLowerCase())
+    .join(" ");
 
   return (
-    <>
+    <article className="bg-background text-foreground selection:bg-primary/15 min-h-screen w-full pb-24">
+
+      {/* 🟢 1. Hero Feature Details Banner */}
       <FeatureDetailsBanner
         variant="gradient-glow"
         backHref="/team-members"
-        backLabel="teammembers.page.team-members.[id].page.detailBack"
-        eyebrow={member.team.type
-          .split("_")
-          .map((word: string) => word.charAt(0) + word.slice(1).toLowerCase())
-          .join(" ")}
+        backLabel="All Engineers"
+        eyebrow={formattedTeamType}
         title={getMemberName(member)}
-        description={profile?.bio || "teammembers.page.team-members.[id].page.noBio"}
-        badges={[]}
+        description={profile?.bio || profile?.headline || `Software Engineer & Architect within ${member.team.title}.`}
+        badges={[formattedRole, member.team.title]}
         stats={[
-          { label: "Team", value: member.team.title },
-          { label: "Role", value: member.role
-              .split("_")
-              .map((word: string) => word.charAt(0) + word.slice(1).toLowerCase())
-              .join(" ") }
+          { label: "Squad", value: member.team.title },
+          { label: "Role Tier", value: formattedRole },
         ]}
         videoSrc={undefined}
         imageSrc={profile?.avatar || member.user.avatar || undefined}
-        imageAlt={`${getMemberName(member)} profile`}
+        imageAlt={`${getMemberName(member)} profile avatar`}
         imagePosition="center"
       >
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <span className="border-border/70 bg-background/50 text-foreground/70 inline-flex items-center rounded-full border px-4 py-2 text-sm">
-            {profile?.designation ||
-              profile?.headline ||
-              "teammembers.page.team-members.[id].page.noBio"}
-          </span>
-          <span className="border-border/70 bg-background/50 text-foreground/70 inline-flex items-center rounded-full border px-4 py-2 text-sm">
-            {member.role
-              .split("_")
-              .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-              .join(" ")}
-          </span>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Link
+            href="/contact"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all"
+          >
+            <I18n>Collaborate with Squad</I18n>
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
       </FeatureDetailsBanner>
 
-      <section className="bg-muted py-16 sm:py-20">
-        <div className="container-custom grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start 3xl:grid-cols-5 5xl:grid-cols-8">
-          <div className="ui-reveal-up ui-reveal-delay-1 border-border bg-background rounded-none sm:rounded-xl border p-6 sm:p-8">
-            <h2 className="text-foreground text-2xl font-semibold tracking-[-0.03em]">
-              <>
-                <I18n>teammembers.page.team-members.[id].page.profile</I18n>
-              </>
-            </h2>
-            <div className="text-muted-foreground mt-6 space-y-4 text-sm">
-              <div className="border-border flex items-center justify-between gap-4 border-b pb-4">
-                <span className="text-muted-foreground">
-                  <>
-                    <I18n>teammembers.page.team-members.[id].page.detailTeam</I18n>
-                  </>
-                </span>
-                <span>{member.team.title}</span>
+      {/* 🟢 2. At-A-Glance Corporate Telemetry Strip */}
+      <section className="container-custom mx-auto mb-16 mt-8 px-4 sm:px-6">
+        <ScrollReveal delay={150}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-card/60 border border-border backdrop-blur-md rounded-xl p-6 shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                <Users className="h-4 w-4" />
               </div>
-              <div className="border-border flex items-center justify-between gap-4 border-b pb-4">
-                <span className="text-muted-foreground">
-                  <>
-                    <I18n>teammembers.page.team-members.[id].page.detailTeamType</I18n>
-                  </>
-                </span>
-                <span>
-                  {member.team.type
-                    .split("_")
-                    .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-                    .join(" ")}
-                </span>
-              </div>
-              <div className="border-border flex items-center justify-between gap-4 border-b pb-4">
-                <span className="text-muted-foreground">
-                  <>
-                    <I18n>teammembers.page.team-members.[id].page.detailRole</I18n>
-                  </>
-                </span>
-                <span>
-                  {member.role
-                    .split("_")
-                    .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-                    .join(" ")}
-                </span>
-              </div>
-              <div className="border-border flex items-center justify-between gap-4 border-b pb-4">
-                <span className="text-muted-foreground">
-                  <>
-                    <I18n>teammembers.page.team-members.[id].page.detailEmail</I18n>
-                  </>
-                </span>
-                <span>
-                  {member.user.email || "teammembers.page.team-members.[id].page.notAvailable"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">
-                  <>
-                    <I18n>teammembers.page.team-members.[id].page.detailPhone</I18n>
-                  </>
-                </span>
-                <span>
-                  {member.user.phone || "teammembers.page.team-members.[id].page.notAvailable"}
-                </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Squad</I18n></p>
+                <p className="text-foreground text-xs font-bold truncate">{member.team.title}</p>
               </div>
             </div>
-            {profile?.skills?.length ? (
-              <div className="mt-6 flex flex-wrap gap-2">
-                {profile.skills.map((skill) => (
-                  <span
-                    key={skill.id}
-                    className="bg-muted text-muted-foreground rounded-full px-4 py-2 text-sm font-medium"
-                  >
-                    {skill.title}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-          </div>
 
-          <div className="ui-reveal-up ui-reveal-delay-2 border-border bg-background rounded-none sm:rounded-xl border p-6 sm:p-8">
-            <div className="text-muted-foreground flex items-center gap-2 text-[10px] font-semibold tracking-[0.3em] uppercase">
-              <LinkIcon className="h-4 w-4" />
-              <>
-                <I18n>teammembers.page.team-members.[id].page.socialLinks</I18n>
-              </>
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                <Briefcase className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Designation</I18n></p>
+                <p className="text-foreground text-xs font-bold truncate">{profile?.designation || formattedRole}</p>
+              </div>
             </div>
-            <div className="mt-6 space-y-3 text-sm">
-              {Object.entries(socialLinks).map(([key, value]) => (
-                <div
-                  key={key}
-                  className="border-border bg-muted /80 flex items-center justify-between gap-3 rounded-none sm:rounded-xl border px-4 py-4"
-                >
-                  <span className="text-muted-foreground font-medium capitalize">{key}</span>
-                  {value ? (
-                    <a
-                      href={value}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary inline-flex items-center gap-2 font-semibold"
-                    >
-                      <>
-                        <I18n>teammembers.page.team-members.[id].page.open</I18n>
-                      </>
-                      <ArrowRight className="h-4 w-4" />
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      <>
-                        <I18n>teammembers.page.team-members.[id].page.notAvailable</I18n>
-                      </>
-                    </span>
-                  )}
-                </div>
-              ))}
-              {!Object.values(socialLinks).some(Boolean) ? (
-                <div className="text-muted-foreground text-sm">
-                  <>
-                    <I18n>teammembers.page.team-members.[id].page.noSocialLinks</I18n>
-                  </>
-                </div>
-              ) : null}
+
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                <Code2 className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Skills</I18n></p>
+                <p className="text-foreground text-xs font-bold truncate">{profile?.skills?.length || 0} <I18n>Verified</I18n></p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="bg-emerald-500/10 text-emerald-500 p-2.5 rounded-lg">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Status</I18n></p>
+                <p className="text-foreground text-xs font-bold"><I18n>Active Contributor</I18n></p>
+              </div>
             </div>
           </div>
+        </ScrollReveal>
+      </section>
+
+      {/* 🟢 3. Profile Information & Social Directory */}
+      <section className="container-custom px-4 sm:px-6 mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8 items-start">
+
+          {/* Left Block: Bio & Contact Metadata */}
+          <ScrollReveal>
+            <div className="bg-card border border-border rounded-xl p-6 sm:p-8 space-y-6 shadow-2xs">
+              <div>
+                <span className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-1 block"><I18n>Professional Profile</I18n></span>
+                <h2 className="text-foreground text-xl font-bold tracking-tight">{getMemberName(member)}</h2>
+                {profile?.headline && (
+                  <p className="text-muted-foreground text-xs font-medium mt-1">{profile.headline}</p>
+                )}
+              </div>
+
+              {profile?.bio && (
+                <p className="text-muted-foreground text-sm leading-relaxed border-t border-border pt-4">
+                  {profile.bio}
+                </p>
+              )}
+
+              {/* Skills Badge Tags */}
+              {profile?.skills && profile.skills.length > 0 && (
+                <div className="border-t border-border pt-6 space-y-3">
+                  <span className="text-xs font-bold text-foreground tracking-wider uppercase block"><I18n>Core Competencies</I18n></span>
+                  <div className="flex flex-wrap gap-2">
+                    {profile.skills.map((skill: any) => (
+                      <span
+                        key={skill.id}
+                        className="bg-primary/10 text-primary border border-primary/20 rounded-md px-3 py-1 text-xs font-bold"
+                      >
+                        {skill.title}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Contact Directives */}
+              <div className="border-t border-border pt-6 space-y-3 text-xs">
+                {member.user.email && (
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground flex items-center gap-2">
+                      <Mail className="h-3.5 w-3.5 text-primary" /> <I18n>Email</I18n>
+                    </span>
+                    <span className="text-foreground font-semibold">{member.user.email}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {/* Right Block: Social Links & Squad Info */}
+          <ScrollReveal delay={100}>
+            <div className="bg-card border border-border rounded-xl p-6 sm:p-8 space-y-6 shadow-2xs">
+              <div>
+                <span className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-1 block"><I18n>Squad & Networks</I18n></span>
+                <h3 className="text-foreground text-lg font-bold"><I18n>Public Profiles & Channels</I18n></h3>
+              </div>
+
+              <div className="space-y-3">
+                {socialLinks.length > 0 ? (
+                  socialLinks.map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                      <a
+                        key={idx}
+                        href={item.url!}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group bg-surface-elevated hover:bg-card border border-border hover:border-primary/40 rounded-lg p-4.5 flex items-center justify-between transition-all"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="bg-primary/10 text-primary p-2 rounded-md">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">{item.label}</span>
+                        </div>
+                        <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      </a>
+                    );
+                  })
+                ) : (
+                  <p className="text-muted-foreground text-xs"><I18n>No external social links listed.</I18n></p>
+                )}
+              </div>
+            </div>
+          </ScrollReveal>
+
         </div>
       </section>
-      <TeamPreviewSection />
-    </>
+
+      {/* 🟢 4. Projects Engineered by Squad */}
+      <ProjectPreviewSection
+        limit={4}
+        eyebrow="Software Deliveries"
+        title={`Production products built by ${member.team.title}`}
+        description="Systems, platforms, and architectures built by our engineering squad."
+      />
+
+      {/* 🟢 5. Core Technologies Employed */}
+      <TechnologyPreviewSection
+        limit={12}
+        eyebrow="Engine Stack"
+        title="Tools & frameworks used across our engineering teams"
+      />
+
+      {/* 🟢 6. Thought Leadership Dispatches */}
+      <BlogPreviewSection
+        limit={4}
+        eyebrow="Engineering Dispatches"
+        title="Technical articles & architectural guidelines"
+        description="Deep dive insights and benchmarks published by our senior architecture team."
+        href="/blogs"
+        ctaLabel="Explore all articles"
+      />
+
+      {/* 🟢 7. Fellow Squad Peers */}
+      <TeamMemberPreviewSection
+        limit={4}
+        eyebrow="Squad Colleagues"
+        title="Meet other engineering leads & peers"
+      />
+
+      {/* 🟢 8. Leadership Perspectives */}
+      <PublicQuotePreviewSection
+        limit={2}
+        eyebrow="Culture & Vision"
+        title="Perspectives on engineering excellence & craftsmanship"
+      />
+
+      {/* 🟢 9. Final Action CTA */}
+      <section className="container-custom px-4 sm:px-6 mt-16 text-center">
+        <ScrollReveal>
+          <div className="bg-card border border-border shadow-xl rounded-2xl p-10 sm:p-14 relative overflow-hidden text-center">
+            <div className="bg-primary/5 pointer-events-none absolute -top-10 -right-10 h-64 w-64 rounded-full blur-3xl" />
+            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+                <I18n>Build with our software team</I18n>
+              </h2>
+              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                <I18n>
+                  Collaborate directly with senior software architects and developers to build, scale, and deploy your enterprise software.
+                </I18n>
+              </p>
+              <div className="pt-2 flex flex-wrap justify-center gap-4">
+                <Link
+                  href="/contact"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5"
+                >
+                  <I18n>Start a Project</I18n>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/team-members"
+                  className="bg-surface-elevated border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider transition-all"
+                >
+                  <I18n>Browse All Engineers</I18n>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </ScrollReveal>
+      </section>
+
+    </article>
   );
 }

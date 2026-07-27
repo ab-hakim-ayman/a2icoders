@@ -1,5 +1,6 @@
 import prisma from "@/core/server/prisma";
 import { Prisma } from "@prisma/client";
+import { cleanupMediaAttachmentsForEntity } from "@/shared/utils/media-cleanup";
 import { SkillQueryValidated } from "../types/skill.types";
 
 const skillInclude = {
@@ -76,6 +77,12 @@ export const skillRepository = {
     return prisma.skill.update({
       where: { id },
       data: { status: "ARCHIVED", archivedAt: new Date(), publishedAt: null },
+    });
+  },
+  async hardDelete(id: string) {
+    return prisma.$transaction(async (tx) => {
+      await cleanupMediaAttachmentsForEntity(tx, "skill", id);
+      return tx.skill.delete({ where: { id } });
     });
   },
 };

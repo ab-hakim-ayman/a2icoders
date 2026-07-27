@@ -28,6 +28,9 @@ const DEFAULT_CONFIG: LoggerConfig = {
   enableJSON: process.env.NODE_ENV === "production",
 };
 
+// 🟢 চেক করি কোডটি সার্ভারে রান হচ্ছে নাকি ব্রাউজারে
+const isServer = typeof window === "undefined";
+
 class Logger {
   private config: LoggerConfig;
 
@@ -113,8 +116,14 @@ class Logger {
     if (this.config.enableJSON) {
       console.log(JSON.stringify(entry));
     } else {
-      const style = this.getColorStyle(entry.level);
-      console.log(`${style}%s\x1b[0m`, prefix, entry.message);
+      // 🟢 ফিক্স: সার্ভার সাইডে ANSI কালার ব্যবহার করবে, ক্লায়েন্ট সাইডে ক্লিন কনসোল লগার আউটপুট দিবে
+      if (isServer) {
+        const style = this.getColorStyle(entry.level);
+        console.log(`${style}%s\x1b[0m`, prefix, entry.message);
+      } else {
+        const browserStyle = this.getBrowserStyle(entry.level);
+        console.log(`%c${prefix} ${entry.message}`, browserStyle);
+      }
 
       if (entry.context && Object.keys(entry.context).length > 0) {
         console.log(" Context:", entry.context);
@@ -142,6 +151,23 @@ class Logger {
         return "\x1b[31m";
       default:
         return "\x1b[0m";
+    }
+  }
+
+  // 🟢 ব্রাউজার কনসোলের জন্য CSS স্টাইলিং
+  private getBrowserStyle(level: LogLevel): string {
+    switch (level) {
+      case LogLevel.DEBUG:
+        return "color: #06b6d4; font-weight: bold;";
+      case LogLevel.INFO:
+        return "color: #10b981; font-weight: bold;";
+      case LogLevel.WARN:
+        return "color: #f59e0b; font-weight: bold;";
+      case LogLevel.ERROR:
+      case LogLevel.FATAL:
+        return "color: #ef4444; font-weight: bold;";
+      default:
+        return "color: inherit;";
     }
   }
 

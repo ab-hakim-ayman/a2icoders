@@ -1,17 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { useClients, useDeleteClient } from "@/features/client";
 import { createClientColumns } from "@/features/client";
 import { StateScreen } from "@/shared/components/StateScreen";
+import { Pagination } from "@/shared/components";
 import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
+import { TableSearch } from "@/shared/components/tables/TableSearch";
 import { ImageIcon, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -24,6 +20,7 @@ export default function AdminClientsPage() {
   const locale = useLocale();
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [searchValue, setSearchValue] = useState("");
 
   const { data, isLoading, error } = useClients({
     page,
@@ -34,7 +31,7 @@ export default function AdminClientsPage() {
   const deleteClient = useDeleteClient();
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure? This will archive the client.")) {
+    if (confirm("Are you sure? This will permanently delete this client.")) {
       await deleteClient.mutateAsync(id);
     }
   };
@@ -50,13 +47,14 @@ export default function AdminClientsPage() {
   const pagination = data?.data?.pagination;
 
   const columns = createClientColumns({
+    locale,
     onView: (id) => router.push(`/${locale}/admin/clients/${id}`),
     onEdit: (id) => router.push(`/${locale}/admin/clients/${id}/edit`),
     onDelete: handleDelete,
   });
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-8 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={ImageIcon}
         title={
@@ -70,69 +68,55 @@ export default function AdminClientsPage() {
           </>
         }
         actions={
-          <>
-            <div className="relative w-full sm:w-48">
-              <Select
-                value={statusFilter || "ALL"}
-                onValueChange={(value) => setStatusFilter(value === "ALL" ? "" : (value ?? ""))}
-              >
-                <SelectTrigger className="border-border/50 bg-background/50 focus:ring-primary/40 h-11 w-full rounded-xl shadow-xs transition-all focus:ring-1">
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                  <SelectItem value="ALL" className="cursor-pointer rounded-lg">
-                    <I18n>All Status</I18n>
-                  </SelectItem>
-                  <SelectItem value="PUBLISHED" className="cursor-pointer rounded-lg">
-                    <I18n>Published</I18n>
-                  </SelectItem>
-                  <SelectItem value="DRAFT" className="cursor-pointer rounded-lg">
-                    <I18n>Draft</I18n>
-                  </SelectItem>
-                  <SelectItem value="ARCHIVED" className="cursor-pointer rounded-lg">
-                    <I18n>Archived</I18n>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              onClick={() => router.push(`/${locale}/admin/clients/create`)}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              <I18n>Create New</I18n>
-            </Button>
-          </>
+          <Button
+            onClick={() => router.push(`/${locale}/admin/clients/create`)}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            <I18n>Create New</I18n>
+          </Button>
         }
       />
 
-      <UniversalDataTable columns={columns} data={clients} searchKey="title" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative w-full sm:w-48">
+            <Select
+              value={statusFilter || "ALL"}
+              onValueChange={(value) => setStatusFilter(value === "ALL" ? "" : (value ?? ""))}
+              options={[
+                { label: "All Status", value: "ALL" },
+                { label: "Published", value: "PUBLISHED" },
+                { label: "Draft", value: "DRAFT" },
+                { label: "Archived", value: "ARCHIVED" },
+              ]}
+              placeholder="All Status"
+            />
+          </div>
+        </div>
+        <TableSearch
+          value={searchValue}
+          onChange={setSearchValue}
+          placeholder="Search by title..."
+        />
+      </div>
+
+      <UniversalDataTable
+        columns={columns}
+        data={clients}
+        searchKey="title"
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+      />
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="border-border/30 flex items-center justify-end border-t pt-4">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-            className="border-border/80 bg-surface-elevated text-foreground ui-card-hover h-9 rounded-xl px-4 text-xs shadow-sm"
-          >
-            <I18n>Previous</I18n>
-          </Button>
-          <span className="text-muted-foreground mx-4 text-xs font-medium">
-            <I18n>Page</I18n> {page} <I18n>of</I18n> {pagination.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page === pagination.totalPages}
-            onClick={() => setPage(page + 1)}
-            className="border-border/80 bg-surface-elevated text-foreground ui-card-hover h-9 rounded-xl px-4 text-xs shadow-sm"
-          >
-            <I18n>Next</I18n>
-          </Button>
-        </div>
+        <Pagination
+          currentPage={page}
+          totalPages={pagination.totalPages}
+          onPageChange={setPage}
+          variant="classic"
+          size="sm"
+        />
       )}
     </div>
   );

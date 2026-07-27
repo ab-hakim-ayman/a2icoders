@@ -377,25 +377,11 @@ export const caseStudyService = {
 
   async delete(id: string, actorId?: string | null) {
     const existing = await caseStudyRepository.findById(id);
-
     if (!existing) {
       throw AppError.notFound("Case study not found");
     }
-
-    const result = await caseStudyRepository.update(id, {
-      status: "ARCHIVED",
-      archivedAt: new Date(),
-      ...(actorId
-        ? {
-            updatedBy: {
-              connect: { id: actorId },
-            },
-          }
-        : {}),
-    } as any);
-
+    const result = await caseStudyRepository.hardDelete(id);
     await bumpPublicCacheVersion("case-studies");
-
     return result;
   },
 };

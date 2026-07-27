@@ -4,7 +4,7 @@ import I18n from "@/shared/components/I18n";
 export function CustomFileRenderer({ block }: { block: any }) {
   if (!block.props.url) return null;
   return (
-    <div className="bg-card border-border/40 not-prose my-8 flex items-center justify-between rounded-none sm:rounded-lg border p-4 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-5 5xl:p-6">
+    <div className="bg-card border-border not-prose my-8 flex items-center justify-between rounded-none sm:rounded-lg border p-4 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-6 5xl:p-6">
       <div className="flex items-center gap-4 overflow-hidden">
         <div className="bg-primary/10 flex h-12 w-12 shrink-0 items-center justify-center rounded-md">
           <svg

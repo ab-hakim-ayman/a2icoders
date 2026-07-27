@@ -307,7 +307,7 @@ export function IndustryForm({ initialData, onSubmit, isSubmitting = false }: In
         <button
           type="button"
           onClick={() => window.history.back()}
-          className="border-border bg-muted/50 hover:bg-muted text-foreground inline-flex items-center justify-center rounded-full border px-6 py-2.5 text-sm font-semibold disabled:opacity-50"
+          className="border-border bg-muted/50 hover:bg-muted text-foreground inline-flex items-center justify-center rounded-full border px-6 py-3 text-sm font-semibold disabled:opacity-50"
         >
           <>
             <I18n>Cancel</I18n>
@@ -316,7 +316,7 @@ export function IndustryForm({ initialData, onSubmit, isSubmitting = false }: In
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-primary-foreground hover:bg-primary-hover inline-flex items-center justify-center rounded-full px-7 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50"
+          className="bg-primary text-primary-foreground hover:bg-primary-hover inline-flex items-center justify-center rounded-full px-7 py-3 text-sm font-semibold transition-colors disabled:opacity-50"
         >
           {isSubmitting ? "Saving" : "Save Industry"}
         </button>

@@ -133,7 +133,7 @@ function PremiumSlashMenu(props: SuggestionMenuProps<DefaultReactSuggestionItem>
         return (
           <Fragment key={`${item.group ?? "content"}-${item.title}-${index}`}>
             {isNewGroup ? (
-              <p className="text-muted-foreground px-2.5 pt-2 pb-1 text-[10px] font-semibold tracking-[0.14em] uppercase first:pt-1">
+              <p className="text-muted-foreground px-3 pt-2 pb-1 text-xs font-semibold tracking-[0.14em] uppercase first:pt-1">
                 {item.group}
               </p>
             ) : null}
@@ -144,7 +144,7 @@ function PremiumSlashMenu(props: SuggestionMenuProps<DefaultReactSuggestionItem>
               aria-selected={isSelected}
               onClick={() => props.onItemClick?.(item)}
               className={[
-                "flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-150",
+                "flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-150",
                 isSelected
                   ? "bg-accent text-accent-foreground"
                   : "text-foreground hover:bg-accent hover:text-accent-foreground",
@@ -413,20 +413,20 @@ export default function ContentEditor({
       aria-label={`${meta.title} for ${variant}`}
       aria-disabled={disabled}
       className={[
-        "border-border/70 shadow-soft flex flex-col rounded-xl border bg-transparent",
+        "border-border shadow-soft flex flex-col rounded-xl border bg-transparent",
         "transition-[border-color,box-shadow] duration-200",
         "focus-within:border-primary/50 focus-within:ring-primary/10 focus-within:ring-4",
         disabled ? "pointer-events-none opacity-60" : "",
       ].join(" ")}
     >
-      <header className="border-border/50 flex flex-col gap-4 rounded-t-[18px] border-b bg-transparent px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <header className="border-border flex flex-col gap-4 rounded-t-[18px] border-b bg-transparent px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex min-w-0 items-start gap-3">
           <div className="border-primary/15 bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-none sm:rounded-xl border">
             <FileText className="size-5" />
           </div>
 
           <div className="min-w-0">
-            <p className="text-primary text-[11px] font-semibold tracking-[0.16em] uppercase">
+            <p className="text-primary text-xs font-semibold tracking-[0.16em] uppercase">
               {meta.eyebrow}
             </p>
 
@@ -441,13 +441,13 @@ export default function ContentEditor({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <span className="border-border bg-background text-muted-foreground inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium">
+          <span className="border-border bg-background text-muted-foreground inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium">
             <I18n>Block editor</I18n>
           </span>
 
-          <span className="bg-muted text-muted-foreground hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium sm:inline-flex">
+          <span className="bg-muted text-muted-foreground hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium sm:inline-flex">
             <I18n>Type</I18n>
-            <kbd className="border-border bg-background text-foreground rounded border px-1.5 py-0.5 font-mono text-[10px]">
+            <kbd className="border-border bg-background text-foreground rounded border px-1.5 py-0.5 font-mono text-xs">
               /
             </kbd>
             <I18n>for blocks</I18n>

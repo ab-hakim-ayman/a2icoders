@@ -42,7 +42,7 @@ export const CalloutBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className={`group relative my-8 flex w-full gap-4 rounded-xl border p-5 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-6 5xl:p-8 ${styles[type]}`}
+          className={`group relative my-8 flex w-full gap-4 rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-6 5xl:p-8 ${styles[type]}`}
         >
           <button
             type="button"

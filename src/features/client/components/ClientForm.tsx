@@ -12,13 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
@@ -68,7 +62,7 @@ export function ClientForm({ initialData, onSubmit, isSubmitting = false }: Clie
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom space-y-6">
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -106,22 +100,11 @@ export function ClientForm({ initialData, onSubmit, isSubmitting = false }: Clie
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-lg">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-lg">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-lg">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
             </div>
@@ -160,7 +143,7 @@ export function ClientForm({ initialData, onSubmit, isSubmitting = false }: Clie
             />
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -176,7 +159,7 @@ export function ClientForm({ initialData, onSubmit, isSubmitting = false }: Clie
             </label>
           </div>
 
-          <div className="border-border/50 space-y-2 border-t pt-5">
+          <div className="border-border space-y-2 border-t pt-5">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
               <I18n>Content</I18n>
             </label>
@@ -195,7 +178,7 @@ export function ClientForm({ initialData, onSubmit, isSubmitting = false }: Clie
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
           <Controller
             control={control}
@@ -203,7 +186,7 @@ export function ClientForm({ initialData, onSubmit, isSubmitting = false }: Clie
             render={({ field }) => (
               <MediaUploader
                 label={"Client Logo *"}
-                value={field.value}
+                value={field.value as string | string[] | null | undefined}
                 onChange={(value) => field.onChange(typeof value === "string" ? value : "")}
                 folder="a2icoders/clients"
               />
@@ -249,12 +232,12 @@ export function ClientForm({ initialData, onSubmit, isSubmitting = false }: Clie
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>

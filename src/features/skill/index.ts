@@ -1,7 +1,6 @@
 // Auto-generated feature barrel
 export * from './api/skill.api';
 export * from './components/SkillCard';
-export * from './components/SkillForm';
 export * from './components/SkillPreviewSection';
 export * from './components/SkillSection';
 export * from './components/SkillTableColumns';

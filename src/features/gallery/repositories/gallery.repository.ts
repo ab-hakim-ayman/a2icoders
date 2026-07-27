@@ -1,5 +1,6 @@
 import prisma from "@/core/server/prisma";
 import { Prisma } from "@prisma/client";
+import { cleanupMediaAttachmentsForEntity } from "@/shared/utils/media-cleanup";
 import { GalleryQueryValidated } from "../types/gallery.types";
 
 const auditUserSelect = {
@@ -105,6 +106,13 @@ export const galleryRepository = {
     return prisma.gallery.update({
       where: { id },
       data: { status: "ARCHIVED", archivedAt: new Date(), publishedAt: null },
+    });
+  },
+
+  async hardDelete(id: string) {
+    return prisma.$transaction(async (tx) => {
+      await cleanupMediaAttachmentsForEntity(tx, "gallery", id);
+      return tx.gallery.delete({ where: { id } });
     });
   },
 

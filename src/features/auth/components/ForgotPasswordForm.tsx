@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
         </div>
         <Link
           href={`/${locale}/login`}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-2xs transition-all"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold shadow-2xs transition-all"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>
@@ -80,7 +80,7 @@ export function ForgotPasswordForm() {
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="border-border bg-muted/40 text-foreground placeholder:text-muted-foreground/60 shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-2.5 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-border bg-muted/40 text-foreground placeholder:text-muted-foreground/60 shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-3 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
               autoComplete="email"
               placeholder="name@company.com"
             />
@@ -98,7 +98,7 @@ export function ForgotPasswordForm() {
         <button
           type="submit"
           disabled={forgotPassword.isPending}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-2xs transition-all disabled:pointer-events-none disabled:opacity-50"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold shadow-2xs transition-all disabled:pointer-events-none disabled:opacity-50"
         >
           {forgotPassword.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           <span>{forgotPassword.isPending ? "Sending Reset Link..." : "Send Reset Link"}</span>

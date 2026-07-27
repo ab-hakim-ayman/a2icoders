@@ -30,7 +30,7 @@ export const QuoteHighlightBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="group border-border/40 bg-card relative my-8 flex w-full flex-col items-center rounded-xl border p-10 text-center shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-12 5xl:my-16 3xl:p-12 5xl:p-16 md:p-12"
+          className="group border-border bg-card relative my-8 flex w-full flex-col items-center rounded-xl border p-10 text-center shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-12 5xl:my-16 3xl:p-12 5xl:p-16 md:p-12"
         >
           <button
             type="button"
@@ -51,7 +51,7 @@ export const QuoteHighlightBlock = createReactBlockSpec(
           <textarea
             value={props.block.props.quote}
             onChange={(e) => updateProp("quote", e.target.value)}
-            className="text-foreground focus:border-border/50 placeholder:text-muted-foreground/30 mb-8 min-h-[100px] w-full max-w-4xl resize-none border-b border-transparent bg-transparent text-center text-2xl font-bold tracking-tight outline-hidden transition-colors md:text-3xl"
+            className="text-foreground focus:border-border placeholder:text-muted-foreground/30 mb-8 min-h-[100px] w-full max-w-4xl resize-none border-b border-transparent bg-transparent text-center text-2xl font-bold tracking-tight outline-hidden transition-colors md:text-3xl"
             placeholder="Enter an impactful quote here..."
           />
 
@@ -60,14 +60,14 @@ export const QuoteHighlightBlock = createReactBlockSpec(
               type="text"
               value={props.block.props.author}
               onChange={(e) => updateProp("author", e.target.value)}
-              className="text-foreground focus:border-border/50 placeholder:text-muted-foreground/40 border-b border-transparent bg-transparent pb-1 text-center text-lg font-semibold outline-hidden transition-colors"
+              className="text-foreground focus:border-border placeholder:text-muted-foreground/40 border-b border-transparent bg-transparent pb-1 text-center text-lg font-semibold outline-hidden transition-colors"
               placeholder="Author Name"
             />
             <input
               type="text"
               value={props.block.props.role}
               onChange={(e) => updateProp("role", e.target.value)}
-              className="text-muted-foreground focus:border-border/50 placeholder:text-muted-foreground/40 border-b border-transparent bg-transparent text-center text-sm font-medium outline-hidden transition-colors"
+              className="text-muted-foreground focus:border-border placeholder:text-muted-foreground/40 border-b border-transparent bg-transparent text-center text-sm font-medium outline-hidden transition-colors"
               placeholder="Author Role / Company"
             />
           </div>

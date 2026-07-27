@@ -31,6 +31,6 @@ export async function DELETE(
   return ApiServer.admin(request, async () => {
     const { id } = await params;
     await categoryService.delete(id);
-    return ApiResponse.noContent("Category archived");
+    return ApiResponse.noContent("Category deleted");
   });
 }

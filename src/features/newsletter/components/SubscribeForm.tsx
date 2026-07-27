@@ -25,12 +25,12 @@ const inputWrapperVariants = cva(
   {
     variants: {
       variant: {
-        classic: "border-b border-border/60 focus-within:border-primary/80 pb-1.5",
-        glassmorphic: "border-b border-border/40 focus-within:border-info/80 pb-2",
+        classic: "border-b border-border focus-within:border-primary/80 pb-2",
+        glassmorphic: "border-b border-border focus-within:border-info/80 pb-2",
         brutalist:
-          "border-2 border-border-strong px-4 py-1.5 bg-background shadow-brand focus-within:translate-x-0.5 focus-within:translate-y-0.5 focus-within:shadow-md",
+          "border-2 border-border-strong px-4 py-2 bg-background shadow-brand focus-within:translate-x-0.5 focus-within:translate-y-0.5 focus-within:shadow-md",
         "gradient-glow":
-          "border-b border-border focus-within:border-primary focus-within:shadow-[0_1px_0_0_rgba(99,102,241,1)] pb-1.5",
+          "border-b border-border focus-within:border-primary focus-within:shadow-[0_1px_0_0_rgba(99,102,241,1)] pb-2",
         minimal: "border-b border-border/20 focus-within:border-foreground/40 pb-1",
       },
     },
@@ -39,19 +39,19 @@ const inputWrapperVariants = cva(
 );
 
 const actionButtonVariants = cva(
-  "group inline-flex shrink-0 items-center justify-center gap-2 font-bold uppercase tracking-[0.14em] text-[10px] transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 select-none",
+  "group inline-flex shrink-0 items-center justify-center gap-2 font-bold uppercase tracking-[0.14em] text-xs transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 select-none",
   {
     variants: {
       variant: {
         classic:
-          "bg-primary text-primary-foreground hover:bg-primary/90 px-5 py-2.5 rounded-full shadow-3xs",
+          "bg-primary text-primary-foreground hover:bg-primary/90 px-5 py-3 rounded-full shadow-3xs",
         glassmorphic:
-          "bg-card/80 border border-border/60 text-foreground hover:bg-card px-5 py-2.5 rounded-full backdrop-blur-md shadow-3xs",
+          "bg-card/80 border border-border text-foreground hover:bg-card px-5 py-3 rounded-full backdrop-blur-md shadow-3xs",
         brutalist:
-          "bg-warning text-zinc-950 border-2 border-border-strong hover:bg-warning px-5 py-2.5 rounded-none font-black shadow-md active:translate-x-0 active:translate-y-0 active:shadow-none",
+          "bg-warning text-zinc-950 border-2 border-border-strong hover:bg-warning px-5 py-3 rounded-none font-black shadow-md active:translate-x-0 active:translate-y-0 active:shadow-none",
         "gradient-glow":
-          "bg-primary text-primary-foreground hover:opacity-90 px-6 py-2.5 rounded-xl shadow-md shadow-primary/10",
-        minimal: "bg-transparent text-primary hover:underline px-0 py-2.5 rounded-none shadow-none",
+          "bg-primary text-primary-foreground hover:opacity-90 px-6 py-3 rounded-xl shadow-md shadow-primary/10",
+        minimal: "bg-transparent text-primary hover:underline px-0 py-3 rounded-none shadow-none",
       },
     },
     defaultVariants: { variant: "classic" },
@@ -70,7 +70,7 @@ const alertBannerVariants = cva(
         classic: "",
         glassmorphic: "backdrop-blur-xs rounded-lg",
         brutalist: "border-2 border-border-strong rounded-none font-mono uppercase bg-background",
-        "gradient-glow": "rounded-xl border border-border/40",
+        "gradient-glow": "rounded-xl border border-border",
         minimal: "border-0 bg-transparent px-0 py-1",
       },
     },
@@ -115,7 +115,7 @@ export function SubscribeForm({ variant = "classic", className }: SubscribeFormP
           <label
             htmlFor="newsletter-email"
             className={cn(
-              "text-muted-foreground/80 mb-1 block text-[9px] font-black tracking-[0.2em] uppercase select-none",
+              "text-muted-foreground/80 mb-1 block text-xs font-black tracking-[0.2em] uppercase select-none",
               isBrutalist && "text-foreground font-mono"
             )}
           >
@@ -142,7 +142,7 @@ export function SubscribeForm({ variant = "classic", className }: SubscribeFormP
               required
               disabled={subscribe.isPending}
               className={cn(
-                "text-foreground placeholder:text-muted-foreground/50 min-w-0 flex-1 border-0 bg-transparent p-0 py-2.5 text-sm outline-hidden focus:ring-0 focus:outline-hidden",
+                "text-foreground placeholder:text-muted-foreground/50 min-w-0 flex-1 border-0 bg-transparent p-0 py-3 text-sm outline-hidden focus:ring-0 focus:outline-hidden",
                 isBrutalist && "font-mono"
               )}
             />
@@ -178,7 +178,7 @@ export function SubscribeForm({ variant = "classic", className }: SubscribeFormP
       {}
       <p
         className={cn(
-          "text-muted-foreground/70 text-[11px] leading-relaxed font-medium",
+          "text-muted-foreground/70 text-xs leading-relaxed font-medium",
           isBrutalist && "text-foreground/60 /60 font-mono text-xs"
         )}
       >

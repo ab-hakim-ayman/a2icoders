@@ -4,9 +4,13 @@ import { notFound } from "next/navigation";
 import { locales } from "@/shared/i18n";
 import { Providers } from "./../providers";
 import { cn } from "@/lib/utils";
+import { CookieConsent } from "@/shared/components/CookieConsent";
 import { CustomIntlProvider } from "@/shared/components";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import Script from "next/script";
+
+// যদি গ্লোবাল হেডার থাকে তবে এখানে ইমপোর্ট করতে পারেন, যেমন:
+// import { Header } from "@/shared/components/Header";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -34,7 +38,6 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   setRequestLocale(locale);
 
   const messages = await getMessages({ locale });
-
   const direction = locale === "ar" ? "rtl" : "ltr";
 
   return (
@@ -44,12 +47,12 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       suppressHydrationWarning
       className={cn(
         manrope.variable,
-        "selection:bg-primary/10 selection:text-primary scroll-smooth"
+        "selection:bg-primary/10 selection:text-primary scroll-smooth h-full"
       )}
     >
       <body
         suppressHydrationWarning
-        className="bg-background text-foreground min-h-screen font-sans antialiased"
+        className="bg-background text-foreground min-h-screen font-sans antialiased flex flex-col relative"
       >
         <Script
           id="theme-script"
@@ -67,7 +70,17 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         />
 
         <CustomIntlProvider locale={locale} messages={messages} timeZone="Asia/Dhaka">
-          <Providers>{children}</Providers>
+          <Providers>
+            {/* 🟢 যদি আপনার গ্লোবাল হেডার থাকে তবে তা এখানে প্লেস করুন */}
+            {/* <Header /> */}
+
+            {/* 🟢 ফিক্স: main ট্যাগ দিয়ে টপ প্যাডিং সেট করায় ব্যানার আর হেডারের নিচে ঢুকবে না */}
+            <main className="flex-1 w-full">
+              {children}
+            </main>
+
+            <CookieConsent />
+          </Providers>
         </CustomIntlProvider>
       </body>
     </html>

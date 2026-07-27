@@ -4,8 +4,12 @@ import { Prisma } from "@prisma/client";
 import { specializationRepository } from "../repositories/specialization.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
-import { CreateSpecializationPayload, UpdateSpecializationPayload, SpecializationQueryValidated } from "../types/specialization.types";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
+import {
+  CreateSpecializationPayload,
+  UpdateSpecializationPayload,
+  SpecializationQueryValidated,
+} from "../types/specialization.types";
 
 export const specializationService = {
   async getAll(params: SpecializationQueryValidated) {
@@ -167,12 +171,7 @@ export const specializationService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await specializationRepository.findById(id);
     if (!existing) throw AppError.notFound("Specialization not found");
-    const result = await specializationRepository.update(id, {
-      status: "ARCHIVED",
-      archivedAt: new Date(),
-      publishedAt: null,
-      ...(actorId ? { updatedBy: { connect: { id: actorId } } } : {}),
-    } as Prisma.SpecializationUpdateInput);
+    const result = await specializationRepository.hardDelete(id);
     await bumpPublicCacheVersion("specializations");
     return result;
   },

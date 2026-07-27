@@ -1,16 +1,22 @@
-import { Gauge, ArrowLeft, Pencil } from "lucide-react";
-import { Link } from "@/shared/i18n";
+"use client";
+
+import { useSkill } from "@/features/skill";
 import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { StatusBadge } from "@/shared/components/ui/StatusBadge";
-import { skillService } from "@/features/skill/server";
+import { StatusBadge } from "@/shared/components/StatusBadge";
+import { Gauge } from "lucide-react";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "@/shared/i18n";
 import I18n from "@/shared/components/I18n";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { RelatedRecordsSection } from "@/shared/components/admin/RelatedRecordsSection";
 
-interface PageProps {
-  params: Promise<{ locale: string; id: string }>;
+function formatDate(value: Date | string | null | undefined) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
 }
 
 function isImageLike(value: string | null | undefined) {
@@ -24,54 +30,69 @@ function shouldRenderRawIcon(value: string | null | undefined) {
   return trimmed.length <= 3 && !/\s/.test(trimmed);
 }
 
-export default async function ViewSkillPage({ params }: PageProps) {
-  const { locale, id } = await params;
+export default function ViewSkillPage() {
+  const { id } = useParams<{ id: string }>();
+  const { data, isLoading, error } = useSkill(id);
 
-  let skill;
-  try {
-    skill = await skillService.getById(id);
-  } catch {
-    notFound();
-  }
+  if (isLoading) return <StateScreen state="loading" title="Loading skill details" compact />;
+  if (error || !data?.data)
+    return <StateScreen state={error ? "error" : "notFound"} title="Skill not found" compact />;
 
-  if (!skill) {
-    return <StateScreen state="notFound" title="Skill record not found" compact />;
-  }
+  const skill = data.data;
 
-  const meta = [
-    ["Order", String(skill.order)],
-    ["Published", skill.status === "PUBLISHED" ? "Yes" : "No"],
-    ["Archived", skill.status === "ARCHIVED" ? "Yes" : "No"],
-    ["Created", new Date(skill.createdAt).toLocaleString()],
-    ["Updated", new Date(skill.updatedAt).toLocaleString()],
-    ["Created by", (skill as any).createdBy?.name || (skill as any).createdBy?.email || "N/A"],
-    ["Published At", skill.publishedAt ? new Date(skill.publishedAt).toLocaleString() : "N/A"],
+  const overview = [
+    { label: "ID", value: skill.id },
+    { label: "Title", value: skill.title },
+    { label: "Order", value: String(skill.order) },
+    { label: "Status", value: skill.status },
+  ];
+
+  const audit = [
+    { label: "Created At", value: formatDate(skill.createdAt) },
+    { label: "Updated At", value: formatDate(skill.updatedAt) },
+    { label: "Published At", value: formatDate(skill.publishedAt) },
+    { label: "Archived At", value: formatDate(skill.archivedAt) },
+    {
+      label: "Created By",
+      value:
+        (skill as any).createdBy?.profile?.fullName ||
+        (skill as any).createdBy?.name ||
+        (skill as any).createdBy?.email ||
+        "N/A",
+    },
+    {
+      label: "Updated By",
+      value:
+        (skill as any).updatedBy?.profile?.fullName ||
+        (skill as any).updatedBy?.name ||
+        (skill as any).updatedBy?.email ||
+        "N/A",
+    },
+    { label: "Created By ID", value: skill.createdById || "N/A" },
+    { label: "Updated By ID", value: skill.updatedById || "N/A" },
   ];
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Gauge}
         eyebrow={<I18n>Skill Details</I18n>}
         title={<>{skill.title}</>}
-
         actions={
           <>
-            <Button className="ui-card-hover h-10 cursor-pointer rounded-xl px-5 shadow-sm">
-              <Link href={`/admin/skills/${skill.id}/edit`}>
-                <Pencil className="mr-2 h-4 w-4" />
+            <Link href={`/admin/skills/${skill.id}/edit`}>
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 ui-card-hover h-10 rounded-xl px-5 font-semibold shadow-sm">
                 <I18n>Edit</I18n>
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              className="border-border/80 bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
-            >
-              <Link href="/admin/skills">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+              </Button>
+            </Link>
+            <Link href="/admin/skills">
+              <Button
+                variant="outline"
+                className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 rounded-xl px-5 shadow-sm"
+              >
                 <I18n>Back</I18n>
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </>
         }
         badges={
@@ -81,25 +102,43 @@ export default async function ViewSkillPage({ params }: PageProps) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] 3xl:grid-cols-5 5xl:grid-cols-8">
+      <div className="3xl:grid-cols-5 5xl:grid-cols-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-6">
-          <RecordMetadataCard
-            title="Overview"
-            items={meta.map(([label, value]) => ({ label, value: String(value) }))}
+          <RecordMetadataCard title="Overview" cols={2} items={overview} />
+
+          <RelatedRecordsSection
+            title="Categories"
+            records={skill.categories?.map((c: any) => ({ id: c.id, title: c.title }))}
+            hrefPrefix="categories"
+            variant="badges"
           />
+          <RelatedRecordsSection
+            title="Tags"
+            records={skill.tags?.map((t: any) => ({ id: t.id, title: t.title }))}
+            hrefPrefix="tags"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Profiles"
+            records={skill.profiles?.map((p: any) => ({ id: p.id, title: p.fullName || p.name }))}
+            hrefPrefix="profiles"
+            variant="badges"
+          />
+
+          <RecordMetadataCard title="Audit Trail" cols={2} items={audit} />
         </div>
 
         <div className="space-y-6">
           {skill.icon && (
-            <div className="border-border/70 bg-card/60 ui-card-hover overflow-hidden rounded-none sm:rounded-lg border shadow-sm">
-              <div className="border-border/70 text-muted-foreground bg-muted/20 border-b px-4 py-3 text-xs font-semibold">
+            <div className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-xl border shadow-sm">
+              <div className="border-border text-muted-foreground bg-muted/20 border-b px-4 py-3 text-xs font-semibold">
                 <I18n>Icon</I18n>
               </div>
               <div className="bg-muted/10 flex items-center justify-center p-8">
                 {isImageLike(skill.icon) ? (
-                  <div className="border-border bg-background relative h-24 w-24 overflow-hidden rounded-none sm:rounded-xl border shadow-xs">
+                  <div className="border-border bg-background relative h-24 w-24 overflow-hidden rounded-none border shadow-xs sm:rounded-xl">
                     <Image
-                      src={skill.icon as string}
+                      src={skill.icon}
                       alt={skill.title}
                       fill
                       sizes="96px"
@@ -117,12 +156,12 @@ export default async function ViewSkillPage({ params }: PageProps) {
           )}
 
           {skill.shortDesc && (
-            <div className="border-border/70 bg-card/60 ui-card-hover rounded-none sm:rounded-lg border p-5 shadow-sm backdrop-blur-xs">
+            <Card className="border-border bg-card/60 ui-card-hover rounded-xl border p-6 shadow-sm">
               <h2 className="text-foreground mb-3 text-sm font-bold tracking-wider uppercase">
                 <I18n>Description</I18n>
               </h2>
               <p className="text-muted-foreground text-sm leading-relaxed">{skill.shortDesc}</p>
-            </div>
+            </Card>
           )}
         </div>
       </div>

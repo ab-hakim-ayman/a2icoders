@@ -39,18 +39,18 @@ export default async function ForgotPasswordPage() {
       {}
       <div className="relative z-10 w-full max-w-[520px] transition-all duration-300">
         {}
-        <div className="border-border/60 bg-card/40 relative overflow-hidden rounded-none sm:rounded-lg border p-6 shadow-xl backdrop-blur-md sm:p-10">
+        <div className="border-border bg-card/40 relative overflow-hidden rounded-none sm:rounded-lg border p-6 shadow-xl backdrop-blur-md sm:p-10">
           {}
           <div className="via-primary/40 absolute top-0 left-1/2 h-[1.5px] w-1/3 -translate-x-1/2 bg-gradient-to-r from-transparent to-transparent" />
 
           {}
           <div className="mb-8 flex flex-col items-center text-center">
             {}
-            <div className="border-border/80 bg-background shadow-3xs text-primary mb-4 flex h-11 w-11 items-center justify-center rounded-none sm:rounded-xl border transition-all duration-300 group-hover:scale-105">
+            <div className="border-border bg-background shadow-3xs text-primary mb-4 flex h-11 w-11 items-center justify-center rounded-none sm:rounded-xl border transition-all duration-300 group-hover:scale-105">
               <KeyRound className="h-5 w-5 stroke-[2]" />
             </div>
 
-            <span className="text-primary mb-2 text-[10px] font-black tracking-[0.25em] uppercase">
+            <span className="text-primary mb-2 text-xs font-black tracking-[0.25em] uppercase">
               <I18n>Authentication Pipeline</I18n>
             </span>
 
@@ -64,13 +64,13 @@ export default async function ForgotPasswordPage() {
           </div>
 
           {}
-          <div className="bg-background/50 border-border/40 relative box-border w-full rounded-none sm:rounded-xl border p-1">
+          <div className="bg-background/50 border-border relative box-border w-full rounded-none sm:rounded-xl border p-1">
             <ForgotPasswordForm />
           </div>
         </div>
 
         {}
-        <p className="text-muted-foreground/50 mt-6 text-center text-[10px] font-semibold tracking-wider uppercase">
+        <p className="text-muted-foreground/50 mt-6 text-center text-xs font-semibold tracking-wider uppercase">
           <I18n>Secured session token dispatcher active</I18n>
         </p>
       </div>

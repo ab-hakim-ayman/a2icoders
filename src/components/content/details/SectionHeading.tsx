@@ -14,7 +14,7 @@ export function SectionHeading({
   return (
     <div className={`container-custom ${centered ? "mx-auto text-center" : ""}`}>
       {eyebrow && (
-        <p className="text-primary mb-3 text-[10px] font-semibold tracking-[0.3em] uppercase">
+        <p className="text-primary mb-3 text-xs font-semibold tracking-[0.3em] uppercase">
           {eyebrow}
         </p>
       )}

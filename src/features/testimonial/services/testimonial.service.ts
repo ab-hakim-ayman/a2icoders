@@ -123,12 +123,6 @@ export const testimonialService = {
     const existing = await testimonialRepository.findById(id);
     if (!existing) throw AppError.notFound("Testimonial not found");
     const result = await testimonialRepository.hardDelete(id);
-    await syncMediaAttachments(
-      "testimonial",
-      result.id,
-      [{ fieldName: "authorImage", value: null, usageType: "AVATAR" }],
-      actorId
-    );
     await bumpPublicCacheVersion("testimonials");
     return result;
   },

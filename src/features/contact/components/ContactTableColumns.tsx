@@ -1,5 +1,6 @@
 "use client";
 import { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
 import I18n from "@/shared/components/I18n";
 import { FormattedDate } from "@/shared/components/FormattedDate";
 import {
@@ -16,6 +17,7 @@ interface CreateContactColumnsProps {
   onDelete: (id: string) => void;
   onToggleRead?: (id: string, isRead: boolean) => void;
   onArchive?: (id: string) => void;
+  locale?: string;
 }
 
 export const createContactColumns = ({
@@ -23,6 +25,7 @@ export const createContactColumns = ({
   onDelete,
   onToggleRead,
   onArchive,
+  locale = "en",
 }: CreateContactColumnsProps): ColumnDef<Contact>[] => [
   {
     accessorKey: "name",
@@ -41,6 +44,13 @@ export const createContactColumns = ({
     ),
   },
   {
+    accessorKey: "phone",
+    header: "Phone",
+    cell: ({ row }) => (
+      <span className="text-muted-foreground text-sm">{row.original.phone || "—"}</span>
+    ),
+  },
+  {
     accessorKey: "subject",
     header: "Subject",
     cell: ({ row }) => (
@@ -50,6 +60,23 @@ export const createContactColumns = ({
     ),
   },
   {
+    id: "service",
+    header: "Service",
+    cell: ({ row }) => {
+      const service = row.original.service;
+      return service ? (
+        <Link
+          href={`/${locale}/admin/services/${service.id}`}
+          className="text-primary hover:text-primary/80 text-sm font-medium hover:underline"
+        >
+          {service.title}
+        </Link>
+      ) : (
+        <span className="text-muted-foreground/40">—</span>
+      );
+    },
+  },
+  {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
@@ -57,27 +84,27 @@ export const createContactColumns = ({
 
       if (status === "NEW") {
         return (
-          <span className="bg-warning/10 text-warning border-warning/20 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium tracking-wider uppercase">
+          <span className="bg-warning/10 text-warning border-warning/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium tracking-wider uppercase">
             <I18n>Unread</I18n>
           </span>
         );
       }
       if (status === "REPLIED") {
         return (
-          <span className="bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium tracking-wider uppercase">
+          <span className="bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium tracking-wider uppercase">
             <I18n>Replied</I18n>
           </span>
         );
       }
       if (status === "ARCHIVED") {
         return (
-          <span className="bg-muted/50 text-muted-foreground border-border inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium tracking-wider uppercase">
+          <span className="bg-muted/50 text-muted-foreground border-border inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium tracking-wider uppercase">
             <I18n>Archived</I18n>
           </span>
         );
       }
       return (
-        <span className="bg-primary/10 text-primary border-primary/20 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium tracking-wider uppercase">
+        <span className="bg-primary/10 text-primary border-primary/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium tracking-wider uppercase">
           <I18n>Read</I18n>
         </span>
       );
@@ -93,6 +120,15 @@ export const createContactColumns = ({
     ),
   },
   {
+    accessorKey: "updatedAt",
+    header: "Updated At",
+    cell: ({ row }) => (
+      <span className="text-muted-foreground text-sm">
+        <FormattedDate date={row.original.updatedAt} />
+      </span>
+    ),
+  },
+  {
     id: "actions",
     header: () => <div className="text-right">Actions</div>,
     cell: ({ row }) => {
@@ -100,7 +136,7 @@ export const createContactColumns = ({
       return (
         <div className="flex justify-end">
           <DropdownMenu>
-            <DropdownMenuTrigger className="hover:border-border/60 hover:bg-muted/70 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-transparent p-0 transition-all duration-200 focus:outline-hidden">
+            <DropdownMenuTrigger className="hover:border-border hover:bg-muted/70 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-transparent p-0 transition-all duration-200 focus:outline-hidden">
               <span className="sr-only">
                 <I18n>Open menu</I18n>
               </span>
@@ -109,7 +145,7 @@ export const createContactColumns = ({
 
             <DropdownMenuContent
               align="end"
-              className="border-border/80 bg-popover/95 w-48 rounded-xl border p-1 shadow-md backdrop-blur-md"
+              className="border-border bg-popover/95 w-48 rounded-xl border p-1 shadow-md backdrop-blur-md"
             >
               <DropdownMenuItem
                 onClick={() => onView(row.original.id)}

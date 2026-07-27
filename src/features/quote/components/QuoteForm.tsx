@@ -12,13 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
@@ -99,7 +93,7 @@ export function QuoteForm({ profiles, initialData, onSubmit, isSubmitting }: Quo
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom space-y-6">
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -119,18 +113,7 @@ export function QuoteForm({ profiles, initialData, onSubmit, isSubmitting }: Quo
                 control={control}
                 name="type"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="border-border/80 bg-popover/95 rounded-sm border shadow-md backdrop-blur-sm">
-                    {QUOTE_TYPES.map((type) => (
-                      <SelectItem key={type} value={type} className="cursor-pointer rounded-xs">
-                        <></>
-                      </SelectItem>
-                    ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={QUOTE_TYPES.map((type) => ({ label: type, value: type }))} />
                 )}
               />
               {errors.type && (
@@ -147,23 +130,10 @@ export function QuoteForm({ profiles, initialData, onSubmit, isSubmitting }: Quo
               control={control}
               name="authorProfileId"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                    <SelectValue placeholder="Select a registered person" />
-                  </SelectTrigger>
-                  <SelectContent className="border-border/80 bg-popover/95 max-h-80 rounded-sm border shadow-md backdrop-blur-sm">
-                    {profiles.map((profile) => (
-                      <SelectItem
-                        key={profile.id}
-                        value={profile.id}
-                        className="cursor-pointer rounded-xs"
-                      >
-                        {getDisplayName(profile)} · {getDisplayDesignation(profile)} ·{" "}
-                        {profile.user.email}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={profiles.map((profile) => ({
+                    label: `${getDisplayName(profile)} · ${getDisplayDesignation(profile)} · ${profile.user.email}`,
+                    value: profile.id,
+                  }))} placeholder="Select a registered person" />
               )}
             />
             {errors.authorProfileId && (
@@ -211,34 +181,17 @@ export function QuoteForm({ profiles, initialData, onSubmit, isSubmitting }: Quo
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-sm border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-xs">
-                        <>
-                          <I18n>Draft</I18n>
-                        </>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-xs">
-                        <>
-                          <I18n>Published</I18n>
-                        </>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-xs">
-                        <>
-                          <I18n>Archived</I18n>
-                        </>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
             </div>
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -255,7 +208,7 @@ export function QuoteForm({ profiles, initialData, onSubmit, isSubmitting }: Quo
           </div>
 
           {selectedProfile && (
-            <div className="border-border/50 bg-muted/30 space-y-3 rounded-none sm:rounded-lg border p-4">
+            <div className="border-border bg-muted/30 space-y-3 rounded-none sm:rounded-lg border p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="bg-muted ring-border/70 relative h-14 w-14 overflow-hidden rounded-none sm:rounded-xl ring-1">
                   {selectedProfile.avatar || selectedProfile.user.avatar ? (
@@ -297,12 +250,12 @@ export function QuoteForm({ profiles, initialData, onSubmit, isSubmitting }: Quo
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
           >
             <>
               <I18n>Cancel</I18n>

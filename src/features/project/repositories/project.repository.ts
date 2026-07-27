@@ -47,6 +47,7 @@ const projectPublicInclude = {
     where: { status: "PUBLISHED" },
     select: { id: true, title: true, slug: true },
   },
+  categories: { select: { id: true, title: true, slug: true } },
   caseStudy: {
     select: { id: true, title: true, slug: true, status: true },
   },
