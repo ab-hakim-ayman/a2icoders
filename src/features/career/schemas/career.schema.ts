@@ -1,7 +1,5 @@
-import I18n from "@/shared/components/I18n";
 import { Status } from "@/shared/types/enums";
 import { z } from "zod";
-import { emptyStringToNull } from "@/shared/utils/schema";
 
 // ✅ Native Zod Enums
 export const JobTypeEnum = z.enum([
