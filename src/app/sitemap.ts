@@ -1,5 +1,3 @@
-import I18n from "@/shared/components/I18n";
-
 import { MetadataRoute } from "next";
 import prisma from "@/core/server/prisma";
 import { locales } from "@/shared/i18n";
@@ -35,40 +33,71 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getBaseUrl();
   const now = new Date();
 
-  const [blogs, projects, categories, tags, teams, careers, events, galleries] = await Promise.all([
-    prisma.blog.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true, publishedAt: true },
-    }),
-    prisma.project.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true, publishedAt: true },
-    }),
-    prisma.category.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    }),
-    prisma.tag.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    }),
-    prisma.team.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    }),
-    prisma.career.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    }),
-    prisma.event.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    }),
-    prisma.gallery.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    }),
-  ]);
+  let blogs: any[] = [];
+  let projects: any[] = [];
+  let categories: any[] = [];
+  let tags: any[] = [];
+  let teams: any[] = [];
+  let careers: any[] = [];
+  let events: any[] = [];
+  let galleries: any[] = [];
+
+  try {
+    const [
+      blogsData,
+      projectsData,
+      categoriesData,
+      tagsData,
+      teamsData,
+      careersData,
+      eventsData,
+      galleriesData,
+    ] = await Promise.all([
+      prisma.blog.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true, publishedAt: true },
+      }),
+      prisma.project.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true, publishedAt: true },
+      }),
+      prisma.category.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.tag.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.team.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.career.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.event.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.gallery.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+    ]);
+
+    blogs = blogsData;
+    projects = projectsData;
+    categories = categoriesData;
+    tags = tagsData;
+    teams = teamsData;
+    careers = careersData;
+    events = eventsData;
+    galleries = galleriesData;
+  } catch (error) {
+    console.warn("Failed to fetch dynamic sitemap data during build, falling back to static routes only:", error);
+  }
 
   const staticPaths = [
     ...localizePath(""),

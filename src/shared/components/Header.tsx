@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/shared/theme";
 import { ArrowRight, LayoutGrid, LogOut, Menu, UserCog } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, Suspense } from "react";
 import { usePublicSiteInfo } from "@/features/site-info";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -228,7 +228,9 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
         {/* Right Actions */}
         <div className="relative z-50 flex shrink-0 items-center gap-2">
           <div className="hidden md:block">
-            <LanguageSwitcher />
+            <Suspense fallback={<div className="w-12 h-11 bg-card rounded-full border border-border animate-pulse" />}>
+              <LanguageSwitcher />
+            </Suspense>
           </div>
 
           <ThemeToggle />
@@ -353,7 +355,9 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
                   <I18n>Main Navigation</I18n>
                 </span>
                 <div className="md:hidden">
-                  <LanguageSwitcher />
+                  <Suspense fallback={<div className="w-12 h-11 bg-card rounded-full border border-border animate-pulse" />}>
+                    <LanguageSwitcher />
+                  </Suspense>
                 </div>
               </div>
 
