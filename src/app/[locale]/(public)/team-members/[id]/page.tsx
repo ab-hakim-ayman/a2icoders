@@ -1,22 +1,19 @@
-"use client";
-
+import type { Metadata } from "next";
 import Image from "next/image";
-import { useParams } from "next/navigation";
-import { useTeamMember } from "@/features/team-member";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { teamMemberService } from "@/features/team-member/server";
 import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
 import { Link } from "@/shared/i18n";
 import {
-  ArrowRight,
   ArrowUpRight,
   Users,
   Briefcase,
   Code2,
   Mail,
-  Phone,
-  Globe,
   CheckCircle2,
-  Sparkles,
+  Globe,
   User as UserIcon
 } from "lucide-react";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
@@ -29,6 +26,10 @@ import { BlogPreviewSection } from "@/features/blog/components/BlogPreviewSectio
 import { TeamMemberPreviewSection } from "@/features/team-member/components/TeamMemberPreviewSection";
 import { PublicQuotePreviewSection } from "@/features/quote/components/PublicQuotePreviewSection";
 
+interface PageProps {
+  params: Promise<{ locale: string; id: string }>;
+}
+
 function getMemberName(member: {
   user: {
     profile: { fullName: string | null } | null;
@@ -39,36 +40,39 @@ function getMemberName(member: {
   return member.user.profile?.fullName || member.user.name || member.user.email;
 }
 
-export default function PublicTeamMemberDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const { data, isLoading, error } = useTeamMember(id);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const member = await teamMemberService.getById(id);
+    const name = getMemberName(member);
+    const designation = member.user.profile?.designation || member.role;
+    const title = `${name} | ${designation} - Engineering Squad`;
+    const description = member.user.profile?.bio || `${name} is an active contributor on our software team.`;
 
-  if (isLoading) {
-    return (
-      <div className="container-custom mx-auto px-4 py-20 text-center">
-        <div className="bg-card/60 border border-border rounded-xl p-12 max-w-md mx-auto space-y-4">
-          <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">
-            <I18n>Loading team member profile...</I18n>
-          </p>
-        </div>
-      </div>
-    );
+    return {
+      title,
+      description,
+      openGraph: {
+        title,
+        description,
+        images: member.user.profile?.avatar || member.user.avatar ? [member.user.profile?.avatar || member.user.avatar || ""] : [],
+      },
+    };
+  } catch {
+    return { title: "Team Member Not Found" };
+  }
+}
+
+export default async function PublicTeamMemberDetailPage({ params }: PageProps) {
+  const { id } = await params;
+
+  let member;
+  try {
+    member = await teamMemberService.getById(id);
+  } catch {
+    notFound();
   }
 
-  if (error || !data?.data) {
-    return (
-      <div className="container-custom mx-auto px-4 py-20 text-center">
-        <div className="bg-destructive/10 border border-destructive/20 text-destructive rounded-xl p-8 max-w-md mx-auto">
-          <p className="text-xs font-bold uppercase tracking-wider">
-            <I18n>Team member profile not found</I18n>
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  const member = data.data;
   const profile = member.user.profile;
 
   const socialLinks = [
@@ -89,7 +93,6 @@ export default function PublicTeamMemberDetailPage() {
 
   return (
     <article className="bg-background text-foreground selection:bg-primary/15 min-h-screen w-full pb-24">
-
       {/* 🟢 1. Hero Feature Details Banner */}
       <FeatureDetailsBanner
         variant="gradient-glow"
@@ -169,7 +172,6 @@ export default function PublicTeamMemberDetailPage() {
       {/* 🟢 3. Profile Information & Social Directory */}
       <section className="container-custom px-4 sm:px-6 mb-20">
         <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8 items-start">
-
           {/* Left Block: Bio & Contact Metadata */}
           <ScrollReveal>
             <div className="bg-card border border-border rounded-xl p-6 sm:p-8 space-y-6 shadow-2xs">
@@ -254,48 +256,57 @@ export default function PublicTeamMemberDetailPage() {
               </div>
             </div>
           </ScrollReveal>
-
         </div>
       </section>
 
       {/* 🟢 4. Projects Engineered by Squad */}
-      <ProjectPreviewSection
-        limit={4}
-        eyebrow="Software Deliveries"
-        title={`Production products built by ${member.team.title}`}
-        description="Systems, platforms, and architectures built by our engineering squad."
-      />
+      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+        <ProjectPreviewSection
+          limit={4}
+          eyebrow="Software Deliveries"
+          title={`Production products built by ${member.team.title}`}
+          description="Systems, platforms, and architectures built by our engineering squad."
+        />
+      </Suspense>
 
       {/* 🟢 5. Core Technologies Employed */}
-      <TechnologyPreviewSection
-        limit={12}
-        eyebrow="Engine Stack"
-        title="Tools & frameworks used across our engineering teams"
-      />
+      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+        <TechnologyPreviewSection
+          limit={12}
+          eyebrow="Engine Stack"
+          title="Tools & frameworks used across our engineering teams"
+        />
+      </Suspense>
 
       {/* 🟢 6. Thought Leadership Dispatches */}
-      <BlogPreviewSection
-        limit={4}
-        eyebrow="Engineering Dispatches"
-        title="Technical articles & architectural guidelines"
-        description="Deep dive insights and benchmarks published by our senior architecture team."
-        href="/blogs"
-        ctaLabel="Explore all articles"
-      />
+      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+        <BlogPreviewSection
+          limit={4}
+          eyebrow="Engineering Dispatches"
+          title="Technical articles & architectural guidelines"
+          description="Deep dive insights and benchmarks published by our senior architecture team."
+          href="/blogs"
+          ctaLabel="Explore all articles"
+        />
+      </Suspense>
 
       {/* 🟢 7. Fellow Squad Peers */}
-      <TeamMemberPreviewSection
-        limit={4}
-        eyebrow="Squad Colleagues"
-        title="Meet other engineering leads & peers"
-      />
+      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+        <TeamMemberPreviewSection
+          limit={4}
+          eyebrow="Squad Colleagues"
+          title="Meet other engineering leads & peers"
+        />
+      </Suspense>
 
       {/* 🟢 8. Leadership Perspectives */}
-      <PublicQuotePreviewSection
-        limit={2}
-        eyebrow="Culture & Vision"
-        title="Perspectives on engineering excellence & craftsmanship"
-      />
+      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+        <PublicQuotePreviewSection
+          limit={2}
+          eyebrow="Culture & Vision"
+          title="Perspectives on engineering excellence & craftsmanship"
+        />
+      </Suspense>
 
       {/* 🟢 9. Final Action CTA */}
       <section className="container-custom px-4 sm:px-6 mt-16 text-center">
@@ -330,7 +341,6 @@ export default function PublicTeamMemberDetailPage() {
           </div>
         </ScrollReveal>
       </section>
-
     </article>
   );
 }

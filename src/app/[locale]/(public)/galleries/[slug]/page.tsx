@@ -7,6 +7,7 @@ import { StickyTableOfContents } from "@/components/content/details";
 import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
 import { GalleryCinemaViewer } from "@/features/gallery";
 import { Link } from "@/shared/i18n";
+import { Suspense } from "react";
 import { 
   ArrowUpRight, 
   Image as ImageIcon, 
@@ -244,11 +245,13 @@ export default async function GalleryDetailPage({ params }: PageProps) {
       {/* 🟢 4. Cinema Viewer Component */}
       <section className="container-custom mx-auto px-4 sm:px-6 mb-20">
         <ScrollReveal>
-          <GalleryCinemaViewer
-            items={items}
-            coverImage={gallery.coverImage}
-            hasContent={Object.keys(json).length > 0}
-          />
+          <Suspense fallback={<div className="h-64 w-full bg-card animate-pulse rounded-xl border border-border" />}>
+            <GalleryCinemaViewer
+              items={items}
+              coverImage={gallery.coverImage}
+              hasContent={Object.keys(json).length > 0}
+            />
+          </Suspense>
         </ScrollReveal>
       </section>
 

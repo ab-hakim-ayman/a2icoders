@@ -1,20 +1,15 @@
-// 🟢 app/[locale]/(public)/layout.tsx
-
-"use client";
-
-import { usePathname } from "next/navigation";
+import { Suspense, ReactNode } from "react";
 import { Header } from "@/shared/components/Header";
 import { Footer } from "@/shared/components/Footer";
 import { ScrollToTop } from "@/shared/components/ScrollToTop";
 
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-
+export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    /* 🎯 key={pathname} দিলে Next.js প্রতিটি রাউটকে সম্পূর্ণ নতুনভাবে মাউন্ট করবে */
-    <div key={pathname} className="bg-background text-foreground relative flex min-h-screen flex-col">
-      {/* 🎯 স্ক্রল রিসেট ক্লায়েন্ট কম্পোনেন্ট */}
-      <ScrollToTop />
+    <div className="bg-background text-foreground relative flex min-h-screen flex-col">
+      {/* 🎯 Scroll reset encapsulated in Suspense for optimal build-time bundle separation */}
+      <Suspense fallback={null}>
+        <ScrollToTop />
+      </Suspense>
 
       <Header variant="glassmorphic" />
 

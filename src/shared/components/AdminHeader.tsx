@@ -95,7 +95,9 @@ export function AdminHeader() {
 
                 {/* Language Switcher & Theme Toggle */}
                 <div className="flex items-center gap-1">
-                    <LanguageSwitcher side="bottom" />
+                    <React.Suspense fallback={<div className="w-12 h-11 bg-card rounded-full border border-border animate-pulse" />}>
+                        <LanguageSwitcher side="bottom" />
+                    </React.Suspense>
                     <ThemeToggle />
                 </div>
 
