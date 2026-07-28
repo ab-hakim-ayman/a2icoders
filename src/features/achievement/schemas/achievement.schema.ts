@@ -1,9 +1,16 @@
-import I18n from "@/shared/components/I18n";
 import { Status } from "@/shared/types/enums";
-import { AchievementType } from "@prisma/client";
-
 import { z } from "zod";
 import { emptyStringToNull } from "@/shared/utils/schema";
+
+// ✅ Prisma Schema এর সাথে মিলিয়ে Native Zod Enum
+export const AchievementTypeEnum = z.enum([
+  "AWARD",
+  "CERTIFICATION",
+  "RECOGNITION",
+  "MILESTONE",
+  "OTHER",
+]);
+
 export const CreateAchievementSchema = z.object({
   title: z.string().min(2).max(150),
   slug: z
@@ -12,7 +19,10 @@ export const CreateAchievementSchema = z.object({
     .max(150)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .optional(),
-  type: z.nativeEnum(AchievementType).default(AchievementType.AWARD),
+
+  // ✅ প্রিজমা ছাড়া Zod enum ব্যবহার
+  type: AchievementTypeEnum.default("AWARD"),
+
   issuer: z.string().min(2).max(150),
   achievedAt: z.preprocess(emptyStringToNull, z.coerce.date().optional().nullable()),
   shortDesc: z.string().max(2000).optional().nullable(),
@@ -33,7 +43,9 @@ export const CreateAchievementSchema = z.object({
   imageAlt: z.string().max(500).optional().nullable(),
   iconAlt: z.string().max(500).optional().nullable(),
 });
+
 export const UpdateAchievementSchema = CreateAchievementSchema.partial();
+
 export const AchievementQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
@@ -43,6 +55,7 @@ export const AchievementQuerySchema = z.object({
     .default("order_asc"),
   status: z.nativeEnum(Status).optional(),
 });
+
 export type CreateAchievementSchemaType = z.infer<typeof CreateAchievementSchema>;
 export type UpdateAchievementSchemaType = z.infer<typeof UpdateAchievementSchema>;
 export type AchievementQuerySchemaType = z.infer<typeof AchievementQuerySchema>;

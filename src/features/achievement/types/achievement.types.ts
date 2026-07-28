@@ -1,7 +1,8 @@
 import { Status } from "@/shared/types/enums";
 
 import type { AuditUserSummary } from "@/shared/types";
-import { AchievementType } from "@prisma/client";
+// ✅ 'type' কিওয়ার্ড যোগ করা হয়েছে
+import type { AchievementType } from "@prisma/client";
 import type { z } from "zod";
 import type {
   CreateAchievementSchema,

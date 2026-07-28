@@ -407,9 +407,9 @@ async function seedRelations(
           user.id,
           user.id,
           relations.categories[index % relations.categories.length]?.id ??
-            relations.categories[0].id,
+          relations.categories[0].id,
           relations.categories[(index + 1) % relations.categories.length]?.id ??
-            relations.categories[0].id,
+          relations.categories[0].id,
           relations.categories[(index + 2) % relations.categories.length]?.id ?? user.id,
         ],
         index
@@ -462,7 +462,7 @@ export async function seedAllModels(prisma: PrismaClient) {
   console.log("🌱 Seeding full 15-entry dataset...");
   const hashedPassword = await hash("admin123", 12);
 
-  await clearExistingData(prisma);
+  // await clearExistingData(prisma);
 
   const usersAndProfiles = await seedUsersAndProfiles(prisma, hashedPassword);
   const relations = await seedReferenceData(prisma, usersAndProfiles.users);

@@ -1,5 +1,3 @@
-// Auto-generated feature barrel
-export * from './api/career.api';
 export * from './components/ApplicationForm';
 export * from './components/CareerCard';
 export * from './components/CareerForm';
