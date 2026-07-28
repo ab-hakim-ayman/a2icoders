@@ -1,14 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Select } from "@/shared/components/Select";
 import { useDeleteEvent, useEvents } from "@/features/event";
-import { createEventColumns } from "@/features/event";
+import { eventTableColumns } from "@/features/event";
 import { EventFormat } from "@/shared/types/enums";
-import { Pagination } from "@/shared/components";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
 import { CalendarDays, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -19,25 +17,15 @@ import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 export default function AdminEventsPage() {
   const router = useRouter();
   const locale = useLocale();
-  const [searchValue, setSearchValue] = useState("");
   const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [formatFilter, setFormatFilter] = useState<string>("");
-  const [isFreeFilter, setIsFreeFilter] = useState<string>("");
 
-  const { data, isLoading, error } = useEvents({
-    page,
-    limit: 10,
-    status: statusFilter ? (statusFilter as "DRAFT" | "PUBLISHED" | "ARCHIVED") : undefined,
-    format: formatFilter ? (formatFilter as keyof typeof EventFormat) : undefined,
-    isFree: isFreeFilter ? isFreeFilter === "true" : undefined,
-  });
+  const { data, isLoading, error } = useEvents({ page, limit: 10 });
 
   const deleteEvent = useDeleteEvent();
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (item: { id: string }) => {
     if (confirm("Are you sure? This will permanently delete this event.")) {
-      await deleteEvent.mutateAsync(id);
+      await deleteEvent.mutateAsync(item.id);
     }
   };
 
@@ -51,26 +39,42 @@ export default function AdminEventsPage() {
   const events = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  const columns = createEventColumns({
-    locale,
-    onView: (id) => router.push(`/${locale}/admin/events/${id}`),
-    onEdit: (id) => router.push(`/${locale}/admin/events/${id}/edit`),
-    onDelete: handleDelete,
-  });
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "status",
+      placeholder: "Status",
+      options: [
+        { label: "Draft", value: "DRAFT" },
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+    {
+      key: "format",
+      placeholder: "Format",
+      options: [
+        { label: "Online", value: "ONLINE" },
+        { label: "Offline", value: "OFFLINE" },
+        { label: "Hybrid", value: "HYBRID" },
+      ],
+    },
+    {
+      key: "isFree",
+      placeholder: "Pricing",
+      options: [
+        { label: "Free", value: "true" },
+        { label: "Paid", value: "false" },
+      ],
+    },
+  ];
 
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={CalendarDays}
-        title={
-          <>
-            <I18n>Events</I18n>
-          </>
-        }
+        title={<I18n>Events</I18n>}
         description={
-          <>
-            <I18n>Manage launch events, workshops, and upcoming community activities.</I18n>
-          </>
+          <I18n>Manage launch events, workshops, and upcoming community activities.</I18n>
         }
         actions={
           <Button
@@ -82,68 +86,20 @@ export default function AdminEventsPage() {
           </Button>
         }
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <Select
-            value={statusFilter || "all"}
-            onValueChange={(value) =>
-              setStatusFilter(value === "all" || value === null ? "" : value)
-            }
-            options={[
-              { label: "All Status", value: "all" },
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ]}
-            placeholder="All Status"
-          />
-          <Select
-            value={formatFilter}
-            onValueChange={(value) => setFormatFilter(value ?? "")}
-            options={[
-              { label: "All Formats", value: "" },
-              { label: "Online", value: "ONLINE" },
-              { label: "Offline", value: "OFFLINE" },
-              { label: "Hybrid", value: "HYBRID" },
-            ]}
-            placeholder="All Formats"
-          />
-          <Select
-            value={isFreeFilter}
-            onValueChange={(value) => setIsFreeFilter(value ?? "")}
-            options={[
-              { label: "All Pricing", value: "" },
-              { label: "Free", value: "true" },
-              { label: "Paid", value: "false" },
-            ]}
-            placeholder="All Pricing"
-          />
-        </div>
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by title..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
+      <DataTableEngine
+        columns={eventTableColumns}
         data={events}
         searchKey="title"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        searchPlaceholder="Search by title..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(item) => router.push(`/${locale}/admin/events/${item.id}`)}
+        onEdit={(item) => router.push(`/${locale}/admin/events/${item.id}/edit`)}
+        onDelete={(item) => handleDelete(item)}
       />
-
-      {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          variant="gradient-glow"
-          size="sm"
-        />
-      )}
     </div>
   );
 }

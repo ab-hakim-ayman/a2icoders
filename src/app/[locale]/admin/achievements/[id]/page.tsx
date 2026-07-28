@@ -4,7 +4,7 @@ import { useAchievement, useDeleteAchievement } from "@/features/achievement";
 import { StateScreen } from "@/shared/components";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { Award } from "lucide-react";
 import { useParams } from "next/navigation";
 
@@ -93,20 +93,14 @@ export default function AchievementDetailPage() {
             key: "createdBy",
             type: "custom",
             gridSpan: 12,
-            render: (rec) =>
-              rec.createdBy?.name ||
-              rec.createdBy?.email ||
-              "—",
+            render: (rec) => rec.createdBy?.name || rec.createdBy?.email || "—",
           },
           {
             label: "Updated By",
             key: "updatedBy",
             type: "custom",
             gridSpan: 12,
-            render: (rec) =>
-              rec.updatedBy?.name ||
-              rec.updatedBy?.email ||
-              "—",
+            render: (rec) => rec.updatedBy?.name || rec.updatedBy?.email || "—",
           },
         ],
       },

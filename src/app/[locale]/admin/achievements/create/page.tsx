@@ -1,43 +1,47 @@
 "use client";
 
-import { useCreateAchievement } from "@/features/achievement";
-import { AchievementForm } from "@/features/achievement";
-import { Link, useRouter } from "@/shared/i18n";
-import { Plus } from "lucide-react";
-import I18n from "@/shared/components/I18n";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { ArrowLeft, Trophy } from "lucide-react";
+
+import { useCreateAchievement, AchievementForm } from "@/features/achievement";
+import { Button } from "@/components/ui/button";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import I18n from "@/shared/components/I18n";
 
 export default function CreateAchievementPage() {
   const router = useRouter();
+  const locale = useLocale();
   const createAchievement = useCreateAchievement();
 
-  return (
-    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
-        icon={Plus}
-        eyebrow={<I18n>Create Record</I18n>}
-        title={
-          <>
-            <I18n>Create Achievement</I18n>
-          </>
-        }
-        description={
-          <>
-            <I18n>Add a milestone, award, or certification to the credibility section.</I18n>
-          </>
-        }
-        actions={<></>}
-      />
+  const handleSubmit = async (data: any) => {
+    await createAchievement.mutateAsync(data);
+    router.push(`/${locale}/admin/achievements`);
+  };
 
-      <div className="ui-admin-section ui-card-hover">
-        <AchievementForm
-          onSubmit={async (data) => {
-            await createAchievement.mutateAsync(data);
-            router.push("/admin/achievements");
-          }}
-          isSubmitting={createAchievement.isPending}
-        />
-      </div>
+  return (
+    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
+      <AdminPageHeader
+        icon={Trophy}
+        eyebrow={<I18n>Create Record</I18n>}
+        title={<I18n>Create Achievement</I18n>}
+        description={
+          <I18n>Add a milestone, award, or certification to the credibility section.</I18n>
+        }
+        actions={
+          <Link href={`/${locale}/admin/achievements`}>
+            <Button
+              variant="outline"
+              className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              <I18n>Back</I18n>
+            </Button>
+          </Link>
+        }
+      />
+      <AchievementForm onSubmit={handleSubmit} isSubmitting={createAchievement.isPending} />
     </div>
   );
 }

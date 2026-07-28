@@ -9,9 +9,10 @@ import { DetailEngineConfig } from "@/shared/components/details/detail-engine.ty
 
 export default function ViewTagPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, isLoading, error } = useTag(id);
+  const { data, isLoading, isPending, error } = useTag(id);
 
-  if (isLoading) return <StateScreen state="loading" title="Loading tag details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading tag details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="Tag not found" compact />;
 
@@ -30,9 +31,7 @@ export default function ViewTagPage() {
     mainSections: [
       {
         title: "Overview",
-        fields: [
-          { label: "Slug", key: "slug", type: "text", gridSpan: 12 },
-        ],
+        fields: [{ label: "Slug", key: "slug", type: "text", gridSpan: 12 }],
       },
       {
         title: "Description",
@@ -44,7 +43,9 @@ export default function ViewTagPage() {
             gridSpan: 12,
             render: () => (
               <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">
-                {tag.shortDesc || <span className="text-muted-foreground/40 italic">No description available</span>}
+                {tag.shortDesc || (
+                  <span className="text-muted-foreground/40 italic">No description available</span>
+                )}
               </p>
             ),
           },
@@ -105,13 +106,15 @@ export default function ViewTagPage() {
         title: "Case Studies",
         hrefPrefix: "case-studies",
         variant: "badges",
-        getRecords: (rec) => rec.caseStudies?.map((cs: any) => ({ id: cs.id, title: cs.title })) || [],
+        getRecords: (rec) =>
+          rec.caseStudies?.map((cs: any) => ({ id: cs.id, title: cs.title })) || [],
       },
       {
         title: "Technologies",
         hrefPrefix: "technologies",
         variant: "badges",
-        getRecords: (rec) => rec.technologies?.map((t: any) => ({ id: t.id, title: t.title })) || [],
+        getRecords: (rec) =>
+          rec.technologies?.map((t: any) => ({ id: t.id, title: t.title })) || [],
       },
       {
         title: "Skills",

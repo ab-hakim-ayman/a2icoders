@@ -1,20 +1,23 @@
 "use client";
 
-import { useProfiles } from "@/features/profile";
-import { useQuote, useUpdateQuote } from "@/features/quote";
-import { QuoteForm } from "@/features/quote";
-import type { QuotePayload } from "@/features/quote";
-import { StateScreen } from "@/shared/components/StateScreen";
-import { Link, useRouter } from "@/shared/i18n";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
 import { ArrowLeft, PencilLine } from "lucide-react";
-import { useParams } from "next/navigation";
 import { useState } from "react";
-import I18n from "@/shared/components/I18n";
+
+import { useProfiles } from "@/features/profile";
+import { useQuote, useUpdateQuote, QuoteForm } from "@/features/quote";
+import type { QuotePayload } from "@/features/quote";
+import { Button } from "@/components/ui/button";
+import { StateScreen } from "@/shared/components/StateScreen";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import I18n from "@/shared/components/I18n";
 
 export default function EditQuotePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const locale = useLocale();
   const { data, isLoading, error } = useQuote(id);
   const updateQuote = useUpdateQuote();
   const profilesQuery = useProfiles({
@@ -30,7 +33,7 @@ export default function EditQuotePage() {
     setSubmitError(null);
     try {
       await updateQuote.mutateAsync({ id, data: formData });
-      router.push("/admin/quotes/" + id);
+      router.push(`/${locale}/admin/quotes/${id}`);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Failed to update quote");
     }
@@ -51,7 +54,7 @@ export default function EditQuotePage() {
   const quote = data.data;
 
   return (
-    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}
@@ -64,33 +67,31 @@ export default function EditQuotePage() {
           <I18n>Update the quote content, author profile, and visibility settings.</I18n>
         }
         actions={
-          <Link
-            href={"/admin/quotes/" + id}
-            className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm font-medium shadow-sm"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            <I18n>Back</I18n>
+          <Link href={`/${locale}/admin/quotes/${id}`}>
+            <Button
+              variant="outline"
+              className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              <I18n>Back</I18n>
+            </Button>
           </Link>
         }
       />
-
       {submitError && (
-        <div className="border-destructive/20 bg-destructive/10 text-destructive rounded-none sm:rounded-xl border p-4 text-sm">
+        <div className="border-destructive/20 bg-destructive/10 text-destructive rounded-none border p-4 text-sm sm:rounded-xl">
           {submitError}
         </div>
       )}
-
-      <div className="ui-admin-section ui-card-hover">
-        <QuoteForm
-          profiles={profiles}
-          initialData={{
-            ...quote,
-            authorProfileId: quote.authorProfileId ?? undefined,
-          }}
-          onSubmit={handleSubmit}
-          isSubmitting={updateQuote.isPending}
-        />
-      </div>
+      <QuoteForm
+        profiles={profiles}
+        initialData={{
+          ...quote,
+          authorProfileId: quote.authorProfileId ?? undefined,
+        }}
+        onSubmit={handleSubmit}
+        isSubmitting={updateQuote.isPending}
+      />
     </div>
   );
 }

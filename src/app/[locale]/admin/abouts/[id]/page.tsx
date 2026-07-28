@@ -4,7 +4,7 @@ import { useAbout, useDeleteAbout } from "@/features/about";
 import { StateScreen } from "@/shared/components";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -43,9 +43,7 @@ export default function AboutDetailPage() {
     mainSections: [
       {
         title: "Overview",
-        fields: [
-          { label: "Key Identifier", key: "key", type: "text", gridSpan: 12 },
-        ],
+        fields: [{ label: "Key Identifier", key: "key", type: "text", gridSpan: 12 }],
       },
       {
         title: "Content",

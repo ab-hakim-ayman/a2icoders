@@ -1,22 +1,18 @@
 "use client";
 
-import { Select } from "@/shared/components/Select";
 import { useDeleteNewsletter, useNewsletters, useUpdateNewsletter } from "@/features/newsletter";
-import { createNewsletterColumns } from "@/features/newsletter";
+import { newsletterTableColumns } from "@/features/newsletter";
 import { useNewsletterStore } from "@/features/newsletter";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { Pagination } from "@/shared/components";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
-import { useState } from "react";
-import { Filter, Mail } from "lucide-react";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
+import { Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 
 export default function AdminNewslettersPage() {
-  const [searchValue, setSearchValue] = useState("");
   const router = useRouter();
   const locale = useLocale();
   const page = useNewsletterStore((state) => state.page);
@@ -53,69 +49,43 @@ export default function AdminNewslettersPage() {
   const subscribers = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  const columns = createNewsletterColumns({
-    onView: (id) => router.push(`/${locale}/admin/newsletters/${id}`),
-    onToggleActive: handleToggleActive,
-    onDelete: handleArchive,
-  });
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "status",
+      placeholder: "Status",
+      options: [
+        { label: "Active", value: "SUBSCRIBED" },
+        { label: "Unsubscribed", value: "UNSUBSCRIBED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+  ];
 
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Mail}
-        title={
-          <>
-            <I18n>Newsletters</I18n>
-          </>
-        }
-        description={
-          <>
-            <I18n>Manage email subscribers and mailing preferences.</I18n>
-          </>
-        }
+        title={<I18n>Newsletters</I18n>}
+        description={<I18n>Manage email subscribers and mailing preferences.</I18n>}
         actions={<></>}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex w-full items-center sm:w-48">
-            <Filter className="text-muted-foreground/70 pointer-events-none absolute left-3.5 z-10 h-4 w-4" />
-            <Select
-              value={filter}
-              onValueChange={(value) => setFilter(value as "all" | "active" | "inactive")}
-              options={[
-                { label: "All", value: "all" },
-                { label: "Active", value: "active" },
-                { label: "Unsubscribed", value: "inactive" },
-              ]}
-              placeholder="All"
-            />
-          </div>
-        </div>
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by email..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
+      <DataTableEngine
         data={subscribers}
+        columns={newsletterTableColumns}
         searchKey="email"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        searchPlaceholder="Search by email..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(item) => router.push(`/${locale}/admin/newsletters/${item.id}`)}
+        onEdit={(item) =>
+          handleToggleActive(item.id, item.status === "SUBSCRIBED" ? "UNSUBSCRIBED" : "SUBSCRIBED")
+        }
+        onDelete={(item) => handleArchive(item.id)}
       />
-
-      {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          variant="minimal"
-          size="sm"
-        />
-      )}
     </div>
   );
 }

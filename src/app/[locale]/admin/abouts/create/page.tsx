@@ -1,58 +1,45 @@
 "use client";
 
-import { useCreateAbout } from "@/features/about";
-import { AboutForm } from "@/features/about";
-import { Link, useRouter } from "@/shared/i18n";
-import { FileText, Plus } from "lucide-react";
-import I18n from "@/shared/components/I18n";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { ArrowLeft, FileText } from "lucide-react";
+
+import { useCreateAbout, AboutForm } from "@/features/about";
+import { Button } from "@/components/ui/button";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import I18n from "@/shared/components/I18n";
 
 export default function CreateAboutPage() {
   const router = useRouter();
+  const locale = useLocale();
   const createAbout = useCreateAbout();
 
   const handleSubmit = async (data: any) => {
     await createAbout.mutateAsync(data);
-    router.push("/admin/abouts");
+    router.push(`/${locale}/admin/abouts`);
   };
 
   return (
-    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
-        icon={Plus}
+        icon={FileText}
         eyebrow={<I18n>Create Record</I18n>}
-        title={
-          <>
-            <I18n>Create About Section</I18n>
-          </>
-        }
-        description={
-          <>
-            <I18n>Add a polished narrative block for the public about experience.</I18n>
-          </>
-        }
+        title={<I18n>Create About Section</I18n>}
+        description={<I18n>Add a polished narrative block for the public about experience.</I18n>}
         actions={
-          <>
-            <Link
-              href="/admin/abouts"
-              className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 shadow-sm"
+          <Link href={`/${locale}/admin/abouts`}>
+            <Button
+              variant="outline"
+              className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
             >
+              <ArrowLeft className="mr-2 h-4 w-4" />
               <I18n>Back</I18n>
-            </Link>
-          </>
+            </Button>
+          </Link>
         }
       />
-      <div className="ui-admin-muted-panel ui-card-hover mb-6 flex items-center gap-3">
-        <FileText className="h-4 w-4 shrink-0" />
-        <span>
-          <I18n>
-            This editor keeps content, values, and contact information in one aligned workflow.
-          </I18n>
-        </span>
-      </div>
-      <div className="ui-admin-section ui-card-hover">
-        <AboutForm onSubmit={handleSubmit} isSubmitting={createAbout.isPending} />
-      </div>
+      <AboutForm onSubmit={handleSubmit} isSubmitting={createAbout.isPending} />
     </div>
   );
 }

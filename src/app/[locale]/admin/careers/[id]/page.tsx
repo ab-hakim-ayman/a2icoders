@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { BriefcaseBusiness } from "lucide-react";
 import { useCareer, useDeleteCareer, useJobApplications } from "@/features/career";
 import { StateScreen } from "@/shared/components";
@@ -48,16 +48,33 @@ export default function CareerDetailPage() {
         fields: [
           { label: "Slug", key: "slug", type: "text", gridSpan: 6 },
           { label: "Location", key: "location", type: "text", gridSpan: 6 },
-          { label: "Type", key: "type", type: "text", gridSpan: 6, render: (rec) => rec.type.replace(/_/g, " ") },
+          {
+            label: "Type",
+            key: "type",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.type.replace(/_/g, " "),
+          },
           { label: "Salary Range", key: "salaryRange", type: "text", gridSpan: 6 },
-          { label: "Application Deadline", key: "applicationDeadline", type: "datetime", gridSpan: 6 },
+          {
+            label: "Application Deadline",
+            key: "applicationDeadline",
+            type: "datetime",
+            gridSpan: 6,
+          },
           { label: "Order", key: "order", type: "text", gridSpan: 6 },
         ],
       },
       {
         title: "Job Description",
         fields: [
-          { label: "Content", key: "contentJson", type: "editor", editorVariant: "career", gridSpan: 12 },
+          {
+            label: "Content",
+            key: "contentJson",
+            type: "editor",
+            editorVariant: "career",
+            gridSpan: 12,
+          },
         ],
       },
     ],

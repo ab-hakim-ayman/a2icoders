@@ -9,11 +9,14 @@ import { DetailEngineConfig } from "@/shared/components/details/detail-engine.ty
 
 export default function ViewTechnologyPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, isLoading, error } = useTechnology(id);
+  const { data, isLoading, isPending, error } = useTechnology(id);
 
-  if (isLoading) return <StateScreen state="loading" title="Loading technology details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading technology details" compact />;
   if (error || !data?.data)
-    return <StateScreen state={error ? "error" : "notFound"} title="Technology not found" compact />;
+    return (
+      <StateScreen state={error ? "error" : "notFound"} title="Technology not found" compact />
+    );
 
   const tech = data.data;
 
@@ -30,15 +33,11 @@ export default function ViewTechnologyPage() {
     mainSections: [
       {
         title: "Overview",
-        fields: [
-          { label: "Order", key: "order", type: "text", gridSpan: 6 },
-        ],
+        fields: [{ label: "Order", key: "order", type: "text", gridSpan: 6 }],
       },
       {
         title: "Media Assets",
-        fields: [
-          { label: "Logo", key: "logo", type: "media", gridSpan: 6 },
-        ],
+        fields: [{ label: "Logo", key: "logo", type: "media", gridSpan: 6 }],
       },
     ],
     sidebarSections: [

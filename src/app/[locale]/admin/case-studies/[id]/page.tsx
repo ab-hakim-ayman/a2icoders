@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { Briefcase } from "lucide-react";
 import { useCaseStudy, useDeleteCaseStudy } from "@/features/case-study";
 import { StateScreen } from "@/shared/components";
@@ -72,7 +72,13 @@ export default function CaseStudyDetailPage() {
       {
         title: "Story Content",
         fields: [
-          { label: "Content", key: "contentJson", type: "editor", editorVariant: "caseStudy", gridSpan: 12 },
+          {
+            label: "Content",
+            key: "contentJson",
+            type: "editor",
+            editorVariant: "caseStudy",
+            gridSpan: 12,
+          },
         ],
       },
       {
@@ -141,7 +147,8 @@ export default function CaseStudyDetailPage() {
         title: "Testimonials",
         hrefPrefix: "testimonials",
         variant: "badges",
-        getRecords: (rec) => rec.testimonials?.map((t: any) => ({ id: t.id, title: t.authorName })) || [],
+        getRecords: (rec) =>
+          rec.testimonials?.map((t: any) => ({ id: t.id, title: t.authorName })) || [],
       },
     ],
   };

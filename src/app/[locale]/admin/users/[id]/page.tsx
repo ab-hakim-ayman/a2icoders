@@ -13,7 +13,7 @@ import {
   useUser,
 } from "@/features/user";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { ACCOUNT_STATUSES, USER_ROLES, type AccountStatus, type UserRole } from "@/shared/types";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
@@ -85,8 +85,20 @@ export default function UserDetailPage() {
         fields: [
           { label: "ID", key: "id", type: "text", gridSpan: 12 },
           { label: "Email", key: "email", type: "text", gridSpan: 6 },
-          { label: "Name", key: "name", type: "text", gridSpan: 6, render: (rec) => rec.name || "—" },
-          { label: "Phone", key: "phone", type: "text", gridSpan: 6, render: (rec) => rec.phone || "—" },
+          {
+            label: "Name",
+            key: "name",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.name || "—",
+          },
+          {
+            label: "Phone",
+            key: "phone",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.phone || "—",
+          },
           { label: "Verified Account", key: "isVerified", type: "boolean", gridSpan: 6 },
         ],
       },
@@ -110,7 +122,9 @@ export default function UserDetailPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-muted-foreground block text-sm font-medium">Status</label>
+                    <label className="text-muted-foreground block text-sm font-medium">
+                      Status
+                    </label>
                     <Select
                       value={currentStatus}
                       onValueChange={(val) => setStatus(val as AccountStatus)}
@@ -148,7 +162,7 @@ export default function UserDetailPage() {
                 <Button
                   variant="outline"
                   onClick={handleResend}
-                  className="border border-border bg-surface-elevated text-foreground ui-card-hover h-10 rounded-xl px-4 shadow-sm"
+                  className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 rounded-xl border px-4 shadow-sm"
                 >
                   <RefreshCw className="mr-2 h-4 w-4" />
                   Resend invite
@@ -168,7 +182,9 @@ export default function UserDetailPage() {
             gridSpan: 12,
             render: () => (
               <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">
-                {user.profile?.bio || <span className="text-muted-foreground/40 italic">No bio available</span>}
+                {user.profile?.bio || (
+                  <span className="text-muted-foreground/40 italic">No bio available</span>
+                )}
               </p>
             ),
           },
@@ -177,11 +193,42 @@ export default function UserDetailPage() {
       {
         title: "Profile Specs",
         fields: [
-          { label: "Full Name", key: "profile.fullName", type: "text", gridSpan: 6, render: (rec) => rec.profile?.fullName || "—" },
-          { label: "Headline", key: "profile.headline", type: "text", gridSpan: 6, render: (rec) => rec.profile?.headline || "—" },
-          { label: "Designation", key: "profile.designation", type: "text", gridSpan: 6, render: (rec) => rec.profile?.designation || "—" },
-          { label: "Experience Years", key: "profile.experienceYears", type: "text", gridSpan: 6, render: (rec) => rec.profile?.experienceYears != null ? `${rec.profile.experienceYears} years` : "—" },
-          { label: "Public Visibility", key: "profile.isPublic", type: "boolean", gridSpan: 6, render: (rec) => rec.profile?.isPublic },
+          {
+            label: "Full Name",
+            key: "profile.fullName",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.profile?.fullName || "—",
+          },
+          {
+            label: "Headline",
+            key: "profile.headline",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.profile?.headline || "—",
+          },
+          {
+            label: "Designation",
+            key: "profile.designation",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.profile?.designation || "—",
+          },
+          {
+            label: "Experience Years",
+            key: "profile.experienceYears",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) =>
+              rec.profile?.experienceYears != null ? `${rec.profile.experienceYears} years` : "—",
+          },
+          {
+            label: "Public Visibility",
+            key: "profile.isPublic",
+            type: "boolean",
+            gridSpan: 6,
+            render: (rec) => rec.profile?.isPublic,
+          },
         ],
       },
     ],
@@ -190,15 +237,35 @@ export default function UserDetailPage() {
         title: "Avatar & Cover",
         fields: [
           { label: "Avatar", key: "avatar", type: "media" },
-          { label: "Cover Image", key: "profile.coverImage", type: "media", render: (rec) => rec.profile?.coverImage || "" },
+          {
+            label: "Cover Image",
+            key: "profile.coverImage",
+            type: "media",
+            render: (rec) => rec.profile?.coverImage || "",
+          },
         ],
       },
       {
         title: "Social Connections",
         fields: [
-          { label: "GitHub Profile", key: "profile.githubUrl", type: "link", render: (rec) => rec.profile?.githubUrl || "" },
-          { label: "LinkedIn Profile", key: "profile.linkedinUrl", type: "link", render: (rec) => rec.profile?.linkedinUrl || "" },
-          { label: "Portfolio Site", key: "profile.portfolioUrl", type: "link", render: (rec) => rec.profile?.portfolioUrl || "" },
+          {
+            label: "GitHub Profile",
+            key: "profile.githubUrl",
+            type: "link",
+            render: (rec) => rec.profile?.githubUrl || "",
+          },
+          {
+            label: "LinkedIn Profile",
+            key: "profile.linkedinUrl",
+            type: "link",
+            render: (rec) => rec.profile?.linkedinUrl || "",
+          },
+          {
+            label: "Portfolio Site",
+            key: "profile.portfolioUrl",
+            type: "link",
+            render: (rec) => rec.profile?.portfolioUrl || "",
+          },
         ],
       },
       {
@@ -215,7 +282,8 @@ export default function UserDetailPage() {
         title: "Skills",
         hrefPrefix: "skills",
         variant: "badges",
-        getRecords: (rec) => rec.profile?.skills?.map((sk: any) => ({ id: sk.id, title: sk.title })) || [],
+        getRecords: (rec) =>
+          rec.profile?.skills?.map((sk: any) => ({ id: sk.id, title: sk.title })) || [],
       },
     ],
   };

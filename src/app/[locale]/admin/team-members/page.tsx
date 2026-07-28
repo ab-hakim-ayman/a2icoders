@@ -4,12 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/shared/components/Select";
 import { usePublishedTeams } from "@/features/team";
 import { useDeleteTeamMember, useTeamMembers } from "@/features/team-member";
-import { createTeamMemberColumns } from "@/features/team-member";
+import { teamMemberTableColumns } from "@/features/team-member";
 import { useTeamMemberStore } from "@/features/team-member";
-import { Pagination } from "@/shared/components";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
 import { Filter, Group, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,7 +25,6 @@ export default function AdminTeamMembersPage() {
   const setStatusFilter = useTeamMemberStore((state) => state.setStatusFilter);
 
   const [teamId, setTeamId] = useState("");
-  const [searchValue, setSearchValue] = useState("");
 
   const { data: teamsData } = usePublishedTeams({ limit: 100 });
   const isVisibleFilter =
@@ -62,26 +60,31 @@ export default function AdminTeamMembersPage() {
   const pagination = data?.data?.pagination;
   const teams = teamsData?.data || [];
 
-  const columns = createTeamMemberColumns({
-    onView: (id) => router.push(`/${locale}/admin/team-members/${id}`),
-    onEdit: (id) => router.push(`/${locale}/admin/team-members/${id}/edit`),
-    onDelete: handleDelete,
-  });
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "isVisible",
+      placeholder: "Visible",
+      options: [
+        { label: "Visible", value: "true" },
+        { label: "Hidden", value: "false" },
+      ],
+    },
+  ];
+
+  const teamFilterOptions = [
+    { label: "All Teams", value: "" },
+    ...teams.map((team: { id: string; title: string }) => ({
+      label: team.title,
+      value: team.id,
+    })),
+  ];
 
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Group}
-        title={
-          <>
-            <I18n>Team Members</I18n>
-          </>
-        }
-        description={
-          <>
-            <I18n>Manage team assignments, roles, visibility, and ordering.</I18n>
-          </>
-        }
+        title={<I18n>Team Members</I18n>}
+        description={<I18n>Manage team assignments, roles, visibility, and ordering.</I18n>}
         actions={
           <Button
             onClick={() => router.push(`/${locale}/admin/team-members/create`)}
@@ -93,62 +96,31 @@ export default function AdminTeamMembersPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <DataTableEngine
+        columns={teamMemberTableColumns}
+        data={members}
+        searchKey="search"
+        searchPlaceholder="Search by name..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        headerActions={
           <div className="relative flex w-full items-center sm:w-48">
             <Filter className="text-muted-foreground/70 pointer-events-none absolute left-3.5 z-10 h-4 w-4" />
             <Select
-              value={statusFilter || "ALL"}
-              onValueChange={(value) => setStatusFilter(value === "ALL" ? "" : (value as any))}
-              options={[
-                { label: "All Status", value: "ALL" },
-                { label: "Draft", value: "DRAFT" },
-                { label: "Published", value: "PUBLISHED" },
-                { label: "Archived", value: "ARCHIVED" },
-              ]}
-              placeholder="All Status"
-            />
-          </div>
-
-          <div className="relative flex w-full items-center sm:w-48">
-            <Select
-              value={teamId || "ALL"}
-              onValueChange={(value) => setTeamId(value === "ALL" ? "" : (value ?? ""))}
-              options={[
-                { label: "All Teams", value: "ALL" },
-                ...teams.map((team) => ({
-                  label: team.title,
-                  value: team.id,
-                })),
-              ]}
+              value={teamId || ""}
+              onValueChange={(value) => setTeamId(value ?? "")}
+              options={teamFilterOptions}
               placeholder="All Teams"
             />
           </div>
-        </div>
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by name..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
-        data={members}
-        searchKey="search"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        }
+        onView={(item) => router.push(`/${locale}/admin/team-members/${item.id}`)}
+        onEdit={(item) => router.push(`/${locale}/admin/team-members/${item.id}/edit`)}
+        onDelete={(item) => handleDelete(item.id)}
       />
-
-      {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          variant="brutalist"
-          size="sm"
-        />
-      )}
     </div>
   );
 }

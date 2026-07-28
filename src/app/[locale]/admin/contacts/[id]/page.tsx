@@ -6,18 +6,19 @@ import { StateScreen } from "@/shared/components";
 import I18n from "@/shared/components/I18n";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Mail, MailOpen } from "lucide-react";
 import { useParams } from "next/navigation";
 
 export default function ContactDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data, isLoading, error } = useContact(id);
+  const { data, isLoading, isPending, error } = useContact(id);
   const updateContact = useUpdateContact();
   const deleteContact = useDeleteContact();
 
-  if (isLoading) return <StateScreen state="loading" title="Loading contact details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading contact details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="Contact not found" compact />;
 
@@ -52,7 +53,13 @@ export default function ContactDetailPage() {
         title: "Message Details",
         fields: [
           { label: "Email", key: "email", type: "text", gridSpan: 6 },
-          { label: "Phone", key: "phone", type: "text", gridSpan: 6, render: (rec) => rec.phone || "—" },
+          {
+            label: "Phone",
+            key: "phone",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.phone || "—",
+          },
           { label: "Subject", key: "subject", type: "text", gridSpan: 12 },
           {
             label: "Message Content",
@@ -60,7 +67,7 @@ export default function ContactDetailPage() {
             type: "custom",
             gridSpan: 12,
             render: (rec) => (
-              <div className="bg-background/30 border border-border rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap">
+              <div className="bg-background/30 border-border rounded-xl border p-4 text-sm leading-relaxed whitespace-pre-wrap">
                 {rec.message}
               </div>
             ),
@@ -78,13 +85,22 @@ export default function ContactDetailPage() {
             render: (rec) => (
               <div className="flex flex-wrap items-center gap-3">
                 {rec.status === "NEW" && (
-                  <Button onClick={handleMarkRead} className="h-10 rounded-xl" disabled={updateContact.isPending}>
+                  <Button
+                    onClick={handleMarkRead}
+                    className="h-10 rounded-xl"
+                    disabled={updateContact.isPending}
+                  >
                     <MailOpen className="mr-2 h-4 w-4" />
                     <I18n>Mark as Read</I18n>
                   </Button>
                 )}
                 {rec.status !== "REPLIED" && (
-                  <Button onClick={handleMarkReplied} className="h-10 rounded-xl" variant="secondary" disabled={updateContact.isPending}>
+                  <Button
+                    onClick={handleMarkReplied}
+                    className="h-10 rounded-xl"
+                    variant="secondary"
+                    disabled={updateContact.isPending}
+                  >
                     <CheckCircle2 className="mr-2 h-4 w-4" />
                     <I18n>Mark as Replied</I18n>
                   </Button>

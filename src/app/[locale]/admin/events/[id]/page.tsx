@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { useEvent, useDeleteEvent } from "@/features/event";
 import { StateScreen } from "@/shared/components";
@@ -57,7 +57,12 @@ export default function EventDetailPage() {
             gridSpan: 6,
             render: (rec) => (rec.capacity != null ? String(rec.capacity) : "Unlimited"),
           },
-          { label: "Registration Deadline", key: "registrationDeadline", type: "datetime", gridSpan: 6 },
+          {
+            label: "Registration Deadline",
+            key: "registrationDeadline",
+            type: "datetime",
+            gridSpan: 6,
+          },
           { label: "Is Free", key: "isFree", type: "boolean", gridSpan: 6 },
           { label: "Order", key: "order", type: "text", gridSpan: 6 },
         ],
@@ -65,7 +70,13 @@ export default function EventDetailPage() {
       {
         title: "Content Body",
         fields: [
-          { label: "Content", key: "contentJson", type: "editor", editorVariant: "event", gridSpan: 12 },
+          {
+            label: "Content",
+            key: "contentJson",
+            type: "editor",
+            editorVariant: "event",
+            gridSpan: 12,
+          },
         ],
       },
       {

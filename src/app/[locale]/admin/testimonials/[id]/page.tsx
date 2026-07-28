@@ -9,11 +9,14 @@ import { DetailEngineConfig } from "@/shared/components/details/detail-engine.ty
 
 export default function ViewTestimonialPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, isLoading, error } = useTestimonial(id);
+  const { data, isLoading, isPending, error } = useTestimonial(id);
 
-  if (isLoading) return <StateScreen state="loading" title="Loading Testimonial" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading testimonial details" compact />;
   if (error || !data?.data)
-    return <StateScreen state={error ? "error" : "notFound"} title="Testimonial Not Found" compact />;
+    return (
+      <StateScreen state={error ? "error" : "notFound"} title="Testimonial not found" compact />
+    );
 
   const t = data.data;
 
@@ -52,7 +55,9 @@ export default function ViewTestimonialPage() {
                       className={`h-4 w-4 ${filled ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`}
                     />
                   ))}
-                  <span className="text-muted-foreground ml-2 text-xs font-semibold">{t.rating}/5</span>
+                  <span className="text-muted-foreground ml-2 text-xs font-semibold">
+                    {t.rating}/5
+                  </span>
                 </div>
               );
             },
@@ -77,9 +82,7 @@ export default function ViewTestimonialPage() {
       },
       {
         title: "Media Assets",
-        fields: [
-          { label: "Author Image", key: "authorImage", type: "media", gridSpan: 6 },
-        ],
+        fields: [{ label: "Author Image", key: "authorImage", type: "media", gridSpan: 6 }],
       },
     ],
     sidebarSections: [
@@ -105,7 +108,8 @@ export default function ViewTestimonialPage() {
         title: "Case Studies",
         hrefPrefix: "case-studies",
         variant: "badges",
-        getRecords: (rec) => rec.caseStudies?.map((cs: any) => ({ id: cs.id, title: cs.title })) || [],
+        getRecords: (rec) =>
+          rec.caseStudies?.map((cs: any) => ({ id: cs.id, title: cs.title })) || [],
       },
       {
         title: "Services",
@@ -125,7 +129,12 @@ export default function ViewTestimonialPage() {
         variant: "list",
         getRecords: (rec) =>
           rec.employee
-            ? [{ id: rec.employee.id, title: (rec.employee as any)?.profile?.fullName || rec.employee.name }]
+            ? [
+                {
+                  id: rec.employee.id,
+                  title: (rec.employee as any)?.profile?.fullName || rec.employee.name,
+                },
+              ]
             : [],
       },
     ],

@@ -1,147 +1,97 @@
-import { FormattedDate } from "@/shared/components/FormattedDate";
-import { ColumnDef } from "@tanstack/react-table";
-import { RowActionDispatcher } from "@/shared/components/tables/RowActionDispatcher";
 import Link from "next/link";
+import { ColumnConfig } from "@/shared/components/tables/data-table-engine.types";
 import { SiteInfoRecord } from "../types/site-info.types";
 
-interface CreateSiteInfoColumnsProps {
-  onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
-  onView: (id: string) => void;
-  locale?: string;
-}
-
-export const createSiteInfoColumns = ({
-  onEdit,
-  onDelete,
-  onView,
-  locale = "en",
-}: CreateSiteInfoColumnsProps): ColumnDef<SiteInfoRecord>[] => [
+export const siteInfoTableColumns: ColumnConfig<SiteInfoRecord>[] = [
   {
-    accessorKey: "siteTitle",
+    key: "siteTitle",
     header: "Title",
-    cell: ({ row }) => (
+    render: (item) => (
       <Link
-        href={`/${locale}/admin/site-info/${row.original.id}`}
+        href={`/admin/site-info/${item.id}`}
         className="text-foreground block max-w-xs truncate font-medium hover:underline"
       >
-        {row.original.siteTitle}
+        {item.siteTitle}
       </Link>
     ),
   },
   {
-    accessorKey: "key",
+    key: "key",
     header: "Key",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground font-mono text-xs">{row.original.key}</span>
-    ),
+    type: "text",
   },
   {
-    accessorKey: "companyTitle",
+    key: "companyTitle",
     header: "Company",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm">{row.original.companyTitle}</span>
-    ),
+    type: "text",
   },
   {
-    accessorKey: "siteUrl",
+    key: "siteUrl",
     header: "Site URL",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground block max-w-[180px] truncate text-sm">
-        {row.original.siteUrl ? row.original.siteUrl.replace(/^https?:\/\//, "") : "—"}
-      </span>
-    ),
+    type: "link",
   },
   {
-    accessorKey: "email",
+    key: "email",
     header: "Email",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm">{row.original.email || "—"}</span>
-    ),
+    type: "text",
   },
   {
-    accessorKey: "phone",
+    key: "phone",
     header: "Phone",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm">{row.original.phone || "—"}</span>
-    ),
+    type: "text",
   },
   {
-    accessorKey: "businessType",
+    key: "businessType",
     header: "Business Type",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm">{row.original.businessType || "—"}</span>
-    ),
+    type: "text",
   },
   {
-    accessorKey: "foundedYear",
-    header: "Founded",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm">{row.original.foundedYear ?? "—"}</span>
-    ),
+    key: "foundedYear",
+    header: "Founded Year",
+    type: "text",
   },
   {
-    accessorKey: "createdAt",
+    key: "createdAt",
     header: "Created At",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm">
-        <FormattedDate date={row.original.createdAt} />
-      </span>
-    ),
+    type: "datetime",
   },
   {
-    accessorKey: "updatedAt",
-    header: "Updated",
-    cell: ({ row }) => (
-      <span className="text-muted-foreground text-sm">
-        <FormattedDate date={row.original.updatedAt} />
-      </span>
-    ),
+    key: "updatedAt",
+    header: "Updated At",
+    type: "datetime",
   },
   {
-    id: "createdBy",
+    key: "createdBy",
     header: "Created By",
-    cell: ({ row }) => {
-      const user = row.original.createdBy;
-      if (!user) return <span className="text-muted-foreground text-sm">—</span>;
-      return (
+    render: (item) => {
+      const actor = item.createdBy;
+      return actor ? (
         <Link
-          href={`/${locale}/admin/users/${user.id}`}
-          className="text-muted-foreground hover:text-foreground text-sm hover:underline"
+          href={`/admin/users/${actor.id}`}
+          className="text-primary hover:text-primary/80 text-xs font-semibold underline-offset-2 hover:underline"
         >
-          {user.name || user.email}
+          {actor.name || actor.email}
         </Link>
+      ) : (
+        <span className="text-muted-foreground/40">—</span>
       );
     },
   },
   {
-    id: "updatedBy",
+    key: "updatedBy",
     header: "Updated By",
-    cell: ({ row }) => {
-      const user = row.original.updatedBy;
-      if (!user) return <span className="text-muted-foreground text-sm">—</span>;
-      return (
+    render: (item) => {
+      const actor = item.updatedBy;
+      return actor ? (
         <Link
-          href={`/${locale}/admin/users/${user.id}`}
-          className="text-muted-foreground hover:text-foreground text-sm hover:underline"
+          href={`/admin/users/${actor.id}`}
+          className="text-primary hover:text-primary/80 text-xs font-semibold underline-offset-2 hover:underline"
         >
-          {user.name || user.email}
+          {actor.name || actor.email}
         </Link>
+      ) : (
+        <span className="text-muted-foreground/40">—</span>
       );
     },
-  },
-  {
-    id: "actions",
-    header: () => <div className="text-right">Actions</div>,
-    cell: ({ row }) => (
-      <div className="text-right">
-        <RowActionDispatcher
-          row={row.original}
-          onView={() => onView(row.original.id)}
-          onEdit={() => onEdit(row.original.id)}
-          onDelete={() => onDelete(row.original.id)}
-        />
-      </div>
-    ),
   },
 ];

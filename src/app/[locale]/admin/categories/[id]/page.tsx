@@ -9,9 +9,10 @@ import { DetailEngineConfig } from "@/shared/components/details/detail-engine.ty
 
 export default function ViewCategoryPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, isLoading, error } = useCategory(id);
+  const { data, isLoading, isPending, error } = useCategory(id);
 
-  if (isLoading) return <StateScreen state="loading" title="Loading category details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading category details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="Category not found" compact />;
 
@@ -46,7 +47,9 @@ export default function ViewCategoryPage() {
             gridSpan: 12,
             render: () => (
               <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">
-                {cat.shortDesc || <span className="text-muted-foreground/40 italic">No description available</span>}
+                {cat.shortDesc || (
+                  <span className="text-muted-foreground/40 italic">No description available</span>
+                )}
               </p>
             ),
           },
@@ -107,13 +110,15 @@ export default function ViewCategoryPage() {
         title: "Case Studies",
         hrefPrefix: "case-studies",
         variant: "badges",
-        getRecords: (rec) => rec.caseStudies?.map((cs: any) => ({ id: cs.id, title: cs.title })) || [],
+        getRecords: (rec) =>
+          rec.caseStudies?.map((cs: any) => ({ id: cs.id, title: cs.title })) || [],
       },
       {
         title: "Technologies",
         hrefPrefix: "technologies",
         variant: "badges",
-        getRecords: (rec) => rec.technologies?.map((t: any) => ({ id: t.id, title: t.title })) || [],
+        getRecords: (rec) =>
+          rec.technologies?.map((t: any) => ({ id: t.id, title: t.title })) || [],
       },
       {
         title: "Skills",

@@ -4,19 +4,22 @@ import { useNewsletter, useDeleteNewsletter } from "@/features/newsletter";
 import { StateScreen } from "@/shared/components";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { Mail } from "lucide-react";
 import { useParams } from "next/navigation";
 
 export default function ViewNewsletterPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data, isLoading, error } = useNewsletter(id);
+  const { data, isLoading, isPending, error } = useNewsletter(id);
   const deleteNewsletter = useDeleteNewsletter();
 
-  if (isLoading) return <StateScreen state="loading" title="Loading subscriber details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading subscriber details" compact />;
   if (error || !data?.data)
-    return <StateScreen state={error ? "error" : "notFound"} title="Subscriber not found" compact />;
+    return (
+      <StateScreen state={error ? "error" : "notFound"} title="Subscriber not found" compact />
+    );
 
   const sub = data.data;
 
@@ -50,7 +53,12 @@ export default function ViewNewsletterPage() {
         title: "Security & Tokens",
         fields: [
           { label: "Unsubscribe Token", key: "unsubscribeToken", type: "text", gridSpan: 12 },
-          { label: "Token Expires At", key: "unsubscribeTokenExpiresAt", type: "datetime", gridSpan: 12 },
+          {
+            label: "Token Expires At",
+            key: "unsubscribeTokenExpiresAt",
+            type: "datetime",
+            gridSpan: 12,
+          },
         ],
       },
     ],

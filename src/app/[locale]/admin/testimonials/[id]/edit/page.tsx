@@ -1,31 +1,36 @@
 "use client";
 
-import { useTestimonial, useUpdateTestimonial } from "@/features/testimonial";
-import { TestimonialForm } from "@/features/testimonial";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { ArrowLeft, PencilLine } from "lucide-react";
+
+import { useTestimonial, useUpdateTestimonial, TestimonialForm } from "@/features/testimonial";
+import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { Link, useRouter } from "@/shared/i18n";
-import { PencilLine, Quote } from "lucide-react";
-import { useParams } from "next/navigation";
-import I18n from "@/shared/components/I18n";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import I18n from "@/shared/components/I18n";
 
 export default function EditTestimonialPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data, isLoading } = useTestimonial(id);
+  const locale = useLocale();
+
+  const { data, isLoading, error } = useTestimonial(id);
   const updateTestimonial = useUpdateTestimonial();
 
   const handleSubmit = async (formData: any) => {
     await updateTestimonial.mutateAsync({ id, data: formData });
-    router.push("/admin/testimonials");
+    router.push(`/${locale}/admin/testimonials`);
   };
 
   if (isLoading) return <StateScreen state="loading" title="Loading testimonial editor" compact />;
 
-  if (!data?.data) return <StateScreen state="notFound" title="Testimonial not found" compact />;
+  if (error || !data?.data)
+    return <StateScreen state="notFound" title="Testimonial not found" compact />;
 
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}
@@ -36,29 +41,22 @@ export default function EditTestimonialPage() {
           </I18n>
         }
         actions={
-          <Link
-            href="/admin/testimonials"
-            className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex h-11 items-center justify-center rounded-xl border px-6 text-sm font-semibold shadow-sm"
-          >
-            <I18n>Back</I18n>
+          <Link href={`/${locale}/admin/testimonials`}>
+            <Button
+              variant="outline"
+              className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              <I18n>Back</I18n>
+            </Button>
           </Link>
         }
       />
-
-      <div className="ui-admin-muted-panel ui-card-hover mb-6 flex items-center gap-3">
-        <Quote className="text-primary h-4 w-4" />
-        <I18n>
-          Everything from rating to featured state stays within one consistent editor frame.
-        </I18n>
-      </div>
-
-      <div className="ui-admin-section ui-card-hover">
-        <TestimonialForm
-          initialData={data.data}
-          onSubmit={handleSubmit}
-          isSubmitting={updateTestimonial.isPending}
-        />
-      </div>
+      <TestimonialForm
+        initialData={data.data}
+        onSubmit={handleSubmit}
+        isSubmitting={updateTestimonial.isPending}
+      />
     </div>
   );
 }

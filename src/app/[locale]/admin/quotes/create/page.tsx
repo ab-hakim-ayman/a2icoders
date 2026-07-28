@@ -1,18 +1,22 @@
 "use client";
 
-import { useProfiles } from "@/features/profile";
-import { useCreateQuote } from "@/features/quote";
-import { QuoteForm } from "@/features/quote";
-import type { QuotePayload } from "@/features/quote";
-import { StateScreen } from "@/shared/components/StateScreen";
-import { Link, useRouter } from "@/shared/i18n";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useState } from "react";
-import I18n from "@/shared/components/I18n";
+
+import { useProfiles } from "@/features/profile";
+import { useCreateQuote, QuoteForm } from "@/features/quote";
+import type { QuotePayload } from "@/features/quote";
+import { Button } from "@/components/ui/button";
+import { StateScreen } from "@/shared/components/StateScreen";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import I18n from "@/shared/components/I18n";
 
 export default function CreateQuotePage() {
   const router = useRouter();
+  const locale = useLocale();
   const createQuote = useCreateQuote();
   const profilesQuery = useProfiles({
     page: 1,
@@ -27,7 +31,7 @@ export default function CreateQuotePage() {
     setSubmitError(null);
     try {
       await createQuote.mutateAsync(data);
-      router.push("/admin/quotes");
+      router.push(`/${locale}/admin/quotes`);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Failed to create quote");
     }
@@ -42,7 +46,7 @@ export default function CreateQuotePage() {
   }
 
   return (
-    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Plus}
         eyebrow={<I18n>Create Record</I18n>}
@@ -51,29 +55,23 @@ export default function CreateQuotePage() {
           <I18n>Pick a company profile, then write the statement in the company voice.</I18n>
         }
         actions={
-          <Link
-            href="/admin/quotes"
-            className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 text-sm font-medium shadow-sm"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            <I18n>Back</I18n>
+          <Link href={`/${locale}/admin/quotes`}>
+            <Button
+              variant="outline"
+              className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              <I18n>Back</I18n>
+            </Button>
           </Link>
         }
       />
-
       {submitError && (
-        <div className="border-destructive/20 bg-destructive/10 text-destructive rounded-none sm:rounded-xl border p-4 text-sm">
+        <div className="border-destructive/20 bg-destructive/10 text-destructive rounded-none border p-4 text-sm sm:rounded-xl">
           {submitError}
         </div>
       )}
-
-      <div className="ui-admin-section ui-card-hover">
-        <QuoteForm
-          profiles={profiles}
-          onSubmit={handleSubmit}
-          isSubmitting={createQuote.isPending}
-        />
-      </div>
+      <QuoteForm profiles={profiles} onSubmit={handleSubmit} isSubmitting={createQuote.isPending} />
     </div>
   );
 }

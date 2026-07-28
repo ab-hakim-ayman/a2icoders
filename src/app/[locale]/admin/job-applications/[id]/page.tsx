@@ -10,7 +10,7 @@ import {
   useUpdateJobApplicationStatus,
 } from "@/features/career";
 import { StateScreen } from "@/shared/components";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
 import { enumLabel } from "@/shared/utils/enum-label";
@@ -59,7 +59,13 @@ export default function AdminJobApplicationDetailPage() {
         title: "Overview",
         fields: [
           { label: "Email", key: "email", type: "text", gridSpan: 6 },
-          { label: "Phone", key: "phone", type: "text", gridSpan: 6, render: (rec) => rec.phone || "—" },
+          {
+            label: "Phone",
+            key: "phone",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.phone || "—",
+          },
           { label: "Resume Link", key: "resumeUrl", type: "link", gridSpan: 12 },
         ],
       },
@@ -99,8 +105,10 @@ export default function AdminJobApplicationDetailPage() {
             type: "custom",
             gridSpan: 12,
             render: () => (
-              <div className="bg-background/30 border border-border rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap">
-                {application.coverLetter || <span className="text-muted-foreground italic">No cover letter provided.</span>}
+              <div className="bg-background/30 border-border rounded-xl border p-4 text-sm leading-relaxed whitespace-pre-wrap">
+                {application.coverLetter || (
+                  <span className="text-muted-foreground italic">No cover letter provided.</span>
+                )}
               </div>
             ),
           },
@@ -122,7 +130,7 @@ export default function AdminJobApplicationDetailPage() {
         title: "Career Position",
         hrefPrefix: "careers",
         variant: "list",
-        getRecords: (rec) => rec.career ? [{ id: rec.career.id, title: rec.career.title }] : [],
+        getRecords: (rec) => (rec.career ? [{ id: rec.career.id, title: rec.career.title }] : []),
       },
     ],
   };

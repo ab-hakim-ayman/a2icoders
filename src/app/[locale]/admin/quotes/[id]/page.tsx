@@ -4,17 +4,18 @@ import { useQuote, useDeleteQuote } from "@/features/quote";
 import { StateScreen } from "@/shared/components";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { Quote } from "lucide-react";
 import { useParams } from "next/navigation";
 
 export default function ViewQuotePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data, isLoading, error } = useQuote(id);
+  const { data, isLoading, isPending, error } = useQuote(id);
   const deleteQuote = useDeleteQuote();
 
-  if (isLoading) return <StateScreen state="loading" title="Loading quote details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading quote details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="Quote not found" compact />;
 
@@ -111,20 +112,14 @@ export default function ViewQuotePage() {
             key: "createdBy",
             type: "custom",
             gridSpan: 12,
-            render: (rec) =>
-              rec.createdBy?.name ||
-              rec.createdBy?.email ||
-              "—",
+            render: (rec) => rec.createdBy?.name || rec.createdBy?.email || "—",
           },
           {
             label: "Updated By",
             key: "updatedBy",
             type: "custom",
             gridSpan: 12,
-            render: (rec) =>
-              rec.updatedBy?.name ||
-              rec.updatedBy?.email ||
-              "—",
+            render: (rec) => rec.updatedBy?.name || rec.updatedBy?.email || "—",
           },
         ],
       },

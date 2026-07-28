@@ -1,13 +1,14 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useCreateIndustry } from "@/features/industry";
-import { IndustryForm } from "@/features/industry";
-import { ArrowLeft, Factory } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
+import { ArrowLeft, Factory } from "lucide-react";
+
+import { useCreateIndustry, IndustryForm } from "@/features/industry";
+import { Button } from "@/components/ui/button";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import I18n from "@/shared/components/I18n";
 
 export default function CreateIndustryPage() {
   const router = useRouter();
@@ -20,46 +21,25 @@ export default function CreateIndustryPage() {
   };
 
   return (
-    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Factory}
         eyebrow={<I18n>Create Record</I18n>}
-        title={
-          <>
-            <I18n>Create Industry</I18n>
-          </>
-        }
-        description={
-          <>
-            <I18n>Set up a new industry sector record.</I18n>
-          </>
-        }
+        title={<I18n>Create Industry</I18n>}
+        description={<I18n>Set up a new industry sector record.</I18n>}
         actions={
-          <>
+          <Link href={`/${locale}/admin/industries`}>
             <Button
               variant="outline"
-              onClick={() => router.push(`/${locale}/admin/industries`)}
               className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               <I18n>Back</I18n>
             </Button>
-          </>
+          </Link>
         }
       />
-
-      <div className="ui-admin-muted-panel ui-card-hover mb-6 flex items-center gap-3">
-        <Factory className="text-primary/80 h-4 w-4 shrink-0" />
-        <span>
-          <I18n>
-            Industry records determine the sectors displayed in project and service filtering.
-          </I18n>
-        </span>
-      </div>
-
-      <div className="ui-admin-section ui-card-hover">
-        <IndustryForm onSubmit={handleSubmit} isSubmitting={createIndustry.isPending} />
-      </div>
+      <IndustryForm onSubmit={handleSubmit} isSubmitting={createIndustry.isPending} />
     </div>
   );
 }

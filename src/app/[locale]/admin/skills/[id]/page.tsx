@@ -21,9 +21,10 @@ function shouldRenderRawIcon(value: string | null | undefined) {
 
 export default function ViewSkillPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, isLoading, error } = useSkill(id);
+  const { data, isLoading, isPending, error } = useSkill(id);
 
-  if (isLoading) return <StateScreen state="loading" title="Loading skill details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading skill details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="Skill not found" compact />;
 
@@ -42,9 +43,7 @@ export default function ViewSkillPage() {
     mainSections: [
       {
         title: "Overview",
-        fields: [
-          { label: "Order", key: "order", type: "text", gridSpan: 6 },
-        ],
+        fields: [{ label: "Order", key: "order", type: "text", gridSpan: 6 }],
       },
       {
         title: "Icon Presentation",
@@ -55,10 +54,11 @@ export default function ViewSkillPage() {
             type: "custom",
             gridSpan: 12,
             render: () => {
-              if (!skill.icon) return <span className="text-muted-foreground/40 italic">No icon available</span>;
+              if (!skill.icon)
+                return <span className="text-muted-foreground/40 italic">No icon available</span>;
               if (isImageLike(skill.icon)) {
                 return (
-                  <div className="border border-border bg-background relative h-24 w-24 overflow-hidden rounded-xl shadow-xs">
+                  <div className="border-border bg-background relative h-24 w-24 overflow-hidden rounded-xl border shadow-xs">
                     <Image
                       src={skill.icon}
                       alt={skill.title}
@@ -127,7 +127,8 @@ export default function ViewSkillPage() {
         title: "Profiles",
         hrefPrefix: "profiles",
         variant: "badges",
-        getRecords: (rec) => rec.profiles?.map((p: any) => ({ id: p.id, title: p.fullName || p.name })) || [],
+        getRecords: (rec) =>
+          rec.profiles?.map((p: any) => ({ id: p.id, title: p.fullName || p.name })) || [],
       },
     ],
   };

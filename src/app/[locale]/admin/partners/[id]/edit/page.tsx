@@ -1,21 +1,22 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { usePartner, useUpdatePartner } from "@/features/partner";
-import { PartnerForm } from "@/features/partner";
-import { StateScreen } from "@/shared/components/StateScreen";
-import { ArrowLeft, PencilLine } from "lucide-react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
+import { ArrowLeft, PencilLine } from "lucide-react";
+
+import { usePartner, useUpdatePartner, PartnerForm } from "@/features/partner";
+import { Button } from "@/components/ui/button";
+import { StateScreen } from "@/shared/components/StateScreen";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import I18n from "@/shared/components/I18n";
 
 export default function EditPartnerPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const locale = useLocale();
 
-  const { data, isLoading } = usePartner(id);
+  const { data, isLoading, error } = usePartner(id);
   const updatePartner = useUpdatePartner();
 
   const handleSubmit = async (formData: any) => {
@@ -27,35 +28,34 @@ export default function EditPartnerPage() {
     return <StateScreen state="loading" title="Loading partner editor..." compact />;
   }
 
-  if (!data?.data) {
+  if (error || !data?.data) {
     return <StateScreen state="notFound" title="Partner record not found" compact />;
   }
 
   return (
-    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}
-        title={
-          <>
-            <I18n>Edit Partner</I18n>
-          </>
+        title={<I18n>Edit Partner</I18n>}
+        description={<I18n>Update the partner relationship details and display state.</I18n>}
+        actions={
+          <Link href={`/${locale}/admin/partners`}>
+            <Button
+              variant="outline"
+              className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              <I18n>Back</I18n>
+            </Button>
+          </Link>
         }
-        description={
-          <>
-            <I18n>Update the partner relationship details and display state.</I18n>
-          </>
-        }
-        actions={<></>}
       />
-
-      <div className="ui-admin-section ui-card-hover">
-        <PartnerForm
-          initialData={data.data}
-          onSubmit={handleSubmit}
-          isSubmitting={updatePartner.isPending}
-        />
-      </div>
+      <PartnerForm
+        initialData={data.data}
+        onSubmit={handleSubmit}
+        isSubmitting={updatePartner.isPending}
+      />
     </div>
   );
 }

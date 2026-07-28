@@ -1,13 +1,14 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useCreateProject } from "@/features/project";
-import { ProjectForm } from "@/features/project";
-import { ArrowLeft, FolderKanban } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
+import { ArrowLeft, FolderKanban } from "lucide-react";
+
+import { useCreateProject, ProjectForm } from "@/features/project";
+import { Button } from "@/components/ui/button";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import I18n from "@/shared/components/I18n";
 
 export default function CreateProjectPage() {
   const router = useRouter();
@@ -20,44 +21,27 @@ export default function CreateProjectPage() {
   };
 
   return (
-    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
-      { }
+    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={FolderKanban}
         eyebrow={<I18n>Create Record</I18n>}
-        title={
-          <>
-            <I18n>Create Project</I18n>
-          </>
+        title={<I18n>Create Project</I18n>}
+        description={
+          <I18n>Create a new project with details, media, and publishing settings.</I18n>
         }
-
         actions={
-          <>
+          <Link href={`/${locale}/admin/projects`}>
             <Button
               variant="outline"
-              onClick={() => router.push(`/${locale}/admin/projects`)}
               className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               <I18n>Back</I18n>
             </Button>
-          </>
+          </Link>
         }
       />
-
-      { }
-      <div className="ui-admin-muted-panel ui-card-hover mb-6 flex items-center gap-3">
-        <FolderKanban className="text-primary/80 h-4 w-4 shrink-0" />
-        <span>
-          <I18n>
-            This editor mirrors the same professional structure used across every admin form.
-          </I18n>
-        </span>
-      </div>
-
-      <div className="ui-admin-section ui-card-hover">
-        <ProjectForm onSubmit={handleSubmit} isSubmitting={createProject.isPending} />
-      </div>
+      <ProjectForm onSubmit={handleSubmit} isSubmitting={createProject.isPending} />
     </div>
   );
 }

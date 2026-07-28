@@ -9,9 +9,10 @@ import { DetailEngineConfig } from "@/shared/components/details/detail-engine.ty
 
 export default function ViewFaqPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, isLoading, error } = useFaq(id);
+  const { data, isLoading, isPending, error } = useFaq(id);
 
-  if (isLoading) return <StateScreen state="loading" title="Loading FAQ details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading FAQ details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="FAQ not found" compact />;
 
@@ -30,9 +31,7 @@ export default function ViewFaqPage() {
     mainSections: [
       {
         title: "Overview",
-        fields: [
-          { label: "Order", key: "order", type: "text", gridSpan: 6 },
-        ],
+        fields: [{ label: "Order", key: "order", type: "text", gridSpan: 6 }],
       },
       {
         title: "Q&A Content",
@@ -42,9 +41,7 @@ export default function ViewFaqPage() {
             key: "question",
             type: "custom",
             gridSpan: 12,
-            render: () => (
-              <p className="text-foreground text-base font-semibold">{faq.question}</p>
-            ),
+            render: () => <p className="text-foreground text-base font-semibold">{faq.question}</p>,
           },
           {
             label: "Answer",
@@ -52,7 +49,9 @@ export default function ViewFaqPage() {
             type: "custom",
             gridSpan: 12,
             render: () => (
-              <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">{faq.answer}</p>
+              <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
+                {faq.answer}
+              </p>
             ),
           },
         ],

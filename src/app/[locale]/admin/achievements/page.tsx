@@ -1,53 +1,29 @@
 "use client";
 
 import { useAchievements, useDeleteAchievement } from "@/features/achievement";
-import { Pagination, StateScreen } from "@/shared/components";
+import { achievementTableColumns } from "@/features/achievement";
+import { StateScreen } from "@/shared/components/StateScreen";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
 import { useLocale } from "next-intl";
-import { Link, useRouter } from "@/shared/i18n";
-import { Award, Filter, Plus } from "lucide-react";
+import { useRouter } from "@/shared/i18n";
+import { Award, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/shared/components/Select";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import I18n from "@/shared/components/I18n";
-import { createAchievementColumns } from "@/features/achievement";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 
 export default function AdminAchievementsPage() {
   const [page, setPage] = useState(1);
-  const [published, setPublished] = useState<"all" | "published" | "hidden">("all");
-  const [searchValue, setSearchValue] = useState("");
-  const { data, isLoading, error } = useAchievements({
-    page,
-    limit: 10,
-    status:
-      published === "all"
-        ? undefined
-        : published === "published"
-          ? "PUBLISHED"
-          : published === "hidden"
-            ? "ARCHIVED"
-            : undefined,
-  });
+  const { data, isLoading, error } = useAchievements({ page, limit: 10 });
   const deleteAchievement = useDeleteAchievement();
   const router = useRouter();
   const locale = useLocale();
 
-  const handleDelete = async (id: string) => {
-    if (confirm("Permanently delete this achievement?")) await deleteAchievement.mutateAsync(id);
+  const handleDelete = async (item: { id: string }) => {
+    if (confirm("Permanently delete this achievement?"))
+      await deleteAchievement.mutateAsync(item.id);
   };
-
-  const columns = useMemo(
-    () =>
-      createAchievementColumns({
-        locale,
-        onEdit: (id) => router.push(`/admin/achievements/${id}/edit`),
-        onView: (id) => router.push(`/admin/achievements/${id}`),
-        onDelete: handleDelete,
-      }),
-    [router, deleteAchievement, locale]
-  );
 
   if (isLoading) {
     return <StateScreen state="loading" title="Loading achievements" compact />;
@@ -59,8 +35,19 @@ export default function AdminAchievementsPage() {
   const achievements = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "status",
+      placeholder: "Status",
+      options: [
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+  ];
+
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Award}
         title={<I18n>Achievements</I18n>}
@@ -77,46 +64,20 @@ export default function AdminAchievementsPage() {
           </Button>
         }
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex w-full items-center sm:w-48">
-            <Filter className="text-muted-foreground/70 pointer-events-none absolute left-3.5 z-10 h-4 w-4" />
-            <Select
-              value={published}
-              onValueChange={(value) => setPublished(value as any)}
-              options={[
-                { label: "All Status", value: "all" },
-                { label: "Published", value: "published" },
-                { label: "Archived", value: "hidden" },
-              ]}
-              placeholder="All Status"
-            />
-          </div>
-        </div>
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by title..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
+      <DataTableEngine
+        columns={achievementTableColumns}
         data={achievements}
         searchKey="title"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        searchPlaceholder="Search by title..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(item) => router.push(`/admin/achievements/${item.id}`)}
+        onEdit={(item) => router.push(`/admin/achievements/${item.id}/edit`)}
+        onDelete={(item) => handleDelete(item)}
       />
-      {pagination && pagination.totalPages > 1 && (
-        <div className="mt-6">
-          <Pagination
-            currentPage={pagination.page}
-            totalPages={pagination.totalPages}
-            onPageChange={setPage}
-          />
-        </div>
-      )}
     </div>
   );
 }

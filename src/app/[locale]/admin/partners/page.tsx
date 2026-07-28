@@ -1,41 +1,31 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Select } from "@/shared/components/Select";
 import { useDeletePartner, usePartners } from "@/features/partner";
-import { createPartnerColumns } from "@/features/partner";
+import { partnerTableColumns } from "@/features/partner";
 import { usePartnerStore } from "@/features/partner";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { Pagination } from "@/shared/components";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
 import { Globe, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 
 export default function AdminPartnersPage() {
-  const [searchValue, setSearchValue] = useState("");
   const router = useRouter();
   const locale = useLocale();
   const page = usePartnerStore((state) => state.page);
-  const statusFilter = usePartnerStore((state) => state.statusFilter);
   const setPage = usePartnerStore((state) => state.setPage);
-  const setStatusFilter = usePartnerStore((state) => state.setStatusFilter);
 
-  const { data, isLoading, error } = usePartners({
-    page,
-    limit: 10,
-    status: statusFilter ? (statusFilter as "DRAFT" | "PUBLISHED" | "ARCHIVED") : undefined,
-  });
+  const { data, isLoading, error } = usePartners({ page, limit: 10 });
 
   const deletePartner = useDeletePartner();
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (item: { id: string }) => {
     if (confirm("Are you sure? This will permanently delete this partner.")) {
-      await deletePartner.mutateAsync(id);
+      await deletePartner.mutateAsync(item.id);
     }
   };
 
@@ -49,25 +39,25 @@ export default function AdminPartnersPage() {
   const partners = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  const columns = createPartnerColumns({
-    onView: (id) => router.push(`/${locale}/admin/partners/${id}`),
-    onEdit: (id) => router.push(`/${locale}/admin/partners/${id}/edit`),
-    onDelete: handleDelete,
-  });
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "status",
+      placeholder: "Status",
+      options: [
+        { label: "Draft", value: "DRAFT" },
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+  ];
 
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Globe}
-        title={
-          <>
-            <I18n>Partners</I18n>
-          </>
-        }
+        title={<I18n>Partners</I18n>}
         description={
-          <>
-            <I18n>Manage alliances, technology vendors, and ecosystem relationships.</I18n>
-          </>
+          <I18n>Manage alliances, technology vendors, and ecosystem relationships.</I18n>
         }
         actions={
           <Button
@@ -79,47 +69,20 @@ export default function AdminPartnersPage() {
           </Button>
         }
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex w-full items-center sm:w-48">
-            <Select
-              value={statusFilter || "ALL"}
-              onValueChange={(value) => setStatusFilter(value === "ALL" ? "" : (value as any))}
-              options={[
-                { label: "All Status", value: "ALL" },
-                { label: "Published", value: "PUBLISHED" },
-                { label: "Draft", value: "DRAFT" },
-                { label: "Archived", value: "ARCHIVED" },
-              ]}
-              placeholder="All Status"
-            />
-          </div>
-        </div>
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by title..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
+      <DataTableEngine
+        columns={partnerTableColumns}
         data={partners}
         searchKey="title"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        searchPlaceholder="Search by title..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(item) => router.push(`/${locale}/admin/partners/${item.id}`)}
+        onEdit={(item) => router.push(`/${locale}/admin/partners/${item.id}/edit`)}
+        onDelete={(item) => handleDelete(item)}
       />
-
-      {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          variant="classic"
-          size="sm"
-        />
-      )}
     </div>
   );
 }

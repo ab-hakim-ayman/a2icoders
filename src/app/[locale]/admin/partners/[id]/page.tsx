@@ -4,17 +4,18 @@ import { usePartner, useDeletePartner } from "@/features/partner";
 import { StateScreen } from "@/shared/components";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { Globe } from "lucide-react";
 import { useParams } from "next/navigation";
 
 export default function ViewPartnerPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data, isLoading, error } = usePartner(id);
+  const { data, isLoading, isPending, error } = usePartner(id);
   const deletePartner = useDeletePartner();
 
-  if (isLoading) return <StateScreen state="loading" title="Loading partner details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading partner details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="Partner not found" compact />;
 
@@ -55,9 +56,7 @@ export default function ViewPartnerPage() {
     sidebarSections: [
       {
         title: "Visual Assets",
-        fields: [
-          { label: "Partner Logo", key: "logo", type: "media", gridSpan: 12 },
-        ],
+        fields: [{ label: "Partner Logo", key: "logo", type: "media", gridSpan: 12 }],
       },
       {
         title: "Activity & History",
@@ -71,20 +70,14 @@ export default function ViewPartnerPage() {
             key: "createdBy",
             type: "custom",
             gridSpan: 12,
-            render: (rec) =>
-              rec.createdBy?.name ||
-              rec.createdBy?.email ||
-              "—",
+            render: (rec) => rec.createdBy?.name || rec.createdBy?.email || "—",
           },
           {
             label: "Updated By",
             key: "updatedBy",
             type: "custom",
             gridSpan: 12,
-            render: (rec) =>
-              rec.updatedBy?.name ||
-              rec.updatedBy?.email ||
-              "—",
+            render: (rec) => rec.updatedBy?.name || rec.updatedBy?.email || "—",
           },
         ],
       },

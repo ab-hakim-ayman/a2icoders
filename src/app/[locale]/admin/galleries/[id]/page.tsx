@@ -4,7 +4,7 @@ import { useGallery, useDeleteGallery } from "@/features/gallery";
 import { StateScreen } from "@/shared/components";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { BookOpen } from "lucide-react";
 import Image from "next/image";
 import { useParams } from "next/navigation";

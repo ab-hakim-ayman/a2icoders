@@ -1,41 +1,31 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Select } from "@/shared/components/Select";
 import { useDeleteGallery, useGalleries } from "@/features/gallery";
-import { createGalleryColumns } from "@/features/gallery";
+import { galleryTableColumns } from "@/features/gallery";
 import { useGalleryStore } from "@/features/gallery";
-import { Pagination } from "@/shared/components";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
-import { Filter, Images, Plus } from "lucide-react";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
+import { Images, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 
 export default function AdminGalleriesPage() {
-  const [searchValue, setSearchValue] = useState("");
   const router = useRouter();
   const locale = useLocale();
   const page = useGalleryStore((state) => state.page);
-  const statusFilter = useGalleryStore((state) => state.statusFilter);
   const setPage = useGalleryStore((state) => state.setPage);
-  const setStatusFilter = useGalleryStore((state) => state.setStatusFilter);
 
-  const { data, isLoading, error } = useGalleries({
-    page,
-    limit: 10,
-    status: statusFilter ? (statusFilter as "DRAFT" | "PUBLISHED" | "ARCHIVED") : undefined,
-  });
+  const { data, isLoading, error } = useGalleries({ page, limit: 10 });
 
   const deleteGallery = useDeleteGallery();
 
-  const handleDelete = (id: string) => {
+  const handleDelete = (item: { id: string }) => {
     if (confirm("Are you sure? This will permanently delete this gallery.")) {
-      deleteGallery.mutateAsync(id);
+      deleteGallery.mutateAsync(item.id);
     }
   };
 
@@ -49,26 +39,24 @@ export default function AdminGalleriesPage() {
   const galleries = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  const columns = createGalleryColumns({
-    onView: (id) => router.push(`/${locale}/admin/galleries/${id}`),
-    onEdit: (id) => router.push(`/${locale}/admin/galleries/${id}/edit`),
-    onDelete: handleDelete,
-  });
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "status",
+      placeholder: "Status",
+      options: [
+        { label: "Draft", value: "DRAFT" },
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+  ];
 
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Images}
-        title={
-          <>
-            <I18n>Galleries</I18n>
-          </>
-        }
-        description={
-          <>
-            <I18n>Manage visual collections and the stories behind each gallery.</I18n>
-          </>
-        }
+        title={<I18n>Galleries</I18n>}
+        description={<I18n>Manage visual collections and the stories behind each gallery.</I18n>}
         actions={
           <Button
             onClick={() => router.push(`/${locale}/admin/galleries/create`)}
@@ -79,48 +67,20 @@ export default function AdminGalleriesPage() {
           </Button>
         }
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex w-full items-center sm:w-48">
-            <Filter className="text-muted-foreground/70 pointer-events-none absolute left-3.5 z-10 h-4 w-4" />
-            <Select
-              value={statusFilter || "ALL"}
-              onValueChange={(value) => setStatusFilter(value === "ALL" ? "" : (value ?? ""))}
-              options={[
-                { label: "All Status", value: "ALL" },
-                { label: "Draft", value: "DRAFT" },
-                { label: "Published", value: "PUBLISHED" },
-                { label: "Archived", value: "ARCHIVED" },
-              ]}
-              placeholder="All Status"
-            />
-          </div>
-        </div>
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by title..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
+      <DataTableEngine
+        columns={galleryTableColumns}
         data={galleries}
         searchKey="title"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        searchPlaceholder="Search by title..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(item) => router.push(`/${locale}/admin/galleries/${item.id}`)}
+        onEdit={(item) => router.push(`/${locale}/admin/galleries/${item.id}/edit`)}
+        onDelete={(item) => handleDelete(item)}
       />
-
-      {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          variant="glassmorphic"
-          size="sm"
-        />
-      )}
     </div>
   );
 }

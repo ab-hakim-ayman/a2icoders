@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { Factory } from "lucide-react";
 import { useIndustry, useDeleteIndustry } from "@/features/industry";
 import { StateScreen } from "@/shared/components";
@@ -51,7 +51,13 @@ export default function IndustryDetailPage() {
       {
         title: "Content Body",
         fields: [
-          { label: "Content", key: "contentJson", type: "editor", editorVariant: "industry", gridSpan: 12 },
+          {
+            label: "Content",
+            key: "contentJson",
+            type: "editor",
+            editorVariant: "industry",
+            gridSpan: 12,
+          },
         ],
       },
       {
@@ -86,19 +92,13 @@ export default function IndustryDetailPage() {
             label: "Created By",
             key: "createdBy",
             type: "user",
-            render: (rec) =>
-              rec.createdBy?.name ||
-              rec.createdBy?.email ||
-              "—",
+            render: (rec) => rec.createdBy?.name || rec.createdBy?.email || "—",
           },
           {
             label: "Updated By",
             key: "updatedBy",
             type: "user",
-            render: (rec) =>
-              rec.updatedBy?.name ||
-              rec.updatedBy?.email ||
-              "—",
+            render: (rec) => rec.updatedBy?.name || rec.updatedBy?.email || "—",
           },
         ],
       },

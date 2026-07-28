@@ -4,17 +4,18 @@ import { useClient, useDeleteClient } from "@/features/client";
 import { StateScreen } from "@/shared/components";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
-import { useRouter } from "@/shared/i18n";
+import { useRouter } from "next/navigation";
 import { Globe, ImageIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 
 export default function ViewClientPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data, isLoading, error } = useClient(id);
+  const { data, isLoading, isPending, error } = useClient(id);
   const deleteClient = useDeleteClient();
 
-  if (isLoading) return <StateScreen state="loading" title="Loading client details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading client details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="Client not found" compact />;
 

@@ -2,15 +2,13 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/shared/components/Select";
 import { useDeleteSpecialization, useSpecializations } from "@/features/specialization";
-import { createSpecializationColumns } from "@/features/specialization";
+import { specializationTableColumns } from "@/features/specialization";
 import { useSpecializationStore } from "@/features/specialization";
-import { Pagination } from "@/shared/components";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { Filter, Layers3, Plus } from "lucide-react";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
+import { Layers3, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
@@ -23,7 +21,6 @@ export default function AdminSpecializationsPage() {
   const statusFilter = useSpecializationStore((state) => state.statusFilter);
   const setPage = useSpecializationStore((state) => state.setPage);
   const setStatusFilter = useSpecializationStore((state) => state.setStatusFilter);
-  const [searchValue, setSearchValue] = useState("");
 
   const { data, isLoading, error } = useSpecializations({
     page,
@@ -49,25 +46,25 @@ export default function AdminSpecializationsPage() {
   const items = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  const columns = createSpecializationColumns({
-    onView: (id) => router.push(`/${locale}/admin/specializations/${id}`),
-    onEdit: (id) => router.push(`/${locale}/admin/specializations/${id}/edit`),
-    onDelete: handleDelete,
-  });
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "status",
+      placeholder: "Status",
+      options: [
+        { label: "Draft", value: "DRAFT" },
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+  ];
 
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Layers3}
-        title={
-          <>
-            <I18n>Specializations</I18n>
-          </>
-        }
+        title={<I18n>Specializations</I18n>}
         description={
-          <>
-            <I18n>Curate service pillars, icons, supporting copy, and display order.</I18n>
-          </>
+          <I18n>Curate service pillars, icons, supporting copy, and display order.</I18n>
         }
         actions={
           <Button
@@ -80,47 +77,20 @@ export default function AdminSpecializationsPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex w-full items-center sm:w-48">
-            <Filter className="text-muted-foreground/70 pointer-events-none absolute left-3.5 z-10 h-4 w-4" />
-            <Select
-              value={statusFilter || "ALL"}
-              onValueChange={(value) => setStatusFilter(value === "ALL" ? "" : (value as any))}
-              options={[
-                { label: "All Status", value: "ALL" },
-                { label: "Draft", value: "DRAFT" },
-                { label: "Published", value: "PUBLISHED" },
-                { label: "Archived", value: "ARCHIVED" },
-              ]}
-              placeholder="All Status"
-            />
-          </div>
-        </div>
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by title..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
+      <DataTableEngine
+        columns={specializationTableColumns}
         data={items}
         searchKey="title"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        searchPlaceholder="Search by title..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(item) => router.push(`/${locale}/admin/specializations/${item.id}`)}
+        onEdit={(item) => router.push(`/${locale}/admin/specializations/${item.id}/edit`)}
+        onDelete={(item) => handleDelete(item.id)}
       />
-
-      {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          variant="gradient-glow"
-          size="sm"
-        />
-      )}
     </div>
   );
 }

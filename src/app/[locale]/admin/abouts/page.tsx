@@ -2,13 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import { useAbouts, useDeleteAbout } from "@/features/about";
-import { createAboutColumns } from "@/features/about";
+import { aboutTableColumns } from "@/features/about";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { Pagination } from "@/shared/components";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { FileText, Plus } from "lucide-react";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAboutStore } from "@/features/about";
 import I18n from "@/shared/components/I18n";
@@ -22,13 +19,12 @@ export default function AdminAboutsPage() {
   const setPage = useAboutStore((state) => state.setPage);
 
   const { data, isLoading, error } = useAbouts({ page, limit: 10 });
-  const [searchValue, setSearchValue] = useState("");
 
   const deleteAbout = useDeleteAbout();
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (item: { id: string }) => {
     if (confirm("Are you sure? This will permanently delete this about record.")) {
-      await deleteAbout.mutateAsync(id);
+      await deleteAbout.mutateAsync(item.id);
     }
   };
 
@@ -42,15 +38,8 @@ export default function AdminAboutsPage() {
   const records = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  const columns = createAboutColumns({
-    locale,
-    onView: (id) => router.push(`/${locale}/admin/abouts/${id}`),
-    onEdit: (id) => router.push(`/${locale}/admin/abouts/${id}/edit`),
-    onDelete: handleDelete,
-  });
-
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={FileText}
         title={<I18n>About Us</I18n>}
@@ -65,32 +54,19 @@ export default function AdminAboutsPage() {
           </Button>
         }
       />
-
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by title..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
+      <DataTableEngine
+        columns={aboutTableColumns}
         data={records}
         searchKey="title"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        searchPlaceholder="Search by title..."
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(item) => router.push(`/${locale}/admin/abouts/${item.id}`)}
+        onEdit={(item) => router.push(`/${locale}/admin/abouts/${item.id}/edit`)}
+        onDelete={(item) => handleDelete(item)}
       />
-
-      {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          variant="classic"
-          size="sm"
-        />
-      )}
     </div>
   );
 }

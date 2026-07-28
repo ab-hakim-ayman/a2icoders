@@ -9,9 +9,10 @@ import { DetailEngineConfig } from "@/shared/components/details/detail-engine.ty
 
 export default function ViewHeroPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, isLoading, error } = useHero(id);
+  const { data, isLoading, isPending, error } = useHero(id);
 
-  if (isLoading) return <StateScreen state="loading" title="Loading hero details" compact />;
+  if (isLoading || isPending)
+    return <StateScreen state="loading" title="Loading hero details" compact />;
   if (error || !data?.data)
     return <StateScreen state={error ? "error" : "notFound"} title="Hero not found" compact />;
 

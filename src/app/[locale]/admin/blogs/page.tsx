@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Newspaper, Plus, Trash2 } from "lucide-react";
 
 import { useBlogs, useDeleteBlog, useBlogStore } from "@/features/blog";
-import { blogColumns } from "@/features/blog/components/BlogTableColumns";
+import { blogTableColumns } from "@/features/blog/components/BlogTableColumns";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
@@ -95,7 +95,7 @@ export default function AdminBlogsPage() {
       {/* Enterprise Data Table Engine */}
       <DataTableEngine
         data={blogs}
-        columns={blogColumns}
+        columns={blogTableColumns}
         searchKey="title"
         searchPlaceholder="Search by title..."
         filters={filters}

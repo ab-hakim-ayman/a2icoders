@@ -1,37 +1,36 @@
 "use client";
 
-import type { AdminProfileRecord } from "@/features/profile";
-import { Pagination, Select, StateScreen } from "@/shared/components";
-import { Link } from "@/shared/i18n";
+import { Button } from "@/components/ui/button";
+import { StateScreen } from "@/shared/components/StateScreen";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
 import { RotateCcw, UserCog } from "lucide-react";
-import { useMemo, useState } from "react";
-
-import { useProfiles, useUpdateProfileVisibility } from "@/features/profile";
-import { useProfileStore } from "@/features/profile";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { createProfileColumns } from "@/features/profile";
-import { useRouter } from "next/navigation";
+import { useMemo } from "react";
+import { useProfiles, useProfileStore, profileTableColumns } from "@/features/profile";
+import { Link, useRouter } from "@/shared/i18n";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function AdminProfilesPage() {
   const router = useRouter();
   const locale = useLocale();
   const store = useProfileStore();
-  const [searchValue, setSearchValue] = useState(store.search);
-  const updateVisibility = useUpdateProfileVisibility();
 
   const query = useMemo(
     () => ({
       page: store.page,
       limit: store.limit,
-      search: store.search || undefined,
-      isPublic: store.isPublic === null ? undefined : store.isPublic,
       sort: store.sort,
     }),
-    [store.page, store.limit, store.search, store.isPublic, store.sort]
+    [store.page, store.limit, store.sort]
   );
 
   const { data, isLoading, error } = useProfiles(query);
@@ -41,20 +40,19 @@ export default function AdminProfilesPage() {
   const totalPages = meta?.totalPages ?? 1;
   const currentPage = meta?.page ?? store.page;
 
-  const handleToggleVisibility = async (profile: AdminProfileRecord) => {
-    await updateVisibility.mutateAsync({
-      id: profile.id,
-      data: { isPublic: !profile.isPublic },
-    });
-  };
-
-  const columns = createProfileColumns({
-    onView: (id) => router.push(`/${locale}/admin/profiles/${id}`),
-    onEdit: (id) => router.push(`/${locale}/admin/profiles/${id}/edit`),
-  });
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "isPublic",
+      placeholder: "Visibility",
+      options: [
+        { label: "Public", value: "true" },
+        { label: "Private", value: "false" },
+      ],
+    },
+  ];
 
   return (
-    <div className=" ui-reveal-up space-y-6">
+    <div className="ui-reveal-up space-y-6">
       <div className="-header">
         <AdminPageHeader
           icon={UserCog}
@@ -73,74 +71,49 @@ export default function AdminProfilesPage() {
           }
         />
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <label>
-              <span className="text-muted-foreground block text-sm font-medium">
-                <I18n>Public</I18n>
-              </span>
-              <Select
-                ariaLabel="Filter public profiles"
-                value={store.isPublic === null ? "all" : String(store.isPublic)}
-                onValueChange={(value) =>
-                  store.setIsPublic(value === "all" ? null : value === "true")
-                }
-                className="mt-2 w-full"
-                options={[
-                  { value: "all", label: "All" },
-                  { value: "true", label: "Public" },
-                  { value: "false", label: "Private" },
-                ]}
-              />
-            </label>
-          </div>
-          <TableSearch
-            value={searchValue}
-            onChange={(val) => {
-              setSearchValue(val);
-              store.setSearch(val);
-            }}
-            placeholder="Search profiles..."
-          />
-        </div>
-
         <div className="mt-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-end">
           <label className="min-w-0 xl:min-w-48">
             <span className="text-muted-foreground block text-sm font-medium">
               <I18n>Sort</I18n>
             </span>
             <Select
-              ariaLabel="Sort profiles"
               value={store.sort}
               onValueChange={(value) => store.setSort(value as typeof store.sort)}
-              className="mt-2 w-full xl:min-w-48"
-              options={[
-                { value: "createdAt_desc", label: "Newest first" },
-                { value: "createdAt_asc", label: "Oldest first" },
-                { value: "fullName_asc", label: "Name A-Z" },
-                { value: "fullName_desc", label: "Name Z-A" },
-                { value: "designation_asc", label: "Designation A-Z" },
-                { value: "designation_desc", label: "Designation Z-A" },
-                { value: "experienceYears_desc", label: "Most experience" },
-                { value: "experienceYears_asc", label: "Least experience" },
-              ]}
-            />
+            >
+              <SelectTrigger className="mt-2 w-full xl:min-w-48">
+                <SelectValue placeholder="Sort" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="createdAt_desc">Newest first</SelectItem>
+                <SelectItem value="createdAt_asc">Oldest first</SelectItem>
+                <SelectItem value="fullName_asc">Name A-Z</SelectItem>
+                <SelectItem value="fullName_desc">Name Z-A</SelectItem>
+                <SelectItem value="designation_asc">Designation A-Z</SelectItem>
+                <SelectItem value="designation_desc">Designation Z-A</SelectItem>
+                <SelectItem value="experienceYears_desc">Most experience</SelectItem>
+                <SelectItem value="experienceYears_asc">Least experience</SelectItem>
+              </SelectContent>
+            </Select>
           </label>
           <label className="min-w-0 sm:w-32">
             <span className="text-muted-foreground block text-sm font-medium">
               <I18n>Per page</I18n>
             </span>
             <Select
-              ariaLabel="Profiles per page"
               value={String(store.limit)}
               onValueChange={(value) => store.setLimit(Number(value))}
-              className="mt-2 w-32"
-              options={[
-                { value: "10", label: "10" },
-                { value: "20", label: "20" },
-                { value: "50", label: "50" },
-              ]}
-            />
+            >
+              <SelectTrigger className="mt-2 w-32">
+                <SelectValue placeholder="10" />
+              </SelectTrigger>
+              <SelectContent>
+                {[10, 20, 50].map((v) => (
+                  <SelectItem key={v} value={String(v)}>
+                    {v}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
           <button
             type="button"
@@ -166,22 +139,19 @@ export default function AdminProfilesPage() {
           <StateScreen state="error" title="Unable to load profiles" compact />
         ) : (
           <div className="space-y-6">
-            <UniversalDataTable
-              columns={columns}
+            <DataTableEngine
+              columns={profileTableColumns}
               data={profiles}
               searchKey="fullName"
-              searchValue={searchValue}
-              onSearchChange={setSearchValue}
+              searchPlaceholder="Search profiles..."
+              filters={filters}
+              isLoading={isLoading}
+              pageCount={totalPages}
+              currentPage={currentPage}
+              onPageChange={store.setPage}
+              onView={(item) => router.push(`/${locale}/admin/profiles/${item.id}`)}
+              onEdit={(item) => router.push(`/${locale}/admin/profiles/${item.id}/edit`)}
             />
-            {totalPages > 1 ? (
-              <div className="border-border border-t pt-5">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={store.setPage}
-                />
-              </div>
-            ) : null}
           </div>
         )}
       </div>
