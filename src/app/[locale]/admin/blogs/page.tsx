@@ -1,30 +1,31 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Select } from "@/shared/components/Select";
-import { useBlogs, useDeleteBlog } from "@/features/blog";
-import { createBlogColumns } from "@/features/blog";
-import { useBlogStore } from "@/features/blog";
-import { Pagination } from "@/shared/components";
-import { StateScreen } from "@/shared/components/StateScreen";
-import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
-import { Filter, Newspaper, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import I18n from "@/shared/components/I18n";
+import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
+import Link from "next/link";
+import { Newspaper, Plus, Trash2 } from "lucide-react";
+
+import { useBlogs, useDeleteBlog, useBlogStore } from "@/features/blog";
+import { blogColumns } from "@/features/blog/components/BlogTableColumns";
+import { StateScreen } from "@/shared/components/StateScreen";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
+import { Button } from "@/components/ui/button";
+import I18n from "@/shared/components/I18n";
 
 export default function AdminBlogsPage() {
   const router = useRouter();
   const locale = useLocale();
+
+  // Zustand Store Filters & Pagination
   const page = useBlogStore((state) => state.page);
   const statusFilter = useBlogStore((state) => state.statusFilter);
   const setPage = useBlogStore((state) => state.setPage);
   const setStatusFilter = useBlogStore((state) => state.setStatusFilter);
+
   const [featuredFilter, setFeaturedFilter] = useState<string>("");
-  const [searchValue, setSearchValue] = useState("");
 
   const { data, isLoading, error } = useBlogs({
     page,
@@ -41,9 +42,6 @@ export default function AdminBlogsPage() {
     }
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading blog posts" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load blog posts" compact />;
   }
@@ -51,16 +49,30 @@ export default function AdminBlogsPage() {
   const blogs = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  const columns = createBlogColumns({
-    locale,
-    onView: (id) => router.push(`/${locale}/admin/blogs/${id}`),
-    onEdit: (id) => router.push(`/${locale}/admin/blogs/${id}/edit`),
-    onDelete: handleDelete,
-  });
+  // Filter Configuration for DataTableEngine
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "status",
+      placeholder: "Status",
+      options: [
+        { label: "Draft", value: "DRAFT" },
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+    {
+      key: "isFeatured",
+      placeholder: "Featured",
+      options: [
+        { label: "Featured", value: "true" },
+        { label: "Not Featured", value: "false" },
+      ],
+    },
+  ];
 
   return (
-    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
-      { }
+    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
+      {/* Vercel-Style Page Header */}
       <AdminPageHeader
         icon={Newspaper}
         title={<I18n>Blog Posts</I18n>}
@@ -71,70 +83,42 @@ export default function AdminBlogsPage() {
           </I18n>
         }
         actions={
-          <Button
-            onClick={() => router.push(`/${locale}/admin/blogs/create`)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <I18n>Create New</I18n>
-          </Button>
+          <Link href={`/${locale}/admin/blogs/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
+          </Link>
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex w-full items-center sm:w-48">
-            <Filter className="text-muted-foreground/70 pointer-events-none absolute left-3.5 z-10 h-4 w-4" />
-            <Select
-              value={statusFilter || "all"}
-              onValueChange={(value) =>
-                setStatusFilter((value === "all" || value === null ? "" : value) as any)
-              }
-              options={[
-                { label: "All Status", value: "all" },
-                { label: "Draft", value: "DRAFT" },
-                { label: "Published", value: "PUBLISHED" },
-                { label: "Archived", value: "ARCHIVED" },
-              ]}
-              placeholder="All Status"
-            />
-          </div>
-          <Select
-            value={featuredFilter}
-            onValueChange={(value) => setFeaturedFilter(value ?? "")}
-            options={[
-              { label: "All Featured", value: "" },
-              { label: "Featured", value: "true" },
-              { label: "Not Featured", value: "false" },
-            ]}
-            placeholder="All Featured"
-          />
-        </div>
-        <TableSearch
-          value={searchValue}
-          onChange={setSearchValue}
-          placeholder="Search by title..."
-        />
-      </div>
-
-      <UniversalDataTable
-        columns={columns}
+      {/* Enterprise Data Table Engine */}
+      <DataTableEngine
         data={blogs}
+        columns={blogColumns}
         searchKey="title"
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
+        searchPlaceholder="Search by title..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(blog) => router.push(`/${locale}/admin/blogs/${blog.id}`)}
+        onEdit={(blog) => router.push(`/${locale}/admin/blogs/${blog.id}/edit`)}
+        onDelete={(blog) => handleDelete(blog.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selectedBlogs) => {
+              if (confirm(`Delete ${selectedBlogs.length} selected blogs?`)) {
+                await Promise.all(selectedBlogs.map((b) => deleteBlog.mutateAsync(b.id)));
+              }
+            },
+          },
+        ]}
       />
-
-      { }
-      {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          variant="gradient-glow"
-          size="sm"
-        />
-      )}
     </div>
   );
 }

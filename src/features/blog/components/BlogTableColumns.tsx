@@ -1,190 +1,99 @@
 import Link from "next/link";
-import { ColumnDef } from "@tanstack/react-table";
-import { StatusBadge } from "@/shared/components/StatusBadge";
-import { RowActionDispatcher } from "@/shared/components/tables/RowActionDispatcher";
-import { Badge } from "@/components/ui/badge";
-import I18n from "@/shared/components/I18n";
-import { FormattedDate } from "@/shared/components/FormattedDate";
+import { ColumnConfig } from "@/shared/components/tables/data-table-engine.types";
 import { Blog } from "../types/blog.types";
 
-interface CreateBlogColumnsProps {
-  locale: string;
-  onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
-  onView: (id: string) => void;
-}
-
-export const createBlogColumns = ({
-  locale,
-  onEdit,
-  onDelete,
-  onView,
-}: CreateBlogColumnsProps): ColumnDef<Blog>[] => [
-    {
-      accessorKey: "title",
-      header: "Title",
-      cell: ({ row }) => (
-        <span className="text-foreground block max-w-xs truncate font-medium">
-          {row.original.title}
-        </span>
-      ),
+export const blogTableColumns: ColumnConfig<Blog>[] = [
+  {
+    key: "cardImage",
+    header: "Image",
+    type: "image",
+  },
+  {
+    key: "title",
+    header: "Title",
+    type: "text",
+    sortable: true,
+  },
+  {
+    key: "slug",
+    header: "Slug",
+    type: "text",
+  },
+  {
+    key: "createdBy",
+    header: "Author",
+    render: (blog) => {
+      const actor = blog.createdBy;
+      return actor ? (
+        <Link
+          href={`/admin/users/${actor.id}`}
+          className="text-primary hover:text-primary/80 text-xs font-semibold underline-offset-2 hover:underline"
+        >
+          {actor.profile?.fullName || actor.name || actor.email}
+        </Link>
+      ) : (
+        <span className="text-muted-foreground/40">—</span>
+      );
     },
-    {
-      accessorKey: "slug",
-      header: "Slug",
-      cell: ({ row }) => (
-        <span className="text-muted-foreground font-mono text-xs">{row.original.slug}</span>
-      ),
+  },
+  {
+    key: "categories",
+    header: "Categories",
+    type: "relation",
+    hrefPrefix: "categories",
+  },
+  {
+    key: "tags",
+    header: "Tags",
+    type: "relation",
+    hrefPrefix: "tags",
+  },
+  {
+    key: "readTime",
+    header: "Read Time",
+    render: (blog) => (
+      <span className="text-foreground/80 font-mono text-xs">
+        {blog.readTime ? `${blog.readTime} min` : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "status",
+    header: "Status",
+    type: "status",
+  },
+  {
+    key: "isFeatured",
+    header: "Featured",
+    type: "boolean",
+  },
+  {
+    key: "publishedAt",
+    header: "Published At",
+    type: "datetime",
+    sortable: true,
+  },
+  {
+    key: "createdAt",
+    header: "Created At",
+    type: "datetime",
+    sortable: true,
+  },
+  {
+    key: "updatedBy",
+    header: "Updated By",
+    render: (blog) => {
+      const actor = blog.updatedBy;
+      return actor ? (
+        <Link
+          href={`/admin/users/${actor.id}`}
+          className="text-primary hover:text-primary/80 text-xs font-semibold underline-offset-2 hover:underline"
+        >
+          {actor.profile?.fullName || actor.name || actor.email}
+        </Link>
+      ) : (
+        <span className="text-muted-foreground/40">—</span>
+      );
     },
-    {
-      id: "author",
-      header: "Author",
-      cell: ({ row }) => {
-        const actor = row.original.createdBy;
-        return actor ? (
-          <Link
-            href={`/${locale}/admin/users/${actor.id}`}
-            className="text-primary hover:text-primary/80 text-sm underline-offset-2 hover:underline"
-          >
-            {actor.profile?.fullName || actor.name || actor.email}
-          </Link>
-        ) : (
-          <span className="text-muted-foreground text-sm">—</span>
-        );
-      },
-    },
-    {
-      id: "categories",
-      header: "Categories",
-      cell: ({ row }) => {
-        const cats = row.original.categories;
-        return (
-          <span className="text-muted-foreground text-sm">
-            {cats && cats.length > 0
-              ? cats
-                .map((c) => (
-                  <Link
-                    key={c.id}
-                    href={`/${locale}/admin/categories/${c.id}`}
-                    className="text-primary hover:text-primary/80 underline-offset-2 hover:underline"
-                  >
-                    {c.title}
-                  </Link>
-                ))
-                .reduce<React.ReactNode[]>((acc, link, i) => {
-                  acc.push(link);
-                  if (i < cats.length - 1) acc.push(", ");
-                  return acc;
-                }, [])
-              : "—"}
-          </span>
-        );
-      },
-    },
-    {
-      id: "tags",
-      header: "Tags",
-      cell: ({ row }) => {
-        const tags = row.original.tags;
-        return (
-          <span className="text-muted-foreground text-sm">
-            {tags && tags.length > 0
-              ? tags
-                .map((t) => (
-                  <Link
-                    key={t.id}
-                    href={`/${locale}/admin/tags/${t.id}`}
-                    className="text-primary hover:text-primary/80 underline-offset-2 hover:underline"
-                  >
-                    {t.title}
-                  </Link>
-                ))
-                .reduce<React.ReactNode[]>((acc, link, i) => {
-                  acc.push(link);
-                  if (i < tags.length - 1) acc.push(", ");
-                  return acc;
-                }, [])
-              : "—"}
-          </span>
-        );
-      },
-    },
-    {
-      accessorKey: "readTime",
-      header: "Read Time",
-      cell: ({ row }) => (
-        <span className="text-muted-foreground text-sm">
-          {row.original.readTime ? `${row.original.readTime} min` : "—"}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "status",
-      header: "Status",
-      cell: ({ row }) => <StatusBadge status={row.original.status as any} />,
-    },
-    {
-      accessorKey: "isFeatured",
-      header: "Featured",
-      cell: ({ row }) =>
-        row.original.isFeatured ? (
-          <Badge
-            variant="secondary"
-            className="bg-primary/10 text-primary rounded-full border-transparent px-3 py-0.5 text-xs font-semibold"
-          >
-            <I18n>Featured</I18n>
-          </Badge>
-        ) : (
-          <span className="text-muted-foreground/40">—</span>
-        ),
-    },
-    {
-      accessorKey: "publishedAt",
-      header: "Published At",
-      cell: ({ row }) => (
-        <span className="text-muted-foreground text-sm">
-          {row.original.publishedAt ? <FormattedDate date={row.original.publishedAt} /> : "—"}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "createdAt",
-      header: "Created At",
-      cell: ({ row }) => (
-        <span className="text-muted-foreground text-sm">
-          <FormattedDate date={row.original.createdAt} />
-        </span>
-      ),
-    },
-    {
-      id: "updatedBy",
-      header: "Updated By",
-      cell: ({ row }) => {
-        const actor = row.original.updatedBy;
-        return actor ? (
-          <Link
-            href={`/${locale}/admin/users/${actor.id}`}
-            className="text-primary hover:text-primary/80 text-sm underline-offset-2 hover:underline"
-          >
-            {actor.profile?.fullName || actor.name || actor.email}
-          </Link>
-        ) : (
-          <span className="text-muted-foreground text-sm">—</span>
-        );
-      },
-    },
-    {
-      id: "actions",
-      header: () => <div className="text-right">Actions</div>,
-      cell: ({ row }) => (
-        <div className="text-right">
-          <RowActionDispatcher
-            row={row.original}
-            onView={() => onView(row.original.id)}
-            onEdit={() => onEdit(row.original.id)}
-            onDelete={() => onDelete(row.original.id)}
-          />
-        </div>
-      ),
-    },
-  ];
+  },
+];

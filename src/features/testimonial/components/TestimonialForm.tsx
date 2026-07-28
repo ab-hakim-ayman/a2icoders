@@ -1,350 +1,146 @@
 "use client";
-import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { z } from "zod";
-import { MediaUploader } from "@/components/media/MediaUploader";
-import { CreateTestimonialSchema } from "../schemas/testimonial.schema";
 
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Select } from "@/shared/components/Select";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Star } from "lucide-react";
-import I18n from "@/shared/components/I18n";
+import { useMemo } from "react";
+import { FormEngine } from "@/shared/components/forms/FormEngine";
+import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
+import { CreateTestimonialSchema } from "../schemas/testimonial.schema";
 import { Testimonial, CreateTestimonialPayload } from "../types/testimonial.types";
 
 interface TestimonialFormProps {
   initialData?: Testimonial;
-  onSubmit: (data: any) => Promise<void> | void;
+  onSubmit: (data: CreateTestimonialPayload) => Promise<void> | void;
+  isSubmitting?: boolean;
   [key: string]: any;
 }
+
+const toDateTimeLocal = (date?: string | Date | null) => {
+  if (!date) return "";
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return "";
+  const YYYY = d.getFullYear();
+  const MM = String(d.getMonth() + 1).padStart(2, "0");
+  const DD = String(d.getDate()).padStart(2, "0");
+  const HH = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${YYYY}-${MM}-${DD}T${HH}:${mm}`;
+};
 
 export function TestimonialForm({
   initialData,
   onSubmit,
   isSubmitting = false,
 }: TestimonialFormProps) {
-  const {
-    register,
-    control,
-    handleSubmit,
-    setValue,
-    watch,
-    formState: { errors },
-  } = useForm<z.input<typeof CreateTestimonialSchema>, unknown, CreateTestimonialPayload>({
-    resolver: zodResolver(CreateTestimonialSchema),
-    defaultValues: {
-      authorName: initialData?.authorName || "",
-      authorPosition: initialData?.authorPosition || "",
-      message: initialData?.message || "",
-      rating: initialData?.rating || 5,
-      authorImage: initialData?.authorImage || null,
-      source: initialData?.source || "ADMIN",
-      email: initialData?.email || "",
-      status: initialData?.status || "DRAFT",
-      isFeatured: initialData?.isFeatured || false,
-      order: initialData?.order || 0,
-      submittedAt: initialData?.submittedAt
-        ? new Date(initialData.submittedAt).toISOString()
-        : null,
-      consentAt: initialData?.consentAt ? new Date(initialData.consentAt).toISOString() : null,
-      type: initialData?.type || "CLIENT",
-      clientId: initialData?.clientId || "",
-      employeeId: initialData?.employeeId || "",
-      authorImageAlt: undefined,
-    },
-  });
+  const config: FormEngineConfig<CreateTestimonialPayload> = {
+    sections: [
+      {
+        title: "Basic Details",
+        fields: [
+          { name: "authorName", label: "Author Name", type: "text", required: true, gridSpan: 6 },
+          { name: "authorPosition", label: "Author Position", type: "text", required: true, gridSpan: 6 },
+          { name: "message", label: "Message", type: "textarea", required: true, gridSpan: 12 },
+          { name: "rating", label: "Rating (1-5)", type: "number", gridSpan: 6 },
+          { name: "order", label: "Order", type: "number", gridSpan: 6 },
+          {
+            name: "status",
+            label: "Status",
+            type: "select",
+            required: true,
+            gridSpan: 6,
+            options: [
+              { label: "Draft", value: "DRAFT" },
+              { label: "Published", value: "PUBLISHED" },
+              { label: "Archived", value: "ARCHIVED" },
+            ],
+          },
+          {
+            name: "type",
+            label: "Type",
+            type: "select",
+            required: true,
+            gridSpan: 6,
+            options: [
+              { label: "Client", value: "CLIENT" },
+              { label: "Employee", value: "EMPLOYEE" },
+            ],
+          },
+          {
+            name: "source",
+            label: "Source",
+            type: "select",
+            required: true,
+            gridSpan: 6,
+            options: [
+              { label: "Admin Source", value: "ADMIN" },
+              { label: "Request Link Source", value: "REQUEST_LINK" },
+              { label: "Public Form Source", value: "PUBLIC_FORM" },
+            ],
+          },
+          { name: "email", label: "Email", type: "text", placeholder: "email@example.com", gridSpan: 6 },
+          {
+            name: "clientId",
+            label: "Client Id",
+            type: "text",
+            placeholder: "Client Id Placeholder",
+            gridSpan: 12,
+            condition: (values) => values.type === "CLIENT",
+          },
+          {
+            name: "employeeId",
+            label: "Employee Id",
+            type: "text",
+            required: true,
+            placeholder: "Employee Id Placeholder",
+            gridSpan: 12,
+            condition: (values) => values.type === "EMPLOYEE",
+          },
+          { name: "submittedAt", label: "Submitted At", type: "datetime-local" as any, gridSpan: 6 },
+          { name: "consentAt", label: "Consent At", type: "datetime-local" as any, gridSpan: 6 },
+          { name: "isFeatured", label: "Is Featured", type: "switch", gridSpan: 12 },
+        ],
+      },
+      {
+        title: "Author Image",
+        fields: [
+          { name: "authorImage", label: "Author Image", type: "media", mediaFolder: "testimonials", altTextField: "authorImageAlt" as any, gridSpan: 12 },
+        ],
+      },
+    ],
+  };
 
-  const currentRating = watch("rating") ?? 5;
-  const testimonialType = watch("type");
+  const formattedDefaults = useMemo(() => {
+    if (!initialData) return undefined;
+    return {
+      ...initialData,
+      rating: initialData.rating || 5,
+      clientId: initialData.clientId || "",
+      employeeId: initialData.employeeId || "",
+      submittedAt: initialData.submittedAt ? toDateTimeLocal(initialData.submittedAt) : "",
+      consentAt: initialData.consentAt ? toDateTimeLocal(initialData.consentAt) : "",
+      authorImage: initialData.authorImage || null,
+      email: initialData.email || "",
+    };
+  }, [initialData]);
 
   const onFormSubmit = async (data: CreateTestimonialPayload) => {
     const payload = {
       ...data,
       clientId: data.clientId || null,
       employeeId: data.type === "EMPLOYEE" ? data.employeeId : null,
+      submittedAt: data.submittedAt ? new Date(data.submittedAt).toISOString() : null,
+      consentAt: data.consentAt ? new Date(data.consentAt).toISOString() : null,
     };
-    await onSubmit(payload);
+    await onSubmit(payload as any);
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(onFormSubmit)}
-      className="container-custom space-y-5 md:space-y-6 xl:space-y-8"
-    >
-      <Card className="border-border bg-card/60 rounded-lg shadow-sm">
-        <CardContent className="space-y-5 p-6 md:space-y-6 md:p-6 xl:p-6">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:gap-8">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Author Name</I18n> *
-              </label>
-              <Input
-                {...register("authorName")}
-                className="bg-background/50 h-11 rounded-sm focus-visible:ring-1"
-              />
-              {errors.authorName && (
-                <p className="text-destructive text-xs font-medium">{errors.authorName.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Author Position</I18n> *
-              </label>
-              <Input
-                {...register("authorPosition")}
-                className="bg-background/50 h-11 rounded-sm focus-visible:ring-1"
-              />
-              {errors.authorPosition && (
-                <p className="text-destructive text-xs font-medium">
-                  {errors.authorPosition.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-              <I18n>Message</I18n> *
-            </label>
-            <Textarea
-              {...register("message")}
-              rows={4}
-              className="bg-background/50 resize-none rounded-sm focus-visible:ring-1"
-            />
-            {errors.message && (
-              <p className="text-destructive text-xs font-medium">{errors.message.message}</p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:gap-8">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Rating</I18n>
-              </label>
-              <div className="flex gap-1 pt-2">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setValue("rating", star, { shouldValidate: true })}
-                    className="rounded-md transition-colors"
-                  >
-                    <Star
-                      className={`h-6 w-6 ${star <= currentRating ? "fill-warning text-warning" : "text-muted-foreground/30"}`}
-                    />
-                  </button>
-                ))}
-              </div>
-              {errors.rating && (
-                <p className="text-destructive text-xs font-medium">{errors.rating.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Order</I18n>
-              </label>
-              <Input
-                type="number"
-                {...register("order", { valueAsNumber: true })}
-                className="bg-background/50 h-11 rounded-sm focus-visible:ring-1"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:gap-8">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Status</I18n> *
-              </label>
-              <Controller
-                control={control}
-                name="status"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} options={[
-                    { label: "Draft", value: "DRAFT" },
-                    { label: "Published", value: "PUBLISHED" },
-                    { label: "Archived", value: "ARCHIVED" },
-                  ]} />
-                )}
-              />
-              {errors.status && (
-                <p className="text-destructive text-xs font-medium">{errors.status.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Type</I18n>
-              </label>
-              <Controller
-                control={control}
-                name="type"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} options={[
-                    { label: "Client", value: "CLIENT" },
-                    { label: "Employee", value: "EMPLOYEE" },
-                  ]} />
-                )}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:gap-8">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Source</I18n>
-              </label>
-              <Controller
-                control={control}
-                name="source"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} options={[
-                    { label: "Admin Source", value: "ADMIN" },
-                    { label: "Request Link Source", value: "REQUEST_LINK" },
-                    { label: "Public Form Source", value: "PUBLIC_FORM" },
-                  ]} />
-                )}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Email</I18n>
-              </label>
-              <Input
-                type="email"
-                {...register("email")}
-                placeholder="email@example.com"
-                className="bg-background/50 h-11 rounded-sm focus-visible:ring-1"
-              />
-            </div>
-          </div>
-
-          {testimonialType === "CLIENT" ? (
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Client Id</I18n>
-              </label>
-              <Input
-                {...register("clientId")}
-                placeholder="Client Id Placeholder"
-                className="bg-background/50 h-11 rounded-sm focus-visible:ring-1"
-              />
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Employee Id</I18n> *
-              </label>
-              <Input
-                {...register("employeeId")}
-                placeholder="Employee Id Placeholder"
-                className="bg-background/50 h-11 rounded-sm focus-visible:ring-1"
-              />
-              {errors.employeeId && (
-                <p className="text-destructive text-xs font-medium">{errors.employeeId.message}</p>
-              )}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:gap-8">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Submitted At</I18n>
-              </label>
-              <Input
-                type="datetime-local"
-                {...register("submittedAt")}
-                className="bg-background/50 h-11 rounded-sm focus-visible:ring-1"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Consent At</I18n>
-              </label>
-              <Input
-                type="datetime-local"
-                {...register("consentAt")}
-                className="bg-background/50 h-11 rounded-sm focus-visible:ring-1"
-              />
-            </div>
-          </div>
-
-          <div className="border-border flex items-center gap-3 border-y py-2">
-            <Controller
-              control={control}
-              name="isFeatured"
-              render={({ field }) => (
-                <Switch id="isFeatured" checked={field.value} onCheckedChange={field.onChange} />
-              )}
-            />
-            <label
-              htmlFor="isFeatured"
-              className="text-foreground cursor-pointer text-sm font-medium select-none"
-            >
-              <I18n>Is Featured</I18n>
-            </label>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="border-border bg-card/60 rounded-lg shadow-sm">
-        <CardContent className="p-6 md:p-6">
-          <Controller
-            control={control}
-            name="authorImage"
-            render={({ field }) => (
-              <MediaUploader
-                label={"Author Image"}
-                value={typeof field.value === "string" ? field.value : null}
-                onChange={(value) => field.onChange(typeof value === "string" ? value : null)}
-                folder="a2icoders/testimonials"
-                helperText={"Upload Author Image"}
-                altText={watch("authorImageAlt") ?? ""}
-                onAltTextChange={(val) => setValue("authorImageAlt", val || null)}
-              />
-            )}
-          />
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-col gap-4 pt-4 md:pt-5">
-        {Object.keys(errors).length > 0 && (
-          <Alert
-            variant="destructive"
-            className="border-destructive/20 bg-destructive/10 rounded-md"
-          >
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="text-xs font-semibold">
-              <I18n>Please resolve errors before saving changes:</I18n>{" "}
-              {Object.keys(errors).join(", ")}
-            </AlertDescription>
-          </Alert>
-        )}
-
-        <div className="border-border flex justify-end gap-3 border-t pt-4 md:pt-5">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => window.history.back()}
-            className="border-border h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
-          >
-            <I18n>Cancel</I18n>
-          </Button>
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 cursor-pointer rounded-md px-6 font-semibold shadow-sm transition-all"
-          >
-            {isSubmitting ? "Saving" : "Save"}
-          </Button>
-        </div>
-      </div>
-    </form>
+    <FormEngine
+      schema={CreateTestimonialSchema}
+      config={config}
+      defaultValues={formattedDefaults as any}
+      onSubmit={onFormSubmit}
+      isSubmitting={isSubmitting}
+      submitText="Save"
+      folderPrefix="a2icoders"
+    />
   );
 }

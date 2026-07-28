@@ -1,95 +1,70 @@
-import { Mail, ArrowLeft } from "lucide-react";
-import { Link } from "@/shared/i18n";
-import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { newsletterService } from "@/features/newsletter/server";
-import { notFound } from "next/navigation";
-import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
-interface PageProps {
-  params: Promise<{ locale: string; id: string }>;
-}
+"use client";
 
-export default async function ViewNewsletterPage({ params }: PageProps) {
-  const { locale, id } = await params;
+import { useNewsletter, useDeleteNewsletter } from "@/features/newsletter";
+import { StateScreen } from "@/shared/components";
+import { DetailEngine } from "@/shared/components/details/DetailEngine";
+import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
+import { useRouter } from "@/shared/i18n";
+import { Mail } from "lucide-react";
+import { useParams } from "next/navigation";
 
-  let sub;
-  try {
-    sub = await newsletterService.getById(id);
-  } catch {
-    notFound();
-  }
+export default function ViewNewsletterPage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const { data, isLoading, error } = useNewsletter(id);
+  const deleteNewsletter = useDeleteNewsletter();
 
-  if (!sub) {
-    return <StateScreen state="notFound" title="Subscriber record not found" compact />;
-  }
+  if (isLoading) return <StateScreen state="loading" title="Loading subscriber details" compact />;
+  if (error || !data?.data)
+    return <StateScreen state={error ? "error" : "notFound"} title="Subscriber not found" compact />;
 
-  const meta = [
-    ["Email", sub.email],
-    [
-      "Status",
-      sub.status === "SUBSCRIBED"
-        ? "Active"
-        : sub.status === "ARCHIVED"
-          ? "Archived"
-          : "Unsubscribed",
+  const sub = data.data;
+
+  const handleDelete = async () => {
+    if (confirm("Delete this subscriber permanently?")) {
+      await deleteNewsletter.mutateAsync(id);
+      router.push("/admin/newsletters");
+    }
+  };
+
+  const config: DetailEngineConfig<typeof sub> = {
+    titleKey: "email",
+    statusKey: "status",
+    headerIcon: Mail,
+    eyebrow: "Subscriber Details",
+    actions: {
+      backHref: "/admin/newsletters",
+      onDelete: handleDelete,
+      isDeleting: deleteNewsletter.isPending,
+    },
+    mainSections: [
+      {
+        title: "Overview",
+        fields: [
+          { label: "Email Address", key: "email", type: "text", gridSpan: 12 },
+          { label: "Subscribed At", key: "subscribedAt", type: "datetime", gridSpan: 6 },
+          { label: "Unsubscribed At", key: "unsubscribedAt", type: "datetime", gridSpan: 6 },
+        ],
+      },
+      {
+        title: "Security & Tokens",
+        fields: [
+          { label: "Unsubscribe Token", key: "unsubscribeToken", type: "text", gridSpan: 12 },
+          { label: "Token Expires At", key: "unsubscribeTokenExpiresAt", type: "datetime", gridSpan: 12 },
+        ],
+      },
     ],
-    ["Subscribed", new Date(sub.subscribedAt).toLocaleString()],
-    ["Unsubscribed", sub.unsubscribedAt ? new Date(sub.unsubscribedAt).toLocaleString() : "N/A"],
-    ["Created", new Date(sub.createdAt).toLocaleString()],
-    ["Updated", new Date(sub.updatedAt).toLocaleString()],
-    ["Unsubscribe Token", sub.unsubscribeToken || "N/A"],
-    [
-      "Token Expires",
-      sub.unsubscribeTokenExpiresAt
-        ? new Date(sub.unsubscribeTokenExpiresAt).toLocaleString()
-        : "N/A",
+    sidebarSections: [
+      {
+        title: "Activity & Status",
+        fields: [
+          { label: "Created At", key: "createdAt", type: "datetime", gridSpan: 12 },
+          { label: "Updated At", key: "updatedAt", type: "datetime", gridSpan: 12 },
+          { label: "Archived At", key: "archivedAt", type: "datetime", gridSpan: 12 },
+        ],
+      },
     ],
-    ["Archived At", sub.archivedAt ? new Date(sub.archivedAt).toLocaleString() : "N/A"],
-  ];
+  };
 
-  return (
-    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
-        icon={Mail}
-        eyebrow={<I18n>Subscriber Details</I18n>}
-        title={<>{sub.email}</>}
-        actions={
-          <>
-            <Link
-              href="/admin/newsletters"
-              className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 shadow-sm"
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              <I18n>Back</I18n>
-            </Link>
-          </>
-        }
-        badges={
-          <>
-            <span
-              className={
-                sub.status === "SUBSCRIBED"
-                  ? "bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-                  : sub.status === "ARCHIVED"
-                    ? "bg-muted text-muted-foreground border-border inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-                    : "bg-warning/10 text-warning border-warning/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-              }
-            >
-              {sub.status === "SUBSCRIBED"
-                ? "Active"
-                : sub.status === "ARCHIVED"
-                  ? "Archived"
-                  : "Unsubscribed"}
-            </span>
-          </>
-        }
-      />
-
-      <RecordMetadataCard
-        title="Overview"
-        cols={2}
-        items={meta.map(([label, value]) => ({ label, value }))}
-      />
-    </div>
-  );
+  return <DetailEngine data={sub} config={config as any} />;
 }

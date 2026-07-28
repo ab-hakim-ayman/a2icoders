@@ -1,22 +1,11 @@
 "use client";
 
-import { useFaq } from "@/features/faq";
-import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { StatusBadge } from "@/shared/components/StatusBadge";
-import { HelpCircle } from "lucide-react";
 import { useParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Link } from "@/shared/i18n";
-import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
-import { RelatedRecordsSection } from "@/shared/components/admin/RelatedRecordsSection";
-
-function formatDate(value: Date | string | null | undefined) {
-  if (!value) return "N/A";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
-}
+import { HelpCircle } from "lucide-react";
+import { useFaq } from "@/features/faq";
+import { StateScreen } from "@/shared/components";
+import { DetailEngine } from "@/shared/components/details/DetailEngine";
+import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
 
 export default function ViewFaqPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,120 +17,99 @@ export default function ViewFaqPage() {
 
   const faq = data.data;
 
-  const overview = [
-    { label: "ID", value: faq.id },
-    { label: "Question", value: faq.question },
-    { label: "Order", value: String(faq.order) },
-    { label: "Status", value: faq.status },
-    { label: "Featured", value: faq.isFeatured ? "Yes" : "No" },
-  ];
-
-  const audit = [
-    { label: "Created At", value: formatDate(faq.createdAt) },
-    { label: "Updated At", value: formatDate(faq.updatedAt) },
-    { label: "Published At", value: formatDate(faq.publishedAt) },
-    { label: "Archived At", value: formatDate(faq.archivedAt) },
-    {
-      label: "Created By",
-      value:
-        faq.createdBy?.profile?.fullName || faq.createdBy?.name || faq.createdBy?.email || "N/A",
+  const config: DetailEngineConfig<typeof faq> = {
+    titleKey: "question",
+    statusKey: "status",
+    isFeaturedKey: "isFeatured",
+    headerIcon: HelpCircle,
+    eyebrow: "FAQ Details",
+    actions: {
+      editHref: `/admin/faqs/${faq.id}/edit`,
+      backHref: "/admin/faqs",
     },
-    {
-      label: "Updated By",
-      value:
-        faq.updatedBy?.profile?.fullName || faq.updatedBy?.name || faq.updatedBy?.email || "N/A",
-    },
-    { label: "Created By ID", value: faq.createdById || "N/A" },
-    { label: "Updated By ID", value: faq.updatedById || "N/A" },
-  ];
+    mainSections: [
+      {
+        title: "Overview",
+        fields: [
+          { label: "Order", key: "order", type: "text", gridSpan: 6 },
+        ],
+      },
+      {
+        title: "Q&A Content",
+        fields: [
+          {
+            label: "Question",
+            key: "question",
+            type: "custom",
+            gridSpan: 12,
+            render: () => (
+              <p className="text-foreground text-base font-semibold">{faq.question}</p>
+            ),
+          },
+          {
+            label: "Answer",
+            key: "answer",
+            type: "custom",
+            gridSpan: 12,
+            render: () => (
+              <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">{faq.answer}</p>
+            ),
+          },
+        ],
+      },
+    ],
+    sidebarSections: [
+      {
+        title: "Audit Trail",
+        fields: [
+          { label: "Published At", key: "publishedAt", type: "datetime" },
+          { label: "Archived At", key: "archivedAt", type: "datetime" },
+          { label: "Created At", key: "createdAt", type: "datetime" },
+          { label: "Updated At", key: "updatedAt", type: "datetime" },
+          {
+            label: "Created By",
+            key: "createdBy",
+            type: "user",
+            render: (rec) =>
+              rec.createdBy?.profile?.fullName ||
+              rec.createdBy?.name ||
+              rec.createdBy?.email ||
+              "—",
+          },
+          {
+            label: "Updated By",
+            key: "updatedBy",
+            type: "user",
+            render: (rec) =>
+              rec.updatedBy?.profile?.fullName ||
+              rec.updatedBy?.name ||
+              rec.updatedBy?.email ||
+              "—",
+          },
+        ],
+      },
+    ],
+    relatedSections: [
+      {
+        title: "Categories",
+        hrefPrefix: "categories",
+        variant: "badges",
+        getRecords: (rec) => rec.categories?.map((c: any) => ({ id: c.id, title: c.title })) || [],
+      },
+      {
+        title: "Events",
+        hrefPrefix: "events",
+        variant: "badges",
+        getRecords: (rec) => rec.events?.map((e: any) => ({ id: e.id, title: e.title })) || [],
+      },
+      {
+        title: "Services",
+        hrefPrefix: "services",
+        variant: "badges",
+        getRecords: (rec) => rec.services?.map((s: any) => ({ id: s.id, title: s.title })) || [],
+      },
+    ],
+  };
 
-  return (
-    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
-        icon={HelpCircle}
-        eyebrow={<I18n>FAQ Details</I18n>}
-        title={<>{faq.question}</>}
-        actions={
-          <>
-            <Link href={`/admin/faqs/${faq.id}/edit`}>
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 ui-card-hover h-10 rounded-xl px-5 font-semibold shadow-sm">
-                <I18n>Edit</I18n>
-              </Button>
-            </Link>
-            <Link href="/admin/faqs">
-              <Button
-                variant="outline"
-                className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 rounded-xl px-5 shadow-sm"
-              >
-                <I18n>Back</I18n>
-              </Button>
-            </Link>
-          </>
-        }
-        badges={
-          <>
-            <StatusBadge status={faq.status as any} />
-            {faq.isFeatured && (
-              <span className="bg-primary/10 text-primary border-primary/20 inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-medium">
-                <I18n>Featured</I18n>
-              </span>
-            )}
-            {faq.categories?.map((cat: any) => (
-              <span
-                key={cat.id}
-                className="text-muted-foreground bg-muted/50 border-border rounded-full border px-3 py-0.5 text-xs font-medium"
-              >
-                {cat.title}
-              </span>
-            ))}
-          </>
-        }
-      />
-
-      <div className="3xl:grid-cols-5 5xl:grid-cols-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="space-y-6">
-          <RecordMetadataCard title="Overview" cols={2} items={overview} />
-
-          <RelatedRecordsSection
-            title="Categories"
-            records={faq.categories?.map((c: any) => ({
-              id: c.id,
-              title: c.title,
-            }))}
-            hrefPrefix="categories"
-            variant="badges"
-          />
-          <RelatedRecordsSection
-            title="Events"
-            records={faq.events?.map((e: any) => ({ id: e.id, title: e.title }))}
-            hrefPrefix="events"
-            variant="badges"
-          />
-          <RelatedRecordsSection
-            title="Services"
-            records={faq.services?.map((s: any) => ({ id: s.id, title: s.title }))}
-            hrefPrefix="services"
-            variant="badges"
-          />
-
-          <RecordMetadataCard title="Audit Trail" cols={2} items={audit} />
-        </div>
-
-        <div className="space-y-6">
-          <Card className="border-border bg-card/60 ui-card-hover rounded-xl border p-6 shadow-sm">
-            <h2 className="text-foreground border-border mb-4 border-b pb-3 text-sm font-bold tracking-wider uppercase">
-              <I18n>Question</I18n>
-            </h2>
-            <p className="text-foreground mb-6 text-base font-semibold">{faq.question}</p>
-            <h2 className="text-foreground border-border mb-4 border-b pb-3 text-sm font-bold tracking-wider uppercase">
-              <I18n>Answer</I18n>
-            </h2>
-            <div className="prose dark:prose-invert text-foreground/90 max-w-none text-sm leading-relaxed">
-              <p className="text-muted-foreground whitespace-pre-wrap">{faq.answer}</p>
-            </div>
-          </Card>
-        </div>
-      </div>
-    </div>
-  );
+  return <DetailEngine data={faq} config={config as any} />;
 }

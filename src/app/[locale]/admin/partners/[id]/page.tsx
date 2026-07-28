@@ -1,122 +1,95 @@
-import { Globe, ArrowLeft, Pencil } from "lucide-react";
-import { Link } from "@/shared/i18n";
-import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { StatusBadge } from "@/shared/components/StatusBadge";
-import { partnerService } from "@/features/partner/server";
-import { notFound } from "next/navigation";
+"use client";
 
-import { buttonVariants } from "@/components/ui/button";
-import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { usePartner, useDeletePartner } from "@/features/partner";
+import { StateScreen } from "@/shared/components";
+import { DetailEngine } from "@/shared/components/details/DetailEngine";
+import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
+import { useRouter } from "@/shared/i18n";
+import { Globe } from "lucide-react";
+import { useParams } from "next/navigation";
 
-interface PageProps {
-  params: Promise<{ locale: string; id: string }>;
-}
+export default function ViewPartnerPage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const { data, isLoading, error } = usePartner(id);
+  const deletePartner = useDeletePartner();
 
-export default async function ViewPartnerPage({ params }: PageProps) {
-  const { locale, id } = await params;
+  if (isLoading) return <StateScreen state="loading" title="Loading partner details" compact />;
+  if (error || !data?.data)
+    return <StateScreen state={error ? "error" : "notFound"} title="Partner not found" compact />;
 
-  let partner;
-  try {
-    partner = await partnerService.getById(id);
-  } catch {
-    notFound();
-  }
+  const partner = data.data;
 
-  if (!partner) {
-    return <StateScreen state="notFound" title="Partner record not found" compact />;
-  }
+  const handleDelete = async () => {
+    if (confirm("Delete this partner permanently?")) {
+      await deletePartner.mutateAsync(id);
+      router.push("/admin/partners");
+    }
+  };
 
-  const meta = [
-    ["Title", partner.title],
-    ["Type", partner.type],
-    ["Website", partner.website || "N/A"],
-    ["Order", String(partner.order)],
-    ["Featured", partner.isFeatured ? "Yes" : "No"],
-    ["Created", new Date(partner.createdAt).toLocaleString()],
-    ["Updated", new Date(partner.updatedAt).toLocaleString()],
-    ["Created by", partner.createdBy?.name || partner.createdBy?.email || "N/A"],
-    ["Updated by", partner.updatedBy?.name || partner.updatedBy?.email || "N/A"],
-    ["Published At", partner.publishedAt ? new Date(partner.publishedAt).toLocaleString() : "N/A"],
-    ["Archived At", partner.archivedAt ? new Date(partner.archivedAt).toLocaleString() : "N/A"],
-  ];
+  const config: DetailEngineConfig<typeof partner> = {
+    titleKey: "title",
+    subtitleKey: "shortDesc",
+    statusKey: "status",
+    isFeaturedKey: "isFeatured",
+    headerIcon: Globe,
+    eyebrow: "Partner Details",
+    actions: {
+      editHref: `/admin/partners/${partner.id}/edit`,
+      backHref: "/admin/partners",
+      onDelete: handleDelete,
+      isDeleting: deletePartner.isPending,
+    },
+    mainSections: [
+      {
+        title: "Overview",
+        fields: [
+          { label: "Partner Name", key: "title", type: "text", gridSpan: 6 },
+          { label: "Type", key: "type", type: "text", gridSpan: 6 },
+          { label: "Website", key: "website", type: "link", gridSpan: 6 },
+          { label: "Display Order", key: "order", type: "text", gridSpan: 6 },
+          { label: "Short Description", key: "shortDesc", type: "text", gridSpan: 12 },
+        ],
+      },
+    ],
+    sidebarSections: [
+      {
+        title: "Visual Assets",
+        fields: [
+          { label: "Partner Logo", key: "logo", type: "media", gridSpan: 12 },
+        ],
+      },
+      {
+        title: "Activity & History",
+        fields: [
+          { label: "Published At", key: "publishedAt", type: "datetime", gridSpan: 12 },
+          { label: "Archived At", key: "archivedAt", type: "datetime", gridSpan: 12 },
+          { label: "Created At", key: "createdAt", type: "datetime", gridSpan: 12 },
+          { label: "Updated At", key: "updatedAt", type: "datetime", gridSpan: 12 },
+          {
+            label: "Created By",
+            key: "createdBy",
+            type: "custom",
+            gridSpan: 12,
+            render: (rec) =>
+              rec.createdBy?.name ||
+              rec.createdBy?.email ||
+              "—",
+          },
+          {
+            label: "Updated By",
+            key: "updatedBy",
+            type: "custom",
+            gridSpan: 12,
+            render: (rec) =>
+              rec.updatedBy?.name ||
+              rec.updatedBy?.email ||
+              "—",
+          },
+        ],
+      },
+    ],
+  };
 
-  return (
-    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
-        icon={Globe}
-        eyebrow={<I18n>Partner Details</I18n>}
-        title={<>{partner.title}</>}
-        description={partner.shortDesc}
-        actions={
-          <>
-            <Link
-              href={`/admin/partners/${partner.id}/edit`}
-              className={buttonVariants({
-                variant: "default",
-                className:
-                  "ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-5 shadow-sm",
-              })}
-            >
-              <Pencil className="h-4 w-4" />
-              <I18n>Edit</I18n>
-            </Link>
-
-            <Link
-              href="/admin/partners"
-              className={buttonVariants({
-                variant: "outline",
-                className:
-                  "border-border bg-surface-elevated text-foreground ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-4 shadow-sm",
-              })}
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <I18n>Back</I18n>
-            </Link>
-          </>
-        }
-        badges={
-          <>
-            <StatusBadge status={partner.status as any} />
-            {partner.isFeatured && (
-              <span className="border-primary/20 bg-primary/10 text-primary rounded-full border px-3 py-0.5 text-xs font-semibold">
-                <I18n>Featured</I18n>
-              </span>
-            )}
-            <span className="text-muted-foreground bg-muted/40 border-border rounded-full border px-3 py-0.5 text-xs font-medium">
-              {partner.type}
-            </span>
-          </>
-        }
-      />
-
-      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="w-full space-y-6 lg:col-span-2">
-          <RecordMetadataCard
-            title="Overview"
-            cols={2}
-            items={meta.map(([label, value]) => ({ label, value: String(value) }))}
-          />
-        </div>
-
-        <div className="space-y-6">
-          {partner.logo && (
-            <div className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-none border shadow-sm sm:rounded-lg">
-              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <Globe className="h-3.5 w-3.5" />
-                <I18n>Partner Logo</I18n>
-              </div>
-              <div className="bg-muted/20 flex items-center justify-center p-6">
-                <img
-                  src={partner.logo}
-                  alt={partner.title}
-                  className="h-24 w-auto object-contain"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+  return <DetailEngine data={partner} config={config as any} />;
 }

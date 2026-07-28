@@ -1,24 +1,18 @@
 "use client";
+
+import { useMemo } from "react";
+import { FormEngine } from "@/shared/components/forms/FormEngine";
+import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
+import { CreateTeamMemberSchema, TEAM_MEMBER_ROLES } from "../schemas/team-member.schema";
+import { CreateTeamMemberPayload, TeamMember } from "../types/team-member.types";
 import { usePublishedTeams } from "@/features/team";
 import { useUsers } from "@/features/user";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
-import type { z } from "zod";
-import { CreateTeamMemberSchema, TEAM_MEMBER_ROLES } from "../schemas/team-member.schema";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/shared/components/Select";
-import { Switch } from "@/components/ui/switch";
-import { AlertCircle } from "lucide-react";
-import I18n from "@/shared/components/I18n";
-import { CreateTeamMemberPayload, TeamMember } from "../types/team-member.types";
 
 interface TeamMemberFormProps {
   initialData?: TeamMember;
   onSubmit: (data: CreateTeamMemberPayload) => Promise<void>;
   isSubmitting?: boolean;
+  [key: string]: any;
 }
 
 function userLabel(user: any) {
@@ -38,147 +32,52 @@ export function TeamMemberForm({
   const teams = teamsData?.data || [];
   const users = usersData?.data?.data || [];
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<z.input<typeof CreateTeamMemberSchema>, unknown, CreateTeamMemberPayload>({
-    resolver: zodResolver(CreateTeamMemberSchema),
-    defaultValues: {
-      teamId: initialData?.teamId || "",
-      userId: initialData?.userId || "",
-      role: initialData?.role || "MEMBER",
-      order: initialData?.order ?? 0,
-      isVisible: initialData?.isVisible ?? true,
-    },
-  });
+  const teamOptions = useMemo(() => {
+    return teams.map((team) => ({ label: team.title, value: team.id }));
+  }, [teams]);
 
-  const onFormSubmit = async (data: CreateTeamMemberPayload) => {
-    await onSubmit(data);
+  const userOptions = useMemo(() => {
+    return users.map((user) => ({ label: userLabel(user), value: user.id }));
+  }, [users]);
+
+  const roleOptions = useMemo(() => {
+    return TEAM_MEMBER_ROLES.map((role) => ({
+      label: role.split("_").map((word) => word.charAt(0) + word.slice(1).toLowerCase()).join(" "),
+      value: role,
+    }));
+  }, []);
+
+  const config: FormEngineConfig<CreateTeamMemberPayload> = {
+    sections: [
+      {
+        title: "Basic Details",
+        fields: [
+          { name: "teamId", label: "Team", type: "select", required: true, options: teamOptions, placeholder: "Select Team", gridSpan: 6 },
+          { name: "userId", label: "User", type: "select", required: true, options: userOptions, placeholder: "Select User", gridSpan: 6 },
+          { name: "role", label: "Role", type: "select", required: true, options: roleOptions, gridSpan: 6 },
+          { name: "order", label: "Order", type: "number", gridSpan: 6 },
+          { name: "isVisible", label: "Is Visible", type: "switch", gridSpan: 12 },
+        ],
+      },
+    ],
   };
 
+  const formattedDefaults = useMemo(() => {
+    if (!initialData) return undefined;
+    return {
+      ...initialData,
+    };
+  }, [initialData]);
+
   return (
-    <form onSubmit={handleSubmit(onFormSubmit)} className="mx-auto max-w-3xl space-y-6">
-      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
-        <CardContent className="space-y-6 p-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Team Id</I18n> *
-              </label>
-              <Controller
-                control={control}
-                name="teamId"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} options={teams.map((team) => ({ label: team.title, value: team.id }))} placeholder={"Select Category"} />
-                )}
-              />
-              {errors.teamId && (
-                <p className="text-destructive text-xs font-medium">{errors.teamId.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>User Id</I18n> *
-              </label>
-              <Controller
-                control={control}
-                name="userId"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} options={users.map((user) => ({ label: userLabel(user), value: user.id }))} placeholder={"Select Category"} />
-                )}
-              />
-              {errors.userId && (
-                <p className="text-destructive text-xs font-medium">{errors.userId.message}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Role</I18n> *
-              </label>
-              <Controller
-                control={control}
-                name="role"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} options={TEAM_MEMBER_ROLES.map((role) => ({
-                    label: role.split("_").map((word) => word.charAt(0) + word.slice(1).toLowerCase()).join(" "),
-                    value: role,
-                  }))} />
-                )}
-              />
-              {errors.role && (
-                <p className="text-destructive text-xs font-medium">{errors.role.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Order</I18n>
-              </label>
-              <Input
-                type="number"
-                {...register("order", { valueAsNumber: true })}
-                className="bg-background/50 h-11 rounded-xl focus-visible:ring-1"
-              />
-              {errors.order && (
-                <p className="text-destructive text-xs font-medium">{errors.order.message}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="border-border flex items-center gap-3 border-y py-2">
-            <Controller
-              control={control}
-              name="isVisible"
-              render={({ field }) => (
-                <Switch id="isVisible" checked={field.value} onCheckedChange={field.onChange} />
-              )}
-            />
-            <label
-              htmlFor="isVisible"
-              className="text-foreground cursor-pointer text-sm font-medium select-none"
-            >
-              <I18n>Is Visible</I18n>
-            </label>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-col gap-4 pt-4">
-        {Object.keys(errors).length > 0 && (
-          <Alert
-            variant="destructive"
-            className="border-destructive/20 bg-destructive/10 rounded-xl"
-          >
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="text-xs font-semibold">
-              <I18n>Please resolve errors before saving changes:</I18n>{" "}
-              {Object.keys(errors).join(", ")}
-            </AlertDescription>
-          </Alert>
-        )}
-
-        <div className="border-border flex justify-end gap-3 border-t pt-5">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => window.history.back()}
-            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
-          >
-            <I18n>Cancel</I18n>
-          </Button>
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 cursor-pointer rounded-xl px-6 font-semibold shadow-sm transition-all"
-          >
-            {isSubmitting ? "Saving" : "Save"}
-          </Button>
-        </div>
-      </div>
-    </form>
+    <FormEngine
+      schema={CreateTeamMemberSchema}
+      config={config}
+      defaultValues={formattedDefaults as any}
+      onSubmit={onSubmit}
+      isSubmitting={isSubmitting}
+      submitText="Save"
+      folderPrefix="a2icoders"
+    />
   );
 }

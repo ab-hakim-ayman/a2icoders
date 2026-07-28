@@ -1,21 +1,9 @@
 "use client";
-import { useMemo, useEffect } from "react";
-import { useForm, Controller, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { z } from "zod";
-import { MediaUploader } from "@/components/media/MediaUploader";
-import { MultiSelect, Select } from "@/shared/components";
-import { CreateCaseStudySchema } from "../schemas/case-study.schema";
-import { ContentEditorDynamic as ContentEditor } from "@/components/content/ContentEditorDynamic";
 
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
-import I18n from "@/shared/components/I18n";
+import { useMemo } from "react";
+import { FormEngine } from "@/shared/components/forms/FormEngine";
+import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
+import { CreateCaseStudySchema } from "../schemas/case-study.schema";
 import { CaseStudy, CreateCaseStudyPayload } from "../types/case-study.types";
 import { useCategories } from "@/features/category";
 import { useTags } from "@/features/tag";
@@ -42,445 +30,103 @@ export function CaseStudyForm({
   categoryOptions: externalCategoryOptions,
   tagOptions: externalTagOptions,
 }: CaseStudyFormProps) {
-  const {
-    register,
-    control,
-    handleSubmit,
-    setValue,
-    watch,
-    formState: { errors },
-  } = useForm<z.input<typeof CreateCaseStudySchema>, unknown, CreateCaseStudyPayload>({
-    resolver: zodResolver(CreateCaseStudySchema),
-    defaultValues: {
-      title: initialData?.title || "",
-      slug: initialData?.slug || "",
-      shortDesc: initialData?.shortDesc || null,
-      projectId: initialData?.projectId || "",
-      testimonialIds: initialData?.testimonials?.map((t: any) => t.id) || [],
-      categoryIds: initialData?.categories?.map((c: any) => c.id) || [],
-      tagIds: initialData?.tags?.map((t: any) => t.id) || [],
-      cardImage: (initialData?.cardImage ?? null) as string | null,
-      galleryImages: initialData?.galleryImages || [],
-      status: initialData?.status || "DRAFT",
-      isFeatured: initialData?.isFeatured || false,
-      seoTitle: (initialData?.seoTitle ?? null) as string | null,
-      seoDescription: (initialData?.seoDescription ?? null) as string | null,
-      ogImage: (initialData?.ogImage ?? null) as string | null,
-      contentJson: (initialData?.contentJson ?? null) as any,
-      heroImage: (initialData?.heroImage ?? null) as string | null,
-      heroVideoUrl: (initialData?.heroVideoUrl ?? null) as string | null,
-      demoVideoUrl: (initialData?.demoVideoUrl ?? null) as string | null,
-      order: initialData?.order ?? 0,
-    },
-  });
-
-  const { data: projectsData } = useProjects(
-    externalProjectOptions ? undefined : { limit: 100 }
-  );
-  const { data: testimonialsData } = useTestimonials(
-    externalTestimonialOptions ? undefined : { limit: 100 }
-  );
-  const { data: categoriesData } = useCategories(
-    externalCategoryOptions ? undefined : { scope: "CASE_STUDY", limit: 100 }
-  );
+  const { data: projectsData } = useProjects(externalProjectOptions ? undefined : { limit: 100 });
+  const { data: testimonialsData } = useTestimonials(externalTestimonialOptions ? undefined : { limit: 100 });
+  const { data: categoriesData } = useCategories(externalCategoryOptions ? undefined : { scope: "CASE_STUDY", limit: 100 });
   const { data: tagsData } = useTags(externalTagOptions ? undefined : { limit: 100 });
 
-  const generateSlug = (title: string) =>
-    title
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .replace(/--+/g, "-")
-      .trim();
-
-  const titleValue = watch("title");
-  const heroImageAlt = watch("heroImageAlt");
-  const cardImageAlt = watch("cardImageAlt");
-  const ogImageAlt = watch("ogImageAlt");
-  const galleryImagesAltTexts = watch("galleryImagesAltTexts");
-
-  useEffect(() => {
-    if (!initialData && titleValue) {
-      setValue("slug", generateSlug(titleValue), { shouldValidate: true });
-    }
-  }, [titleValue, setValue, initialData]);
-
-  const onFormSubmit = async (data: CreateCaseStudyPayload) => {
-    await onSubmit(data);
-  };
-
-  const projectOptions: SelectOption[] = useMemo(() => {
+  const projectOptions = useMemo(() => {
     if (externalProjectOptions) return externalProjectOptions;
-    const items = Array.isArray(projectsData)
-      ? projectsData
-      : (projectsData as any)?.data?.data || (projectsData as any)?.data || [];
-    return Array.isArray(items)
-      ? items.map((item: any) => ({ label: item.title, value: item.id }))
-      : [];
+    const items = (projectsData as any)?.data?.data || projectsData || [];
+    return Array.isArray(items) ? items.map((p: any) => ({ label: p.title, value: p.id })) : [];
   }, [externalProjectOptions, projectsData]);
 
-  const testimonialOptions: SelectOption[] = useMemo(() => {
+  const testimonialOptions = useMemo(() => {
     if (externalTestimonialOptions) return externalTestimonialOptions;
-    const items = Array.isArray(testimonialsData)
-      ? testimonialsData
-      : (testimonialsData as any)?.data?.data || (testimonialsData as any)?.data || [];
-    return Array.isArray(items)
-      ? items.map((item: any) => ({ label: item.authorName, value: item.id }))
-      : [];
+    const items = (testimonialsData as any)?.data?.data || testimonialsData || [];
+    return Array.isArray(items) ? items.map((t: any) => ({ label: t.authorName, value: t.id })) : [];
   }, [externalTestimonialOptions, testimonialsData]);
 
-  const categoryOptions: SelectOption[] = useMemo(() => {
+  const categoryOptions = useMemo(() => {
     if (externalCategoryOptions) return externalCategoryOptions;
-    const items = Array.isArray(categoriesData)
-      ? categoriesData
-      : (categoriesData as any)?.data?.data || (categoriesData as any)?.data || [];
-    return Array.isArray(items)
-      ? items.map((item: any) => ({ label: item.title, value: item.id }))
-      : [];
+    const items = (categoriesData as any)?.data?.data || categoriesData || [];
+    return Array.isArray(items) ? items.map((c: any) => ({ label: c.title, value: c.id })) : [];
   }, [externalCategoryOptions, categoriesData]);
 
-  const tagOptions: SelectOption[] = useMemo(() => {
+  const tagOptions = useMemo(() => {
     if (externalTagOptions) return externalTagOptions;
-    const items = Array.isArray(tagsData)
-      ? tagsData
-      : (tagsData as any)?.data?.data || (tagsData as any)?.data || [];
-    return Array.isArray(items)
-      ? items.map((item: any) => ({ label: item.title, value: item.id }))
-      : [];
+    const items = (tagsData as any)?.data?.data || tagsData || [];
+    return Array.isArray(items) ? items.map((t: any) => ({ label: t.title, value: t.id })) : [];
   }, [externalTagOptions, tagsData]);
 
+  const config: FormEngineConfig<CreateCaseStudyPayload> = {
+    sections: [
+      {
+        title: "Basic Details",
+        fields: [
+          { name: "title", label: "Title", type: "text", required: true, gridSpan: 6 },
+          { name: "slug", label: "Slug", type: "slug", sourceField: "title", required: true, gridSpan: 6 },
+          {
+            name: "status",
+            label: "Status",
+            type: "select",
+            required: true,
+            gridSpan: 6,
+            options: [
+              { label: "Draft", value: "DRAFT" },
+              { label: "Published", value: "PUBLISHED" },
+              { label: "Archived", value: "ARCHIVED" },
+            ],
+          },
+          { name: "projectId", label: "Project", type: "select", required: true, options: projectOptions, gridSpan: 6 },
+          { name: "testimonialIds" as any, label: "Testimonials", type: "multiselect", options: testimonialOptions, gridSpan: 6 },
+          { name: "order", label: "Order", type: "number", gridSpan: 6 },
+          { name: "categoryIds" as any, label: "Categories", type: "multiselect", options: categoryOptions, gridSpan: 6 },
+          { name: "tagIds" as any, label: "Tags", type: "multiselect", options: tagOptions, gridSpan: 6 },
+          { name: "isFeatured", label: "Is Featured", type: "switch", gridSpan: 12 },
+          { name: "shortDesc", label: "Short Desc", type: "textarea", gridSpan: 12 },
+          { name: "contentJson", label: "Content", type: "editor", editorProps: { variant: "caseStudy" }, gridSpan: 12 },
+        ],
+      },
+      {
+        title: "Media Assets",
+        fields: [
+          { name: "cardImage", label: "Card Image", type: "media", mediaFolder: "case-studies", altTextField: "cardImageAlt" as any, gridSpan: 6 },
+          { name: "heroImage", label: "Hero Image", type: "media", mediaFolder: "case-studies", altTextField: "heroImageAlt" as any, gridSpan: 6 },
+          { name: "heroVideoUrl", label: "Hero Video Url", type: "media", acceptMedia: "video/*", mediaFolder: "case-studies", gridSpan: 6 },
+          { name: "demoVideoUrl", label: "Demo Video Url", type: "media", acceptMedia: "video/*", mediaFolder: "case-studies", gridSpan: 6 },
+          { name: "ogImage", label: "Og Image", type: "media", mediaFolder: "case-studies", altTextField: "ogImageAlt" as any, gridSpan: 12 },
+          { name: "galleryImages", label: "Gallery Images", type: "media-gallery", mediaFolder: "case-studies/gallery", altTextsField: "galleryImagesAltTexts" as any, gridSpan: 12 },
+        ],
+      },
+      {
+        title: "SEO",
+        fields: [
+          { name: "seoTitle", label: "Seo Title", type: "text", gridSpan: 12 },
+          { name: "seoDescription", label: "Seo Description", type: "textarea", gridSpan: 12 },
+        ],
+      },
+    ],
+  };
+
+  const formattedDefaults = initialData
+    ? {
+      ...initialData,
+      testimonialIds: initialData.testimonials?.map((t: any) => t.id) || [],
+      categoryIds: initialData.categories?.map((c: any) => c.id) || [],
+      tagIds: initialData.tags?.map((t: any) => t.id) || [],
+    }
+    : undefined;
+
   return (
-    <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom space-y-6 3xl:space-y-8 5xl:space-y-10">
-      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
-        <CardContent className="space-y-6 3xl:space-y-8 5xl:space-y-10 p-6 3xl:p-8 5xl:p-10">
-          <div className="grid grid-cols-1 gap-6 3xl:gap-8 5xl:gap-10 md:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Title</I18n> *
-              </label>
-              <Input
-                {...register("title")}
-                className="bg-background/50 h-11 rounded-xl focus-visible:ring-1"
-              />
-              {errors.title && (
-                <p className="text-destructive text-xs font-medium">{errors.title.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Slug</I18n> *
-              </label>
-              <Input
-                {...register("slug")}
-                className="bg-background/50 h-11 rounded-xl focus-visible:ring-1"
-              />
-              {errors.slug && (
-                <p className="text-destructive text-xs font-medium">{errors.slug.message}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Status</I18n> *
-              </label>
-              <Controller
-                control={control}
-                name="status"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} options={[
-                    { label: "Draft", value: "DRAFT" },
-                    { label: "Published", value: "PUBLISHED" },
-                    { label: "Archived", value: "ARCHIVED" },
-                  ]} />
-                )}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Project</I18n> *
-              </label>
-              <Controller
-                control={control}
-                name="projectId"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} options={projectOptions.map((opt) => ({ label: opt.label, value: opt.value }))} placeholder="Select Project..." />
-                )}
-              />
-              {errors.projectId && (
-                <p className="text-destructive text-xs font-medium">{errors.projectId.message}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Testimonials</I18n>
-              </label>
-              <Controller
-                control={control}
-                name="testimonialIds"
-                render={({ field }) => (
-                  <MultiSelect
-                    options={testimonialOptions}
-                    value={field.value || []}
-                    onChange={field.onChange}
-                    placeholder="Select Testimonials..."
-                  />
-                )}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Order</I18n>
-              </label>
-              <Input
-                type="number"
-                {...register("order", { valueAsNumber: true })}
-                className="bg-background/50 h-11 rounded-xl focus-visible:ring-1"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Categories</I18n>
-              </label>
-              <Controller
-                control={control}
-                name="categoryIds"
-                render={({ field }) => (
-                  <MultiSelect
-                    options={categoryOptions}
-                    value={field.value || []}
-                    onChange={field.onChange}
-                    placeholder="Select Categories..."
-                  />
-                )}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Tags</I18n>
-              </label>
-              <Controller
-                control={control}
-                name="tagIds"
-                render={({ field }) => (
-                  <MultiSelect
-                    options={tagOptions}
-                    value={field.value || []}
-                    onChange={field.onChange}
-                    placeholder="Select Tags..."
-                  />
-                )}
-              />
-            </div>
-          </div>
-
-          <div className="border-border flex items-center gap-3 border-y py-2">
-            <Controller
-              control={control}
-              name="isFeatured"
-              render={({ field }) => (
-                <Switch id="isFeatured" checked={field.value} onCheckedChange={field.onChange} />
-              )}
-            />
-            <label
-              htmlFor="isFeatured"
-              className="text-foreground cursor-pointer text-sm font-medium select-none"
-            >
-              <I18n>Is Featured</I18n>
-            </label>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-              <I18n>Short Desc</I18n>
-            </label>
-            <Textarea
-              {...register("shortDesc")}
-              rows={3}
-              className="bg-background/50 resize-none rounded-xl focus-visible:ring-1"
-            />
-          </div>
-
-          <div className="border-border space-y-2 border-t pt-5">
-            <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-              <I18n>Content</I18n>
-            </label>
-            <div className="border-border bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
-              <Controller
-                control={control}
-                name="contentJson"
-                render={({ field }) => (
-                  <ContentEditor
-                    variant="caseStudy"
-                    value={field.value as any}
-                    onChange={(val: any) => field.onChange(val)}
-                  />
-                )}
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
-        <CardContent className="grid grid-cols-1 gap-6 3xl:gap-8 5xl:gap-10 p-6 3xl:p-8 5xl:p-10 sm:grid-cols-2">
-          <Controller
-            control={control}
-            name="cardImage"
-            render={({ field }) => (
-              <MediaUploader
-                label={"Card Image"}
-                value={typeof field.value === "string" ? field.value : null}
-                onChange={(value) => field.onChange(typeof value === "string" ? value : null)}
-                folder="a2icoders/case-studies"
-                altText={cardImageAlt ?? ""}
-                onAltTextChange={(val) => setValue("cardImageAlt", val || null)}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="heroImage"
-            render={({ field }) => (
-              <MediaUploader
-                label={"Hero Image"}
-                value={typeof field.value === "string" ? field.value : null}
-                onChange={(value) => field.onChange(typeof value === "string" ? value : null)}
-                folder="a2icoders/case-studies"
-                altText={heroImageAlt ?? ""}
-                onAltTextChange={(val) => setValue("heroImageAlt", val || null)}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="heroVideoUrl"
-            render={({ field }) => (
-              <MediaUploader
-                label={"Hero Video Url"}
-                value={typeof field.value === "string" ? field.value : null}
-                onChange={(value) => field.onChange(typeof value === "string" ? value : null)}
-                folder="a2icoders/case-studies"
-                accept="video/*"
-                showAltText={false}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="demoVideoUrl"
-            render={({ field }) => (
-              <MediaUploader
-                label={"Demo Video Url"}
-                value={typeof field.value === "string" ? field.value : null}
-                onChange={(value) => field.onChange(typeof value === "string" ? value : null)}
-                folder="a2icoders/case-studies"
-                accept="video/*"
-                showAltText={false}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="ogImage"
-            render={({ field }) => (
-              <MediaUploader
-                label={"Og Image"}
-                value={typeof field.value === "string" ? field.value : null}
-                onChange={(value) => field.onChange(typeof value === "string" ? value : null)}
-                folder="a2icoders/case-studies"
-                altText={ogImageAlt ?? ""}
-                onAltTextChange={(val) => setValue("ogImageAlt", val || null)}
-              />
-            )}
-          />
-          <div className="sm:col-span-2">
-            <Controller
-              control={control}
-              name="galleryImages"
-              render={({ field }) => (
-                <MediaUploader
-                  label={"Gallery Images"}
-                  value={Array.isArray(field.value) ? (field.value as string[]) : []}
-                  onChange={(value) => field.onChange(Array.isArray(value) ? value : [])}
-                  folder="a2icoders/case-studies/gallery"
-                  multiple
-                  altTexts={galleryImagesAltTexts ?? undefined}
-                  onAltTextsChange={(newAltTexts) => setValue("galleryImagesAltTexts", newAltTexts)}
-                />
-              )}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
-        <CardContent className="space-y-4 p-6 3xl:p-8 5xl:p-10">
-          <h3 className="text-foreground border-border border-b pb-2 text-base font-bold">
-            SEO
-          </h3>
-          <div className="grid grid-cols-1 gap-4">
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Seo Title</I18n>
-              </label>
-              <Input
-                {...register("seoTitle")}
-                className="bg-background/50 h-11 rounded-xl focus-visible:ring-1"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-foreground/90 text-sm font-semibold tracking-wide">
-                <I18n>Seo Description</I18n>
-              </label>
-              <Textarea
-                {...register("seoDescription")}
-                rows={2}
-                className="bg-background/50 resize-none rounded-xl focus-visible:ring-1"
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-col gap-4 pt-4 3xl:gap-6 5xl:gap-8">
-        {Object.keys(errors).length > 0 && (
-          <Alert
-            variant="destructive"
-            className="border-destructive/20 bg-destructive/10 rounded-xl"
-          >
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="text-xs font-semibold">
-              <I18n>Please resolve errors before saving:</I18n> {Object.keys(errors).join(", ")}
-            </AlertDescription>
-          </Alert>
-        )}
-
-        <div className="border-border flex justify-end gap-3 border-t pt-5">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => window.history.back()}
-            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
-          >
-            <I18n>Cancel</I18n>
-          </Button>
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 cursor-pointer rounded-xl px-6 font-semibold shadow-sm transition-all"
-          >
-            {isSubmitting ? "Saving" : <I18n>Save Case Study</I18n>}
-          </Button>
-        </div>
-      </div>
-    </form>
+    <FormEngine
+      schema={CreateCaseStudySchema}
+      config={config}
+      defaultValues={formattedDefaults as any}
+      onSubmit={onSubmit}
+      isSubmitting={isSubmitting}
+      submitText="Save Case Study"
+      folderPrefix="a2icoders"
+    />
   );
 }

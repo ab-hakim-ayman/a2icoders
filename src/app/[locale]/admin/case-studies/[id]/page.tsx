@@ -1,40 +1,12 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { Link, useRouter } from "@/shared/i18n";
-import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
-import { StatusBadge } from "@/shared/components/StatusBadge";
+import { useRouter } from "@/shared/i18n";
+import { Briefcase } from "lucide-react";
 import { useCaseStudy, useDeleteCaseStudy } from "@/features/case-study";
-import { ContentRenderer } from "@/components/content/ContentRenderer";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  Briefcase,
-  PencilLine,
-  Trash2,
-  ArrowLeft,
-  ImageIcon,
-  Hash,
-  Eye,
-  Clock,
-  Calendar,
-  History,
-  UserCog,
-  Star,
-  FileText,
-  Video,
-  Globe,
-} from "lucide-react";
-import Image from "next/image";
-import I18n from "@/shared/components/I18n";
-import { RelatedRecordsSection } from "@/shared/components/admin/RelatedRecordsSection";
-
-function formatDate(value: Date | string | null | undefined) {
-  if (!value) return "N/A";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
-}
+import { StateScreen } from "@/shared/components";
+import { DetailEngine } from "@/shared/components/details/DetailEngine";
+import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
 
 export default function CaseStudyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -55,345 +27,124 @@ export default function CaseStudyDetailPage() {
     router.push("/admin/case-studies");
   };
 
-  return (
-    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
-        icon={Briefcase}
-        eyebrow={<I18n>Case Study Details</I18n>}
-        title={<>{cs.title}</>}
-        description={cs.shortDesc}
-        actions={
-          <>
-            <Link
-              href={`/admin/case-studies/${cs.id}/edit`}
-              className={buttonVariants({
-                variant: "default",
-                className:
-                  "ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-5 shadow-sm",
-              })}
-            >
-              <PencilLine className="h-4 w-4" />
-              <I18n>Edit</I18n>
-            </Link>
-            <button
-              onClick={handleDelete}
-              className="border-border bg-surface-elevated text-destructive hover:bg-muted hover:text-destructive/90 ui-card-hover inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border px-4 shadow-sm"
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              <I18n>Delete</I18n>
-            </button>
-            <Link
-              href="/admin/case-studies"
-              className={buttonVariants({
-                variant: "outline",
-                className:
-                  "border-border bg-surface-elevated text-foreground ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-4 shadow-sm",
-              })}
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <I18n>Back</I18n>
-            </Link>
-          </>
-        }
-        badges={
-          <>
-            <StatusBadge status={cs.status as any} />
-            {cs.isFeatured && (
-              <Badge className="border-amber-500/20 bg-amber-500/10 text-amber-500">
-                <Star className="mr-1 h-3 w-3" /> Featured
-              </Badge>
-            )}
-            {cs.project?.technologies?.map((tech: any) => (
-              <Badge key={tech.id} variant="secondary" className="border-border bg-muted/60">
-                {tech.title}
-              </Badge>
-            ))}
-          </>
-        }
-      />
+  const config: DetailEngineConfig<typeof cs> = {
+    titleKey: "title",
+    subtitleKey: "shortDesc",
+    statusKey: "status",
+    isFeaturedKey: "isFeatured",
+    headerIcon: Briefcase,
+    eyebrow: "Case Study Details",
+    actions: {
+      editHref: `/admin/case-studies/${cs.id}/edit`,
+      backHref: "/admin/case-studies",
+      onDelete: handleDelete,
+      isDeleting: deleteCaseStudy.isPending,
+    },
+    mainSections: [
+      {
+        title: "Overview",
+        fields: [
+          { label: "Slug", key: "slug", type: "text", gridSpan: 6 },
+          { label: "Order", key: "order", type: "text", gridSpan: 6 },
+          {
+            label: "Project",
+            key: "project",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.project?.title || rec.projectId || "—",
+          },
+          {
+            label: "Client",
+            key: "project.client.title",
+            type: "text",
+            gridSpan: 6,
+            render: (rec) => rec.project?.client?.title || "—",
+          },
+          {
+            label: "Industry",
+            key: "project.industry.title",
+            type: "text",
+            gridSpan: 12,
+            render: (rec) => rec.project?.industry?.title || "—",
+          },
+        ],
+      },
+      {
+        title: "Story Content",
+        fields: [
+          { label: "Content", key: "contentJson", type: "editor", editorVariant: "caseStudy", gridSpan: 12 },
+        ],
+      },
+      {
+        title: "Media Assets",
+        fields: [
+          { label: "Card Image", key: "cardImage", type: "media", gridSpan: 6 },
+          { label: "Hero Image", key: "heroImage", type: "media", gridSpan: 6 },
+          { label: "OG Image", key: "ogImage", type: "media", gridSpan: 12 },
+          { label: "Demo Video URL", key: "demoVideoUrl", type: "link", gridSpan: 12 },
+          { label: "Gallery Images", key: "galleryImages", type: "media-gallery", gridSpan: 12 },
+        ],
+      },
+    ],
+    sidebarSections: [
+      {
+        title: "SEO Metadata",
+        fields: [
+          { label: "SEO Title", key: "seoTitle", type: "text" },
+          { label: "SEO Description", key: "seoDescription", type: "text" },
+        ],
+      },
+      {
+        title: "Audit Information",
+        fields: [
+          { label: "Published At", key: "publishedAt", type: "datetime" },
+          { label: "Archived At", key: "archivedAt", type: "datetime" },
+          { label: "Created At", key: "createdAt", type: "datetime" },
+          { label: "Updated At", key: "updatedAt", type: "datetime" },
+          {
+            label: "Created By",
+            key: "createdBy",
+            type: "user",
+            render: (rec) =>
+              rec.createdBy?.profile?.fullName ||
+              rec.createdBy?.name ||
+              rec.createdBy?.email ||
+              "—",
+          },
+          {
+            label: "Updated By",
+            key: "updatedBy",
+            type: "user",
+            render: (rec) =>
+              rec.updatedBy?.profile?.fullName ||
+              rec.updatedBy?.name ||
+              rec.updatedBy?.email ||
+              "—",
+          },
+        ],
+      },
+    ],
+    relatedSections: [
+      {
+        title: "Categories",
+        hrefPrefix: "categories",
+        variant: "badges",
+        getRecords: (rec) => rec.categories?.map((c: any) => ({ id: c.id, title: c.title })) || [],
+      },
+      {
+        title: "Tags",
+        hrefPrefix: "tags",
+        variant: "badges",
+        getRecords: (rec) => rec.tags?.map((t: any) => ({ id: t.id, title: t.title })) || [],
+      },
+      {
+        title: "Testimonials",
+        hrefPrefix: "testimonials",
+        variant: "badges",
+        getRecords: (rec) => rec.testimonials?.map((t: any) => ({ id: t.id, title: t.authorName })) || [],
+      },
+    ],
+  };
 
-      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="w-full space-y-6 lg:col-span-2">
-          {/* Overview */}
-          <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-            <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
-              <Hash className="text-primary/70 h-4 w-4" />
-              <I18n>Overview</I18n>
-            </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
-                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
-                  ID
-                </dt>
-                <dd className="text-foreground mt-1 truncate font-mono text-xs" title={cs.id}>
-                  {cs.id}
-                </dd>
-              </div>
-              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
-                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
-                  <Hash className="h-3 w-3" /> Slug
-                </dt>
-                <dd className="text-foreground mt-1 truncate text-sm font-semibold">{cs.slug}</dd>
-              </div>
-              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
-                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
-                  <Briefcase className="h-3 w-3" /> Project
-                </dt>
-                <dd className="text-foreground mt-1 truncate text-sm font-semibold">
-                  {cs.project?.title || cs.projectId || "N/A"}
-                </dd>
-              </div>
-              <div className="border-border bg-muted/30 p.3.5 flex min-w-0 flex-col rounded-lg border">
-                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
-                  Client
-                </dt>
-                <dd className="text-foreground mt-1 truncate text-sm font-semibold">
-                  {cs.project?.client?.title || "N/A"}
-                </dd>
-              </div>
-              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
-                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
-                  Industry
-                </dt>
-                <dd className="text-foreground mt-1 truncate text-sm font-semibold">
-                  {cs.project?.industry?.title || "N/A"}
-                </dd>
-              </div>
-              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
-                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
-                  <Star className="h-3 w-3" /> Order
-                </dt>
-                <dd className="text-foreground mt-1 text-sm font-semibold">{cs.order}</dd>
-              </div>
-            </div>
-          </div>
-
-          {/* Content */}
-          {!!cs.contentJson && (
-            <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-              <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
-                <FileText className="text-primary/70 h-4 w-4" />
-                <I18n>Story Content</I18n>
-              </h3>
-              <ContentRenderer
-                variant="caseStudy"
-                content={cs.contentJson as any}
-                legacyContent={
-                  typeof cs.contentJson === "string" ? (cs.contentJson as string) : null
-                }
-              />
-            </div>
-          )}
-
-          {/* SEO */}
-          <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-            <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
-              <Globe className="text-primary/70 h-4 w-4" />
-              <I18n>SEO</I18n>
-            </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
-                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
-                  SEO Title
-                </dt>
-                <dd className="text-foreground mt-1 truncate text-sm font-semibold">
-                  {cs.seoTitle || "N/A"}
-                </dd>
-              </div>
-              <div className="border-border bg-muted/30 flex min-w-0 flex-col rounded-lg border p-4.5">
-                <dt className="text-muted-foreground flex items-center gap-1 text-xs font-bold tracking-wider uppercase">
-                  SEO Description
-                </dt>
-                <dd className="text-foreground mt-1 line-clamp-2 text-sm">
-                  {cs.seoDescription || "N/A"}
-                </dd>
-              </div>
-            </div>
-          </div>
-
-          {/* Gallery Images */}
-          {cs.galleryImages && cs.galleryImages.length > 0 && (
-            <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-              <h3 className="text-foreground mb-4 flex items-center gap-2 text-base font-bold">
-                <ImageIcon className="text-primary/70 h-4 w-4" />
-                <I18n>Gallery</I18n>
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {cs.galleryImages.map((url: string, index: number) => (
-                  <div key={url} className="border-border overflow-hidden rounded-xl border">
-                    <div className="relative aspect-video w-full">
-                      <Image
-                        src={url}
-                        alt={`${cs.title} gallery ${index + 1}`}
-                        fill
-                        unoptimized
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="w-full space-y-6">
-          {/* Media */}
-          {cs.cardImage && (
-            <div className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
-              <div className="text-muted-foreground bg-muted/20 border-border flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <ImageIcon className="h-3.5 w-3.5" />
-                <I18n>Card Image</I18n>
-              </div>
-              <div className="bg-muted/20 relative h-48 w-full">
-                <Image
-                  src={cs.cardImage}
-                  alt={cs.title}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          )}
-
-          {cs.heroImage && (
-            <div className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
-              <div className="text-muted-foreground bg-muted/20 border-border flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <ImageIcon className="h-3.5 w-3.5" />
-                <I18n>Hero Image</I18n>
-              </div>
-              <div className="bg-muted/20 relative h-48 w-full">
-                <Image
-                  src={cs.heroImage}
-                  alt={cs.title}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          )}
-
-          {cs.ogImage && (
-            <div className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
-              <div className="text-muted-foreground bg-muted/20 border-border flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <Eye className="h-3.5 w-3.5" />
-                <I18n>OG Image</I18n>
-              </div>
-              <div className="bg-muted/20 relative h-48 w-full">
-                <Image
-                  src={cs.ogImage}
-                  alt="OG Image"
-                  fill
-                  unoptimized
-                  className="object-contain p-4"
-                />
-              </div>
-            </div>
-          )}
-
-          {cs.demoVideoUrl && (
-            <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-              <h3 className="text-muted-foreground mb-2 flex items-center gap-2 text-xs font-semibold">
-                <Video className="h-3.5 w-3.5" />
-                <I18n>Demo Video</I18n>
-              </h3>
-              <a
-                href={cs.demoVideoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary inline-flex items-center gap-1 text-sm hover:underline"
-              >
-                {cs.demoVideoUrl}
-              </a>
-            </div>
-          )}
-
-          <RelatedRecordsSection
-            title="Categories"
-            records={cs.categories?.map((c: any) => ({ id: c.id, title: c.title }))}
-            hrefPrefix="categories"
-            variant="badges"
-          />
-          <RelatedRecordsSection
-            title="Tags"
-            records={cs.tags?.map((t: any) => ({ id: t.id, title: t.title }))}
-            hrefPrefix="tags"
-            variant="badges"
-          />
-          <RelatedRecordsSection
-            title="Testimonials"
-            records={cs.testimonials?.map((t: any) => ({ id: t.id, title: t.authorName }))}
-            hrefPrefix="testimonials"
-            variant="badges"
-          />
-
-          {/* Activity */}
-          <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-            <h3 className="text-muted-foreground mb-3 flex items-center gap-2 text-sm font-semibold">
-              <History className="text-primary/70 h-4 w-4" />
-              <I18n>Activity</I18n>
-            </h3>
-            <div className="space-y-3 text-xs">
-              <div className="bg-muted/30 border-border rounded-lg border p-4">
-                <span className="text-muted-foreground block text-xs font-bold uppercase">
-                  Published At
-                </span>
-                <span className="text-foreground mt-0.5 block font-semibold">
-                  {formatDate(cs.publishedAt)}
-                </span>
-              </div>
-              <div className="bg-muted/30 border-border rounded-lg border p-4">
-                <span className="text-muted-foreground block text-xs font-bold uppercase">
-                  Archived At
-                </span>
-                <span className="text-foreground mt-0.5 block font-semibold">
-                  {formatDate(cs.archivedAt)}
-                </span>
-              </div>
-              <div className="bg-muted/30 border-border rounded-lg border p-4">
-                <span className="text-muted-foreground block text-xs font-bold uppercase">
-                  <Clock className="mr-1 inline h-3 w-3" /> Created At
-                </span>
-                <span className="text-foreground mt-0.5 block font-semibold">
-                  {formatDate(cs.createdAt)}
-                </span>
-              </div>
-              <div className="bg-muted/30 border-border rounded-lg border p-4">
-                <span className="text-muted-foreground block text-xs font-bold uppercase">
-                  <Clock className="mr-1 inline h-3 w-3" /> Updated At
-                </span>
-                <span className="text-foreground mt-0.5 block font-semibold">
-                  {formatDate(cs.updatedAt)}
-                </span>
-              </div>
-              <div className="bg-muted/30 border-border rounded-lg border p-4">
-                <span className="text-muted-foreground block text-xs font-bold uppercase">
-                  <UserCog className="mr-1 inline h-3 w-3" /> Created By
-                </span>
-                <span className="text-foreground mt-0.5 block font-semibold">
-                  {cs.createdBy?.profile?.fullName ||
-                    cs.createdBy?.name ||
-                    cs.createdBy?.email ||
-                    "N/A"}
-                </span>
-              </div>
-              <div className="bg-muted/30 border-border rounded-lg border p-4">
-                <span className="text-muted-foreground block text-xs font-bold uppercase">
-                  <UserCog className="mr-1 inline h-3 w-3" /> Updated By
-                </span>
-                <span className="text-foreground mt-0.5 block font-semibold">
-                  {cs.updatedBy?.profile?.fullName ||
-                    cs.updatedBy?.name ||
-                    cs.updatedBy?.email ||
-                    "N/A"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <DetailEngine data={cs} config={config as any} />;
 }

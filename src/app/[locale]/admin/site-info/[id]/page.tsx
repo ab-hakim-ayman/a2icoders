@@ -1,35 +1,11 @@
 "use client";
 
 import { useSiteInfo } from "@/features/site-info";
-import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { Link } from "@/shared/i18n";
-import {
-  ArrowLeft,
-  Pencil,
-  Globe,
-  ImageIcon,
-  ExternalLink,
-  Search,
-  FileText,
-  MapPin,
-  Clock,
-  Phone,
-  Mail,
-  Palette,
-  Scale,
-} from "lucide-react";
+import { StateScreen } from "@/shared/components";
+import { DetailEngine } from "@/shared/components/details/DetailEngine";
+import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
+import { Globe } from "lucide-react";
 import { useParams } from "next/navigation";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
-
-function formatDate(value: Date | string | null | undefined) {
-  if (!value) return "N/A";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
-}
 
 export default function ViewSiteInfoPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,210 +19,110 @@ export default function ViewSiteInfoPage() {
 
   const siteInfo = data.data;
 
-  const overview = [
-    { label: "ID", value: siteInfo.id },
-    { label: "Key", value: siteInfo.key },
-    { label: "Site Title", value: siteInfo.siteTitle },
-    { label: "Company Title", value: siteInfo.companyTitle },
-    { label: "Tagline", value: siteInfo.tagline || "N/A" },
-    { label: "Short Description", value: siteInfo.shortDesc || "N/A" },
-    { label: "Site URL", value: siteInfo.siteUrl || "N/A" },
-    { label: "Business Type", value: siteInfo.businessType || "N/A" },
-    { label: "Founded Year", value: siteInfo.foundedYear?.toString() || "N/A" },
-  ];
-
-  const contact = [
-    { label: "Email", value: siteInfo.email || "N/A" },
-    { label: "Phone", value: siteInfo.phone || "N/A" },
-    { label: "Address", value: siteInfo.address || "N/A" },
-    { label: "Office Hours", value: siteInfo.officeHours || "N/A" },
-    { label: "Map Embed URL", value: siteInfo.mapEmbedUrl || "N/A" },
-  ];
-
-  const brandColors = [
-    { label: "Primary Color", value: siteInfo.primaryColor || "N/A" },
-    { label: "Secondary Color", value: siteInfo.secondaryColor || "N/A" },
-  ];
-
-  const legal = [
-    { label: "Copyright Text", value: siteInfo.copyrightText || "N/A" },
-    { label: "Privacy Policy URL", value: siteInfo.privacyPolicyUrl || "N/A" },
-    { label: "Terms URL", value: siteInfo.termsUrl || "N/A" },
-  ];
-
-  const social = [
-    { label: "LinkedIn", value: siteInfo.linkedin || "N/A" },
-    { label: "GitHub", value: siteInfo.github || "N/A" },
-    { label: "Behance", value: siteInfo.behance || "N/A" },
-    { label: "YouTube", value: siteInfo.youtube || "N/A" },
-    { label: "Facebook", value: siteInfo.facebook || "N/A" },
-  ];
-
-  const media = [
-    { label: "Logo", value: siteInfo.logo || "N/A" },
-    { label: "Dark Logo", value: siteInfo.darkLogo || "N/A" },
-    { label: "Favicon", value: siteInfo.favicon || "N/A" },
-    { label: "OG Image", value: siteInfo.ogImage || "N/A" },
-  ];
-
-  const seo = [
-    { label: "SEO Title", value: siteInfo.seoTitle || "N/A" },
-    { label: "SEO Description", value: siteInfo.seoDescription || "N/A" },
-    {
-      label: "SEO Keywords",
-      value: siteInfo.seoKeywords?.length ? siteInfo.seoKeywords.join(", ") : "N/A",
+  const config: DetailEngineConfig<typeof siteInfo> = {
+    titleKey: "siteTitle",
+    subtitleKey: "tagline",
+    headerIcon: Globe,
+    eyebrow: "Site Info Details",
+    actions: {
+      editHref: `/admin/site-info/${siteInfo.id}/edit`,
+      backHref: "/admin/site-info",
     },
-  ];
+    mainSections: [
+      {
+        title: "Overview",
+        fields: [
+          { label: "Key", key: "key", type: "text", gridSpan: 6 },
+          { label: "Company Title", key: "companyTitle", type: "text", gridSpan: 6 },
+          { label: "Short Description", key: "shortDesc", type: "text", gridSpan: 12 },
+          { label: "Site URL", key: "siteUrl", type: "link", gridSpan: 6 },
+          { label: "Business Type", key: "businessType", type: "text", gridSpan: 6 },
+          { label: "Founded Year", key: "foundedYear", type: "text", gridSpan: 6 },
+        ],
+      },
+      {
+        title: "Contact Information",
+        fields: [
+          { label: "Email", key: "email", type: "text", gridSpan: 6 },
+          { label: "Phone", key: "phone", type: "text", gridSpan: 6 },
+          { label: "Address", key: "address", type: "text", gridSpan: 12 },
+          { label: "Office Hours", key: "officeHours", type: "text", gridSpan: 6 },
+          { label: "Map Embed URL", key: "mapEmbedUrl", type: "link", gridSpan: 12 },
+        ],
+      },
+      {
+        title: "Social Links",
+        fields: [
+          { label: "LinkedIn", key: "linkedin", type: "link", gridSpan: 6 },
+          { label: "GitHub", key: "github", type: "link", gridSpan: 6 },
+          { label: "Behance", key: "behance", type: "link", gridSpan: 6 },
+          { label: "YouTube", key: "youtube", type: "link", gridSpan: 6 },
+          { label: "Facebook", key: "facebook", type: "link", gridSpan: 6 },
+        ],
+      },
+      {
+        title: "Brand Colors",
+        fields: [
+          { label: "Primary Color", key: "primaryColor", type: "text", gridSpan: 6 },
+          { label: "Secondary Color", key: "secondaryColor", type: "text", gridSpan: 6 },
+        ],
+      },
+      {
+        title: "Legal Info",
+        fields: [
+          { label: "Copyright Text", key: "copyrightText", type: "text", gridSpan: 12 },
+          { label: "Privacy Policy URL", key: "privacyPolicyUrl", type: "link", gridSpan: 6 },
+          { label: "Terms URL", key: "termsUrl", type: "link", gridSpan: 6 },
+        ],
+      },
+      {
+        title: "SEO Metadata",
+        fields: [
+          { label: "SEO Title", key: "seoTitle", type: "text", gridSpan: 12 },
+          { label: "SEO Description", key: "seoDescription", type: "text", gridSpan: 12 },
+          {
+            label: "SEO Keywords",
+            key: "seoKeywords",
+            type: "custom",
+            gridSpan: 12,
+            render: (rec) => (rec.seoKeywords?.length ? rec.seoKeywords.join(", ") : "—"),
+          },
+        ],
+      },
+    ],
+    sidebarSections: [
+      {
+        title: "Logos & Visual Assets",
+        fields: [
+          { label: "Logo", key: "logo", type: "media", gridSpan: 12 },
+          { label: "Dark Logo", key: "darkLogo", type: "media", gridSpan: 12 },
+          { label: "Favicon", key: "favicon", type: "media", gridSpan: 12 },
+          { label: "OG Image", key: "ogImage", type: "media", gridSpan: 12 },
+        ],
+      },
+      {
+        title: "Audit Trail",
+        fields: [
+          {
+            label: "Created By",
+            key: "createdBy",
+            type: "custom",
+            gridSpan: 12,
+            render: (rec) => rec.createdBy?.name || rec.createdBy?.email || "—",
+          },
+          {
+            label: "Updated By",
+            key: "updatedBy",
+            type: "custom",
+            gridSpan: 12,
+            render: (rec) => rec.updatedBy?.name || rec.updatedBy?.email || "—",
+          },
+          { label: "Created At", key: "createdAt", type: "datetime", gridSpan: 12 },
+          { label: "Updated At", key: "updatedAt", type: "datetime", gridSpan: 12 },
+        ],
+      },
+    ],
+  };
 
-  const activity = [
-    {
-      label: "Created By",
-      value: siteInfo.createdBy?.name || siteInfo.createdBy?.email || "N/A",
-    },
-    {
-      label: "Updated By",
-      value: siteInfo.updatedBy?.name || siteInfo.updatedBy?.email || "N/A",
-    },
-    { label: "Created At", value: formatDate(siteInfo.createdAt) },
-    { label: "Updated At", value: formatDate(siteInfo.updatedAt) },
-  ];
-
-  return (
-    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
-        icon={Globe}
-        eyebrow={<I18n>Site Info Details</I18n>}
-        title={<>{siteInfo.siteTitle}</>}
-        actions={
-          <>
-            <Link href={`/admin/site-info/${siteInfo.id}/edit`}>
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 ui-card-hover h-10 rounded-xl px-5 font-semibold shadow-sm">
-                <Pencil className="mr-2 h-4 w-4" />
-                <I18n>Edit</I18n>
-              </Button>
-            </Link>
-            <Link href="/admin/site-info">
-              <Button
-                variant="outline"
-                className="border-border bg-surface-elevated text-foreground ui-card-hover h-10 rounded-xl px-4 shadow-sm"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                <I18n>Back</I18n>
-              </Button>
-            </Link>
-          </>
-        }
-      />
-
-      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <RecordMetadataCard title="Overview" cols={2} items={overview} />
-
-          <RecordMetadataCard title="Contact" cols={2} items={contact} />
-
-          <RecordMetadataCard title="Social Links" cols={2} items={social} />
-
-          <RecordMetadataCard title="Brand Colors" cols={2} items={brandColors} />
-
-          <RecordMetadataCard title="Legal" cols={2} items={legal} />
-
-          <RecordMetadataCard title="SEO" cols={2} items={seo} />
-        </div>
-
-        <div className="space-y-6">
-          <RecordMetadataCard title="Media" items={media} />
-
-          <RecordMetadataCard title="Activity" items={activity} />
-
-          {siteInfo.logo && (
-            <Card className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
-              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <ImageIcon className="h-3.5 w-3.5" />
-                <I18n>Logo</I18n>
-              </div>
-              <div className="bg-muted/20 relative flex h-24 items-center justify-center p-4">
-                <Image
-                  src={siteInfo.logo}
-                  alt="Logo"
-                  width={100}
-                  height={45}
-                  className="object-contain"
-                  unoptimized
-                />
-              </div>
-            </Card>
-          )}
-
-          {siteInfo.darkLogo && (
-            <Card className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
-              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <ImageIcon className="h-3.5 w-3.5" />
-                <I18n>Dark Logo</I18n>
-              </div>
-              <div className="bg-muted/20 relative flex h-24 items-center justify-center p-4">
-                <Image
-                  src={siteInfo.darkLogo}
-                  alt="Dark Logo"
-                  width={100}
-                  height={45}
-                  className="object-contain"
-                  unoptimized
-                />
-              </div>
-            </Card>
-          )}
-
-          {siteInfo.favicon && (
-            <Card className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
-              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <ImageIcon className="h-3.5 w-3.5" />
-                <I18n>Favicon</I18n>
-              </div>
-              <div className="bg-muted/20 relative flex h-20 items-center justify-center p-4">
-                <Image
-                  src={siteInfo.favicon}
-                  alt="Favicon"
-                  width={28}
-                  height={28}
-                  className="object-contain"
-                  unoptimized
-                />
-              </div>
-            </Card>
-          )}
-
-          {siteInfo.ogImage && (
-            <Card className="border-border bg-card/60 overflow-hidden rounded-xl shadow-sm">
-              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
-                <ImageIcon className="h-3.5 w-3.5" />
-                <I18n>OG Image</I18n>
-              </div>
-              <div className="bg-muted/20 relative h-36 w-full">
-                <Image
-                  src={siteInfo.ogImage}
-                  alt="OG Image"
-                  fill
-                  unoptimized
-                  className="object-contain p-4"
-                />
-              </div>
-            </Card>
-          )}
-
-          {siteInfo.mapEmbedUrl && (
-            <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
-              <CardContent className="p-4">
-                <p className="text-muted-foreground/80 mb-2 text-xs font-bold tracking-wider uppercase">
-                  <I18n>Map Embed URL</I18n>
-                </p>
-                <p className="text-foreground bg-muted/30 border-border rounded-lg border p-4 text-xs leading-relaxed font-semibold break-all">
-                  {siteInfo.mapEmbedUrl}
-                </p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+  return <DetailEngine data={siteInfo} config={config as any} />;
 }
