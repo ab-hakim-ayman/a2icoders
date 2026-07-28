@@ -31,6 +31,6 @@ export async function DELETE(
   return ApiServer.admin(request, async () => {
     const { id } = await params;
     await contactService.delete(id);
-    return ApiResponse.noContent("Contact archived");
+    return ApiResponse.noContent("Contact deleted");
   });
 }

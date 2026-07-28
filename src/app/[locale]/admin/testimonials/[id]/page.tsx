@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTestimonial } from "@/features/testimonial";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { StatusBadge } from "@/shared/components/ui/StatusBadge";
+import { StatusBadge } from "@/shared/components/StatusBadge";
 import { Link } from "@/shared/i18n";
 import { Quote, Star } from "lucide-react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import I18n from "@/shared/components/I18n";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { RelatedRecordsSection } from "@/shared/components/admin/RelatedRecordsSection";
 
 export default function ViewTestimonialPage() {
   const { id } = useParams<{ id: string }>();
@@ -33,11 +34,18 @@ export default function ViewTestimonialPage() {
     ["Type", t.type],
     ["Source", t.source],
     ["Email", t.email || "Not Available"],
+    ["Client", t.client?.title || "N/A"],
+    ["Employee", t.employee?.name || "N/A"],
+    ["Submitted At", t.submittedAt ? new Date(t.submittedAt).toLocaleString() : "Not Available"],
+    ["Consent At", t.consentAt ? new Date(t.consentAt).toLocaleString() : "Not Available"],
     ["Created", new Date(t.createdAt).toLocaleString()],
+    ["Updated", new Date(t.updatedAt).toLocaleString()],
+    ["Published At", t.publishedAt ? new Date(t.publishedAt).toLocaleString() : "Not Available"],
+    ["Archived At", t.archivedAt ? new Date(t.archivedAt).toLocaleString() : "Not Available"],
   ];
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-8 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-8 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Quote}
         eyebrow={<I18n>Testimonial Details</I18n>}
@@ -46,7 +54,7 @@ export default function ViewTestimonialPage() {
           <>
             <StatusBadge status={t.status as any} />
             {t.isFeatured && (
-              <span className="border-primary/20 bg-primary/10 text-primary inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold">
+              <span className="border-primary/20 bg-primary/10 text-primary inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold">
                 <I18n>Featured</I18n>
               </span>
             )}
@@ -75,11 +83,11 @@ export default function ViewTestimonialPage() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] 3xl:grid-cols-5 5xl:grid-cols-8">
+      <div className="3xl:grid-cols-5 5xl:grid-cols-8 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
         <div className="space-y-6">
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm">
+          <Card className="border-border bg-card/60 ui-card-hover rounded-xl shadow-sm">
             <CardContent className="space-y-4 p-6">
-              <h2 className="text-foreground border-border/40 border-b pb-2 text-lg font-bold">
+              <h2 className="text-foreground border-border border-b pb-2 text-lg font-bold">
                 <>
                   <I18n>Overview</I18n>
                 </>
@@ -97,9 +105,9 @@ export default function ViewTestimonialPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm">
+          <Card className="border-border bg-card/60 ui-card-hover rounded-xl shadow-sm">
             <CardContent className="space-y-4 p-6">
-              <h2 className="text-foreground border-border/40 border-b pb-2 text-lg font-bold">
+              <h2 className="text-foreground border-border border-b pb-2 text-lg font-bold">
                 <>
                   <I18n>Message</I18n>
                 </>
@@ -110,9 +118,9 @@ export default function ViewTestimonialPage() {
         </div>
 
         <div className="space-y-6">
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm">
+          <Card className="border-border bg-card/60 ui-card-hover rounded-xl shadow-sm">
             <CardContent className="space-y-4 p-6">
-              <h2 className="text-foreground border-border/40 border-b pb-2 text-lg font-bold">
+              <h2 className="text-foreground border-border border-b pb-2 text-lg font-bold">
                 <>
                   <I18n>Rating</I18n>
                 </>
@@ -129,9 +137,9 @@ export default function ViewTestimonialPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm">
+          <Card className="border-border bg-card/60 ui-card-hover rounded-xl shadow-sm">
             <CardContent className="space-y-4 p-6">
-              <h2 className="text-foreground border-border/40 border-b pb-2 text-lg font-bold">
+              <h2 className="text-foreground border-border border-b pb-2 text-lg font-bold">
                 <>
                   <I18n>Profile Image</I18n>
                 </>
@@ -154,6 +162,40 @@ export default function ViewTestimonialPage() {
               )}
             </CardContent>
           </Card>
+
+          <RelatedRecordsSection
+            title="Case Studies"
+            records={t.caseStudies?.map((cs: any) => ({ id: cs.id, title: cs.title }))}
+            hrefPrefix="case-studies"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Services"
+            records={t.services?.map((s: any) => ({ id: s.id, title: s.title }))}
+            hrefPrefix="services"
+            variant="badges"
+          />
+          <RelatedRecordsSection
+            title="Client"
+            records={t.client ? [{ id: t.client.id, title: t.client.title }] : []}
+            hrefPrefix="clients"
+            variant="list"
+          />
+          <RelatedRecordsSection
+            title="Employee"
+            records={
+              t.employee
+                ? [
+                  {
+                    id: t.employee.id,
+                    title: (t.employee as any)?.profile?.fullName || t.employee.name,
+                  },
+                ]
+                : []
+            }
+            hrefPrefix="team-members"
+            variant="list"
+          />
         </div>
       </div>
     </div>

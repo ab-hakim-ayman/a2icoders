@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { serviceService } from "@/features/service/server";
-import {
-  SectionHeading,
-  TestimonialCard,
-  FaqAccordion,
-  ProjectCard,
-  StickyTableOfContents,
-} from "@/components/content/details";
-import { FaTwitter, FaLinkedin, FaFacebook } from "react-icons/fa";
+import { StickyTableOfContents, FaqAccordion, BadgeList } from "@/components/content/details";
 import { ContentRenderer, extractToc } from "@/components/content";
-import { CaseStudyCard } from "@/features/case-study";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
 import { Link } from "@/shared/i18n";
 import {
@@ -18,13 +11,22 @@ import {
   ArrowRight,
   Code2,
   Briefcase,
-  Tag as TagIcon,
   FolderOpen,
   CheckCircle2,
+  Layers,
+  Sparkles,
+  Tag as TagIcon
 } from "lucide-react";
-import Image from "next/image";
 import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
 import I18n from "@/shared/components/I18n";
+import { FaTwitter, FaLinkedin, FaFacebook } from "react-icons/fa";
+
+// 🎯 Universal Ecosystem Components Integration
+import { ProjectPreviewSection } from "@/features/project/components/ProjectPreviewSection";
+import { TechnologyPreviewSection } from "@/features/technology/components/TechnologyPreviewSection";
+import { TestimonialPreviewSection } from "@/features/testimonial/components/TestimonialPreviewSection";
+import { PublicQuotePreviewSection } from "@/features/quote/components/PublicQuotePreviewSection";
+import { BlogPreviewSection } from "@/features/blog/components/BlogPreviewSection";
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -50,10 +52,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const description =
       service.seoDescription || service.shortDesc || stripHtml(JSON.stringify(service.contentJson));
     return {
-      title: service.seoTitle || service.title,
+      title: `${service.seoTitle || service.title} | Engineering Capability`,
       description: truncate(description, 160),
       openGraph: {
-        title: service.seoTitle || service.title,
+        title: `${service.seoTitle || service.title} - Service Offering`,
         description: truncate(description, 160),
         images:
           service.ogImage || service.heroImage ? [service.ogImage || service.heroImage || ""] : [],
@@ -68,7 +70,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
     };
   } catch {
-    return { title: "Not Found" };
+    return { title: "Service Not Found" };
   }
 }
 
@@ -83,8 +85,10 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
 
   const json = service.contentJson || {};
 
-  const toc = extractToc(json, "service") || [];
-  const showToc = toc.length >= 2;
+  // 🟢 1. Table of Contents Safe Initialization
+  const rawTocItems = extractToc(json, "service") || [];
+  const tocItems = rawTocItems.length >= 2 ? rawTocItems : [];
+
   const shareUrl = `https://a2icoders.com/services/${service.slug}`;
   const shareTitle = encodeURIComponent(service.title);
 
@@ -95,29 +99,28 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
     description: service.seoDescription || service.shortDesc || service.title,
     provider: {
       "@type": "Organization",
-      name: "A2I Coders",
+      name: "A2ICoders",
+      sameAs: "https://a2icoders.com",
     },
     image: service.heroImage ? [service.heroImage] : [],
   };
 
-  const relatedCaseStudies = (service.projects || [])
-    .map((p: any) => p.caseStudy)
-    .filter((cs: any) => cs !== null && cs !== undefined);
+  const faqs = service.faqs || [];
 
   return (
-    <article className="bg-background">
+    <article className="bg-background text-foreground selection:bg-primary/15 min-h-screen w-full pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {service.faqs && service.faqs.length > 0 && (
+      {faqs.length > 0 && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "FAQPage",
-              mainEntity: service.faqs.map((faq: any) => ({
+              mainEntity: faqs.map((faq: any) => ({
                 "@type": "Question",
                 name: faq.question,
                 acceptedAnswer: {
@@ -130,359 +133,416 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
         />
       )}
 
-      {/* Hero Banner */}
+      {/* 🟢 1. Hero Feature Banner */}
       <FeatureDetailsBanner
         variant="gradient-glow"
         backHref="/services"
-        backLabel="Services"
-        eyebrow={service.isFeatured ? "Featured Service" : "Service"}
+        backLabel="All Capabilities"
+        eyebrow={service.isFeatured ? "Featured Capability" : "Core Offering"}
         title={service.title}
-        description={service.shortDesc || `Explore our ${service.title} service offerings.`}
-        badges={service.categories && service.categories.length > 0 ? [service.categories[0].title] : ["Core Service"]}
+        description={service.shortDesc || `Enterprise-grade ${service.title} services designed for mission-critical digital systems.`}
+        badges={
+          service.categories && service.categories.length > 0
+            ? service.categories.map((c: any) => c.title)
+            : ["Production Service"]
+        }
         stats={[
-          { label: "Projects", value: String(service._count?.projects || 0) },
-          { label: "Capabilities", value: String(service.specializations?.length || 0) },
+          { label: "Deployments", value: `${service._count?.projects || 0} Systems` },
+          { label: "Modules", value: `${service.specializations?.length || 0} Capabilities` },
         ]}
         videoSrc={service.heroVideoUrl || undefined}
         imageSrc={service.heroImage || undefined}
         imageAlt={`${service.title} service banner`}
         imagePosition="center"
       >
-        <div className="mt-8 flex flex-wrap items-center gap-4">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link
             href={`/contact?service=${service.slug}`}
-            className="bg-primary text-primary-foreground shadow-brand hover:bg-primary-hover hover:shadow-brand-hover inline-flex items-center gap-2 rounded-full px-8 py-4 text-sm font-semibold transition"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all"
           >
             <I18n>Discuss Requirements</I18n>
             <ArrowUpRight className="h-4 w-4" />
           </Link>
           {service.projects && service.projects.length > 0 && (
-            <Link
-              href="#projects"
-              className="border-border bg-background/50 text-foreground hover:bg-muted inline-flex items-center gap-2 rounded-full border px-8 py-4 text-sm font-semibold transition"
+            <a
+              href="#deliveries"
+              className="bg-surface-elevated/80 border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-5 py-3 text-xs font-bold uppercase tracking-wider transition-all"
             >
-              <I18n>Explore Related Work</I18n>
-            </Link>
+              <I18n>Explore Deliveries</I18n>
+              <ArrowRight className="h-3.5 w-3.5 text-primary" />
+            </a>
           )}
         </div>
       </FeatureDetailsBanner>
 
-      <section className="container-custom mt-12 px-4 sm:px-6 mb-24">
-        <div className="grid items-start gap-12 lg:grid-cols-[200px_1fr_250px] xl:grid-cols-[240px_1fr_300px] 3xl:grid-cols-[260px_1fr_360px]">
+      {/* 🟢 2. At-A-Glance Corporate Telemetry Strip */}
+      <section className="container-custom mx-auto mb-16 mt-8 px-4 sm:px-6">
+        <ScrollReveal delay={150}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4 bg-card/60 border border-border backdrop-blur-md rounded-xl p-6 shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                <Layers className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Practice</I18n></p>
+                <p className="text-foreground text-xs font-bold truncate">{service.title}</p>
+              </div>
+            </div>
 
-          {/* Left Rail (Sticky TOC & Share) */}
-          <aside className="hidden lg:block sticky top-28 self-start space-y-12">
-            {showToc && (
-              <div className="border-l border-border pl-4">
-                <p className="text-muted-foreground mb-5 text-[10px] font-black tracking-widest uppercase select-none">
-                  <I18n>On This Page</I18n>
-                </p>
-                <StickyTableOfContents items={toc} />
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                <Sparkles className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Modules</I18n></p>
+                <p className="text-foreground text-xs font-bold truncate">{service.specializations?.length || 0} <I18n>Capabilities</I18n></p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                <Briefcase className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Projects</I18n></p>
+                <p className="text-foreground text-xs font-bold truncate">{service._count?.projects || 0} <I18n>Delivered</I18n></p>
+              </div>
+            </div>
+
+            {service.technologies && service.technologies.length > 0 && (
+              <div className="flex items-center gap-3">
+                <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                  <Code2 className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Tech Stack</I18n></p>
+                  <p className="text-foreground text-xs font-bold truncate">
+                    {service.technologies.slice(0, 2).map((t: any) => t.title).join(", ")}
+                  </p>
+                </div>
               </div>
             )}
 
-            <div className="pl-4">
-              <p className="text-muted-foreground mb-4 text-[10px] font-black tracking-widest uppercase select-none">
-                <I18n>Share Service</I18n>
+            <div className="hidden lg:flex items-center gap-3">
+              <div className="bg-emerald-500/10 text-emerald-500 p-2.5 rounded-lg">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>SLA</I18n></p>
+                <p className="text-foreground text-xs font-bold"><I18n>Production Ready</I18n></p>
+              </div>
+            </div>
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* 🟢 3. Main Reading & Service Specification Area */}
+      <section className="container-custom px-4 sm:px-6 mb-20">
+        <div className="grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16 3xl:grid-cols-[260px_1fr]">
+
+          {/* Sticky Sidebar */}
+          <aside className="hidden lg:block sticky top-28 self-start space-y-10">
+            {tocItems.length > 0 && (
+              <div className="border-l-2 border-border pl-4">
+                <p className="text-muted-foreground mb-4 text-xs font-black tracking-widest uppercase select-none">
+                  <I18n>On This Page</I18n>
+                </p>
+                <StickyTableOfContents items={tocItems} />
+              </div>
+            )}
+
+            <div className="border-l-2 border-border pl-4 space-y-4">
+              <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
+                <I18n>Share Capability</I18n>
               </p>
-              <div className="flex flex-col gap-3">
-                <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-sm font-medium">
-                  <div className="bg-muted w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaTwitter className="w-4 h-4" /></div> Twitter
+              <div className="flex flex-col gap-2.5">
+                <a
+                  href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                >
+                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaTwitter className="w-3.5 h-3.5" /></div>
+                  Twitter
                 </a>
-                <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-sm font-medium">
-                  <div className="bg-muted w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaLinkedin className="w-4 h-4" /></div> LinkedIn
+                <a
+                  href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                >
+                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaLinkedin className="w-3.5 h-3.5" /></div>
+                  LinkedIn
                 </a>
-                <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-sm font-medium">
-                  <div className="bg-muted w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaFacebook className="w-4 h-4" /></div> Facebook
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                >
+                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaFacebook className="w-3.5 h-3.5" /></div>
+                  Facebook
                 </a>
+              </div>
+
+              <div className="pt-4 border-t border-border">
+                <Link
+                  href={`/contact?service=${service.slug}`}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold tracking-wider uppercase transition-all shadow-xs"
+                >
+                  <I18n>Consult Team</I18n>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </aside>
 
-          {/* MAIN CONTENT (Reading Column) */}
-          <div className="w-full min-w-0 space-y-20">
-            {showToc && (
-              <div className="mb-10 lg:hidden border-l border-border pl-4">
-                <p className="text-muted-foreground mb-5 text-[10px] font-black tracking-widest uppercase select-none">
+          {/* Reading Column */}
+          <div className="w-full min-w-0">
+            {tocItems.length > 0 && (
+              <div className="mb-8 lg:hidden border-l-2 border-border pl-4">
+                <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
                   <I18n>On This Page</I18n>
                 </p>
-                <StickyTableOfContents items={toc} />
+                <StickyTableOfContents items={tocItems} />
               </div>
             )}
 
-            {/* Overview */}
-            {Object.keys(json).length > 0 && (
-              <ScrollReveal>
-                <div className="prose prose-base sm:prose-lg dark:prose-invert prose-headings:tracking-tight prose-headings:text-foreground prose-headings:font-bold prose-p:leading-relaxed prose-p:text-muted-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-img:rounded-lg prose-img:border prose-img:border-border max-w-none font-medium prose-blockquote:border-primary prose-blockquote:bg-surface-elevated/40 prose-blockquote:py-2 prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:not-italic">
-                  <ContentRenderer variant="service" content={json} />
-                </div>
-              </ScrollReveal>
-            )}
+            {/* Core Rich Text Content */}
+            <div className="prose prose-base sm:prose-lg dark:prose-invert max-w-none font-medium prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-p:leading-relaxed prose-img:rounded-xl">
+              {json && Object.keys(json).length > 0 ? (
+                <ContentRenderer variant="service" content={json} />
+              ) : (
+                <p className="text-muted-foreground leading-relaxed">{service.shortDesc}</p>
+              )}
+            </div>
 
-            {/* Specializations */}
-            {service.specializations && service.specializations.length > 0 && (
-              <div id="specializations">
-                <ScrollReveal>
-                  <span className="text-primary mb-2 inline-block text-sm font-semibold tracking-wider uppercase">
-                    <I18n>Capabilities</I18n>
-                  </span>
-                  <SectionHeading title="Our Core Expertise" />
-                </ScrollReveal>
-                <div className="mt-8 grid sm:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6 gap-6">
-                  {service.specializations.map((spec: any, idx: number) => (
-                    <ScrollReveal key={spec.id} delay={idx * 100}>
-                      <div className="bg-surface-elevated border border-border shadow-soft hover:shadow-soft-hover ui-card-hover rounded-none sm:rounded-lg p-6 h-full flex flex-col transition-all">
-                        <div className="flex items-center gap-4 mb-4">
-                          {spec.icon ? (
-                            <div className="bg-primary/10 text-primary w-12 h-12 flex items-center justify-center rounded-md">
-                              <Image src={spec.icon} alt={spec.title} width={24} height={24} className="opacity-90" />
-                            </div>
-                          ) : (
-                            <div className="bg-primary/10 text-primary w-12 h-12 flex items-center justify-center rounded-lg">
-                              <CheckCircle2 className="w-6 h-6" />
-                            </div>
-                          )}
-                          <h4 className="text-foreground text-lg font-bold">{spec.title}</h4>
-                        </div>
-                        {spec.shortDesc && (
-                          <p className="text-muted-foreground text-sm flex-1">{spec.shortDesc}</p>
-                        )}
-                      </div>
-                    </ScrollReveal>
-                  ))}
-                </div>
-              </div>
-            )}
+            {/* Categories & Tags Cloud */}
+            {((service.categories && service.categories.length > 0) || (service.tags && service.tags.length > 0)) && (
+              <div className="mt-12 flex flex-col gap-4 border-t border-border pt-8">
+                {service.categories && service.categories.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-bold tracking-wider uppercase select-none mr-2">
+                      <FolderOpen className="h-3.5 w-3.5 text-primary" />
+                      <I18n>Categories:</I18n>
+                    </div>
+                    <BadgeList items={service.categories} hrefPrefix="/services?category=" />
+                  </div>
+                )}
 
-            {/* Case Studies */}
-            {relatedCaseStudies.length > 0 && (
-              <div id="case-studies">
-                <ScrollReveal>
-                  <span className="text-primary mb-2 inline-block text-sm font-semibold tracking-wider uppercase">
-                    <I18n>Transformation Stories</I18n>
-                  </span>
-                  <SectionHeading title="Strategy And Impact" />
-                </ScrollReveal>
-                <div className="mt-8 grid gap-8 sm:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
-                  {relatedCaseStudies.map((caseStudy: any, idx: number) => (
-                    <ScrollReveal key={caseStudy.id} delay={idx * 100}>
-                      <CaseStudyCard caseStudy={caseStudy} />
-                    </ScrollReveal>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Projects */}
-            {service.projects && service.projects.length > 0 && (
-              <div id="projects">
-                <ScrollReveal>
-                  <span className="text-primary mb-2 inline-block text-sm font-semibold tracking-wider uppercase">
-                    <I18n>Selected Work</I18n>
-                  </span>
-                  <SectionHeading title="Projects Delivered" />
-                </ScrollReveal>
-                <div className="mt-8 grid gap-8 sm:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
-                  {service.projects.slice(0, 4).map((project: any, idx: number) => (
-                    <ScrollReveal key={project.id} delay={idx * 100}>
-                      <ProjectCard project={project} showImage={true} />
-                    </ScrollReveal>
-                  ))}
-                </div>
-                {service.projects.length > 4 && (
-                  <div className="mt-10 flex justify-center">
-                    <Link
-                      href="/projects"
-                      className="border-border bg-background text-foreground hover:bg-muted inline-flex items-center gap-2 rounded-full border px-8 py-4 text-sm font-semibold transition"
-                    >
-                      <I18n>View All Projects</I18n> <ArrowRight className="h-4 w-4" />
-                    </Link>
+                {service.tags && service.tags.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-bold tracking-wider uppercase select-none mr-2">
+                      <TagIcon className="h-3.5 w-3.5 text-primary" />
+                      <I18n>Tags:</I18n>
+                    </div>
+                    <BadgeList items={service.tags} hrefPrefix="/services?tag=" />
                   </div>
                 )}
               </div>
             )}
 
-            {/* Testimonials */}
-            {service.testimonials && service.testimonials.length > 0 && (
-              <div id="testimonials">
-                <ScrollReveal>
-                  <span className="text-primary mb-2 inline-block text-sm font-semibold tracking-wider uppercase">
-                    <I18n>Client Perspective</I18n>
-                  </span>
-                  <SectionHeading title="Trusted By Teams" />
-                </ScrollReveal>
-                <div className="mt-8 grid gap-8 sm:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
-                  {service.testimonials.map((testimonial: any, idx: number) => (
-                    <ScrollReveal key={testimonial.id} delay={idx * 100}>
-                      <TestimonialCard testimonial={testimonial} />
-                    </ScrollReveal>
-                  ))}
-                </div>
+            {/* Mobile Share Bar */}
+            <div className="mt-8 pt-8 border-t border-border flex lg:hidden items-center justify-between">
+              <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase select-none">
+                <I18n>Share Capability:</I18n>
+              </span>
+              <div className="flex items-center gap-2.5">
+                <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaTwitter className="w-3.5 h-3.5" /></a>
+                <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaLinkedin className="w-3.5 h-3.5" /></a>
+                <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaFacebook className="w-3.5 h-3.5" /></a>
               </div>
-            )}
-
-            {/* FAQs */}
-            {service.faqs && service.faqs.length > 0 && (
-              <div id="faqs">
-                <ScrollReveal>
-                  <span className="text-primary mb-2 inline-block text-sm font-semibold tracking-wider uppercase">
-                    <I18n>Common Questions</I18n>
-                  </span>
-                  <SectionHeading title="Everything You Need" />
-                </ScrollReveal>
-                <div className="mt-8">
-                  <FaqAccordion items={service.faqs} />
-                </div>
-              </div>
-            )}
+            </div>
 
           </div>
-
-          {/* STICKY SIDEBAR (Right Column) */}
-          <aside className="w-full lg:w-[360px] shrink-0">
-            <div className="sticky top-28 space-y-8">
-
-              {/* CTA Card */}
-              <ScrollReveal delay={100}>
-                <div className="bg-surface-elevated border border-border shadow-soft rounded-none sm:rounded-lg p-8 ui-card-hover relative overflow-hidden">
-                  <div className="absolute top-0 right-0 p-4 opacity-10">
-                    <ArrowUpRight className="w-24 h-24 text-primary" />
-                  </div>
-                  <div className="relative z-10">
-                    <h3 className="text-foreground text-2xl font-bold mb-3">
-                      <I18n>Ready to Build?</I18n>
-                    </h3>
-                    <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-                      <I18n>Discover how our tailored</I18n> <span className="font-semibold text-foreground">{service.title}</span> <I18n>solutions can drive success for your business.</I18n>
-                    </p>
-                    <Link
-                      href={`/contact?service=${service.slug}`}
-                      className="bg-primary text-primary-foreground shadow-brand hover:bg-primary-hover hover:shadow-brand-hover w-full flex items-center justify-center gap-2 rounded-full py-4 text-sm font-bold transition-all"
-                    >
-                      <I18n>Start Conversation</I18n>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </div>
-              </ScrollReveal>
-
-              {/* Service Metadata Container */}
-              <ScrollReveal delay={200}>
-                <div className="bg-card border border-border shadow-sm rounded-none sm:rounded-lg p-6 space-y-8">
-
-                  {/* Categories */}
-                  {service.categories && service.categories.length > 0 && (
-                    <div>
-                      <h4 className="text-foreground flex items-center gap-2 text-sm font-bold uppercase tracking-wider mb-4">
-                        <FolderOpen className="w-4 h-4 text-primary" />
-                        <I18n>Categories</I18n>
-                      </h4>
-                      <div className="flex flex-wrap gap-2">
-                        {service.categories.map((cat: any) => (
-                          <span key={cat.id} className="bg-muted text-muted-foreground border border-transparent hover:border-border text-xs font-medium px-3 py-1.5 rounded-md transition-colors">
-                            {cat.title}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Tags */}
-                  {service.tags && service.tags.length > 0 && (
-                    <div>
-                      <h4 className="text-foreground flex items-center gap-2 text-sm font-bold uppercase tracking-wider mb-4">
-                        <TagIcon className="w-4 h-4 text-primary" />
-                        <I18n>Tags</I18n>
-                      </h4>
-                      <div className="flex flex-wrap gap-2">
-                        {service.tags.map((tag: any) => (
-                          <span key={tag.id} className="border border-border text-foreground hover:bg-muted text-xs font-medium px-3 py-1.5 rounded-md transition-colors">
-                            #{tag.title}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Technologies */}
-                  {service.technologies && service.technologies.length > 0 && (
-                    <div>
-                      <h4 className="text-foreground flex items-center gap-2 text-sm font-bold uppercase tracking-wider mb-4">
-                        <Code2 className="w-4 h-4 text-primary" />
-                        <I18n>Core Technologies</I18n>
-                      </h4>
-                      <div className="flex flex-wrap gap-3">
-                        {service.technologies.map((tech: any) => (
-                          <div key={tech.id} className="group relative flex items-center justify-center w-12 h-12 rounded-none sm:rounded-lg bg-background border border-border shadow-xs hover:border-primary/50 transition-colors">
-                            {tech.logo ? (
-                              <Image src={tech.logo} alt={tech.title} width={24} height={24} className="opacity-80 group-hover:opacity-100 transition-opacity" />
-                            ) : (
-                              <span className="text-xs font-semibold">{tech.title.slice(0, 2)}</span>
-                            )}
-                            <div className="absolute -bottom-8 bg-foreground text-background text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
-                              {tech.title}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Industries */}
-                  {service.industries && service.industries.length > 0 && (
-                    <div>
-                      <h4 className="text-foreground flex items-center gap-2 text-sm font-bold uppercase tracking-wider mb-4">
-                        <Briefcase className="w-4 h-4 text-primary" />
-                        <I18n>Relevant Industries</I18n>
-                      </h4>
-                      <div className="space-y-3">
-                        {service.industries.map((ind: any) => (
-                          <Link key={ind.id} href={`/industries/${ind.slug}`} className="group flex items-center justify-between p-3 rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 transition-all">
-                            <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{ind.title}</span>
-                            <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                </div>
-              </ScrollReveal>
-            </div>
-          </aside>
         </div>
       </section>
 
-      {/* Final Full-width CTA */}
-      <section className="bg-muted py-16 sm:py-24 border-t border-border">
-        <div className="container-custom">
-          <div className="mx-auto max-w-3xl text-center">
-            <ScrollReveal>
-              <h2 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
-                <I18n>Transform Your Vision Into Reality</I18n>
+      {/* 🟢 4. Specializations & Core Capabilities (Prisma Relation) */}
+      {service.specializations && service.specializations.length > 0 && (
+        <section className="bg-card/40 border-y border-border py-16 sm:py-20">
+          <div className="container-custom mx-auto px-4 sm:px-6">
+            <ScrollReveal className="mb-10 text-center">
+              <p className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-2"><I18n>Specialization Matrix</I18n></p>
+              <h2 className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight"><I18n>Core Architectural Capabilities</I18n></h2>
+            </ScrollReveal>
+
+            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {service.specializations.map((spec: any, idx: number) => (
+                <ScrollReveal key={spec.id} delay={idx * 80}>
+                  <div className="bg-card border border-border shadow-2xs hover:border-primary/30 rounded-xl p-6 h-full flex flex-col justify-between transition-all hover:-translate-y-0.5">
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3">
+                        {spec.icon ? (
+                          <div className="bg-primary/10 text-primary w-10 h-10 flex items-center justify-center rounded-lg shrink-0">
+                            <Image src={spec.icon} alt={spec.title} width={20} height={20} className="opacity-90" />
+                          </div>
+                        ) : (
+                          <div className="bg-primary/10 text-primary w-10 h-10 flex items-center justify-center rounded-lg shrink-0">
+                            <CheckCircle2 className="w-5 h-5" />
+                          </div>
+                        )}
+                        <h3 className="text-foreground text-base font-bold tracking-tight leading-snug">{spec.title}</h3>
+                      </div>
+                      {spec.shortDesc && (
+                        <p className="text-muted-foreground text-xs leading-relaxed font-medium">{spec.shortDesc}</p>
+                      )}
+                    </div>
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 🟢 5. Core Technologies Employed (Prisma `technologies` Relation) */}
+      {service.technologies && service.technologies.length > 0 ? (
+        <TechnologyPreviewSection
+          items={service.technologies as any}
+          limit={12}
+          eyebrow="Tech Engine"
+          title={`Technologies & tools powering ${service.title}`}
+        />
+      ) : (
+        <TechnologyPreviewSection
+          limit={12}
+          eyebrow="Tech Engine"
+          title="Enterprise stacks & cloud frameworks"
+        />
+      )}
+
+      {/* 🟢 6. Delivered Systems & Work (Prisma `projects` Relation) */}
+      <section id="deliveries">
+        {service.projects && service.projects.length > 0 ? (
+          <ProjectPreviewSection
+            items={service.projects as any}
+            limit={4}
+            eyebrow="Proven Deliveries"
+            title={`Software systems built using ${service.title}`}
+          />
+        ) : (
+          <ProjectPreviewSection
+            limit={4}
+            eyebrow="Proven Deliveries"
+            title="Explore our portfolio of high-scale software solutions"
+          />
+        )}
+      </section>
+
+      {/* 🟢 7. Leadership & Engineering Perspectives */}
+      <PublicQuotePreviewSection
+        limit={2}
+        eyebrow="Engineering Rigor"
+        title="Perspectives on technical execution & architecture"
+      />
+
+      {/* 🟢 8. Client Testimonials & Social Proof (Prisma `testimonials` Relation) */}
+      {service.testimonials && service.testimonials.length > 0 ? (
+        <TestimonialPreviewSection
+          items={service.testimonials as any}
+          limit={3}
+          eyebrow="Client Endorsements"
+          title={`What partners say about our ${service.title} services`}
+        />
+      ) : (
+        <TestimonialPreviewSection
+          limit={3}
+          eyebrow="Client Trust"
+          title="Endorsements on our engineering execution"
+        />
+      )}
+
+      {/* 🟢 9. Relevant Industry Applications (Prisma `industries` Relation) */}
+      {service.industries && service.industries.length > 0 && (
+        <section className="bg-card/40 border-t border-border py-16 sm:py-20">
+          <div className="container-custom mx-auto px-4 sm:px-6">
+            <ScrollReveal className="mb-10 text-center">
+              <p className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-2"><I18n>Sector Applicability</I18n></p>
+              <h2 className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight"><I18n>Industries Leveraging This Capability</I18n></h2>
+            </ScrollReveal>
+
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-4xl mx-auto">
+              {service.industries.map((ind: any) => (
+                <Link
+                  key={ind.id}
+                  href={`/industries/${ind.slug}`}
+                  className="group bg-card border border-border hover:border-primary/40 rounded-xl p-6 flex items-center justify-between transition-all hover:-translate-y-0.5 shadow-2xs"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="bg-primary/10 text-primary p-2 rounded-lg">
+                      <Briefcase className="h-4 w-4" />
+                    </div>
+                    <span className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{ind.title}</span>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 🟢 10. Frequently Asked Questions (Prisma `faqs` Relation) */}
+      {faqs.length > 0 && (
+        <section className="py-20 sm:py-24 border-t border-border">
+          <div className="container-custom mx-auto px-4 sm:px-6 max-w-4xl">
+            <ScrollReveal className="text-center mb-12">
+              <span className="text-primary mb-2 inline-block text-xs font-bold tracking-[0.2em] uppercase">
+                <I18n>Need Clarification?</I18n>
+              </span>
+              <h2 className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight">
+                <I18n>Frequently Asked Questions</I18n>
               </h2>
-              <p className="text-muted-foreground mt-6 text-lg max-w-2xl mx-auto">
-                <I18n>Our team is ready to collaborate and build high-quality solutions using top-tier technologies. Let's make it happen.</I18n>
+            </ScrollReveal>
+            <ScrollReveal>
+              <FaqAccordion items={faqs} />
+            </ScrollReveal>
+          </div>
+        </section>
+      )}
+
+      {/* 🟢 11. Thought Leadership Dispatches */}
+      <BlogPreviewSection
+        limit={4}
+        eyebrow="Architectural Dispatches"
+        title="Technical articles & engineering guides"
+        description="Deep dive insights and benchmarks published by our senior architecture team."
+        href="/blogs"
+        ctaLabel="Explore all articles"
+      />
+
+      {/* 🟢 12. Final High-Conversion Enterprise CTA */}
+      <section className="container-custom px-4 sm:px-6 mt-16 text-center">
+        <ScrollReveal>
+          <div className="bg-card border border-border shadow-xl rounded-2xl p-10 sm:p-14 relative overflow-hidden text-center">
+            <div className="bg-primary/5 pointer-events-none absolute -top-10 -right-10 h-64 w-64 rounded-full blur-3xl" />
+            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+                <I18n>Ready to leverage this capability?</I18n>
+              </h2>
+              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                <I18n>
+                  Schedule an engineering assessment with our senior architects to discuss your specific infrastructure, software, and deployment goals.
+                </I18n>
               </p>
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+              <div className="pt-2 flex flex-wrap justify-center gap-4">
                 <Link
                   href={`/contact?service=${service.slug}`}
-                  className="bg-foreground text-background shadow-soft hover:shadow-soft-hover hover:scale-105 inline-flex items-center gap-2 rounded-full px-8 py-4 text-sm font-bold transition-all"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5"
                 >
-                  <I18n>Start Your Project</I18n>
+                  <I18n>Consult an Architect</I18n>
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/services"
-                  className="border-border bg-background text-foreground hover:bg-muted inline-flex items-center gap-2 rounded-full border px-8 py-4 text-sm font-semibold transition-all"
+                  className="bg-surface-elevated border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider transition-all"
                 >
                   <I18n>Explore All Services</I18n>
                 </Link>
               </div>
-            </ScrollReveal>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
+
     </article>
   );
 }

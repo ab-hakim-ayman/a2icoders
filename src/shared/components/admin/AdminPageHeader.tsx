@@ -22,7 +22,7 @@ export function AdminPageHeader({
   className,
 }: AdminPageHeaderProps) {
   return (
-    <div className={cn("border-border/60 space-y-4 md:space-y-5 xl:space-y-6 3xl:space-y-8 5xl:space-y-10 border-b pb-6 md:pb-8 xl:pb-10 3xl:pb-12 5xl:pb-14", className)}>
+    <div className={cn("border-border space-y-4 md:space-y-5 xl:space-y-6 3xl:space-y-8 5xl:space-y-10 border-b pb-6 md:pb-8 xl:pb-10 3xl:pb-12 5xl:pb-14", className)}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex items-start gap-4">
           {Icon && (
@@ -32,7 +32,7 @@ export function AdminPageHeader({
           )}
           <div className="space-y-1.5 pt-1">
             {eyebrow && (
-              <p className="text-primary text-[10px] font-black tracking-[0.2em] uppercase">
+              <p className="text-primary text-xs font-black tracking-[0.2em] uppercase">
                 {eyebrow}
               </p>
             )}

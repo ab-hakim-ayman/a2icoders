@@ -261,7 +261,7 @@ export function CareerForm({ initialData, onSubmit, isSubmitting = false }: Care
         <button
           type="button"
           onClick={() => window.history.back()}
-          className="text-foreground border-border bg-muted hover:bg-muted inline-flex items-center justify-center rounded-xl border px-4 py-2.5 text-sm font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          className="text-foreground border-border bg-muted hover:bg-muted inline-flex items-center justify-center rounded-xl border px-4 py-3 text-sm font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
         >
           <>
             <I18n>Cancel</I18n>
@@ -270,7 +270,7 @@ export function CareerForm({ initialData, onSubmit, isSubmitting = false }: Care
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center rounded-full px-6 py-2.5 text-sm font-medium shadow-sm transition-all hover:shadow-sm disabled:pointer-events-none disabled:opacity-50"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-medium shadow-sm transition-all hover:shadow-sm disabled:pointer-events-none disabled:opacity-50"
         >
           {isSubmitting ? "Saving" : "Save Job"}
         </button>

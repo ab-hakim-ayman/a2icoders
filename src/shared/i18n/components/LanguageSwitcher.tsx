@@ -49,17 +49,17 @@ export default function LanguageSwitcher({
         type="button"
         aria-label="Select language"
         className={cn(
-          "inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border bg-transparent px-2.5 py-2 text-left transition-all duration-200 outline-none select-none",
+          "inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border bg-transparent px-3 py-2 text-left transition-all duration-200 outline-none select-none",
           "border-border bg-card text-foreground shadow-xs",
           "hover:border-primary/20 hover:bg-muted/60 hover:-translate-y-0.5",
           isOpen && "border-primary/30 ring-primary/10 bg-muted/60 ring-4"
         )}
       >
-        <span className="bg-background border-border/40 text-primary shadow-3xs inline-flex h-7 w-7 items-center justify-center rounded-full border">
+        <span className="bg-background border-border text-primary shadow-3xs inline-flex h-7 w-7 items-center justify-center rounded-full border">
           <Languages className="h-3.5 w-3.5 stroke-[2]" />
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="bg-primary text-primary-foreground rounded-full px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] uppercase">
+          <span className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-xs font-bold tracking-[0.18em] uppercase">
             {currentLanguage.short}
           </span>
         </span>
@@ -77,7 +77,7 @@ export default function LanguageSwitcher({
         <Menu.Positioner side={side} align="end" sideOffset={8} className="z-max">
           <Menu.Popup className="border-border bg-popover animate-in fade-in slide-in-from-top-2 z-max w-56 overflow-hidden rounded-xl border p-1.5 shadow-md duration-200 focus-visible:outline-none">
             {}
-            <div className="text-muted-foreground/80 px-2.5 pt-1.5 pb-2 text-[10px] font-bold tracking-[0.25em] uppercase select-none">
+            <div className="text-muted-foreground px-3 pt-2 pb-2 text-xs font-bold tracking-[0.25em] uppercase select-none">
               <I18n>Language</I18n>
             </div>
 
@@ -91,7 +91,7 @@ export default function LanguageSwitcher({
                     key={locale}
                     onClick={() => switchLanguage(locale as Locale)}
                     className={cn(
-                      "flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2.5 text-left transition-colors outline-none select-none",
+                      "flex cursor-pointer items-center justify-between rounded-xl px-3 py-3 text-left transition-colors outline-none select-none",
                       isActive
                         ? "bg-muted text-foreground font-medium"
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground focus:bg-muted/60 focus:text-foreground"
@@ -101,10 +101,10 @@ export default function LanguageSwitcher({
                       {}
                       <span
                         className={cn(
-                          "inline-flex h-7 min-w-7 items-center justify-center rounded-full border px-1.5 text-[10px] font-bold tracking-wider uppercase",
+                          "inline-flex h-7 min-w-7 items-center justify-center rounded-full border px-1.5 text-xs font-bold tracking-wider uppercase",
                           isActive
                             ? "bg-primary text-primary-foreground border-primary"
-                            : "bg-background text-muted-foreground border-border/60"
+                            : "bg-background text-muted-foreground border-border"
                         )}
                       >
                         {option.short}
@@ -115,7 +115,7 @@ export default function LanguageSwitcher({
                         <span className="text-foreground text-xs font-bold tracking-wide">
                           {option.label}
                         </span>
-                        <span className="text-muted-foreground/80 text-[10px] font-medium">
+                        <span className="text-muted-foreground text-xs font-medium">
                           {option.hint}
                         </span>
                       </div>

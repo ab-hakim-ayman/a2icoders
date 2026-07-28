@@ -33,6 +33,8 @@ export const testimonialRepository = {
         include: {
           client: { select: { id: true, title: true, logo: true } },
           employee: { select: { id: true, name: true, avatar: true } },
+          caseStudies: { select: { id: true, title: true, slug: true } },
+          services: { select: { id: true, title: true, slug: true } },
         },
       }),
       prisma.testimonial.count({ where }),
@@ -48,6 +50,8 @@ export const testimonialRepository = {
       include: {
         client: { select: { id: true, title: true, logo: true } },
         employee: { select: { id: true, name: true, avatar: true } },
+        caseStudies: { select: { id: true, title: true, slug: true } },
+        services: { select: { id: true, title: true, slug: true } },
       },
     });
   },
@@ -70,6 +74,8 @@ export const testimonialRepository = {
             profile: { select: { designation: true } },
           },
         },
+        caseStudies: { select: { id: true, title: true, slug: true } },
+        services: { select: { id: true, title: true, slug: true } },
       },
     });
   },

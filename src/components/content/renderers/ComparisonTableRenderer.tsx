@@ -12,7 +12,7 @@ export function ComparisonTableRenderer({ block }: { block: any }) {
   if (!rows.length) return null;
 
   return (
-    <div className="not-prose bg-card border-border/40 my-10 overflow-x-auto rounded-none sm:rounded-lg border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-12 5xl:my-16 3xl:p-8 5xl:p-10">
+    <div className="not-prose bg-card border-border my-10 overflow-x-auto rounded-none sm:rounded-lg border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-12 5xl:my-16 3xl:p-8 5xl:p-10">
       <table className="border-border w-full min-w-[600px] border-collapse overflow-hidden rounded-xl border text-left shadow-xs">
         <thead>
           <tr className="bg-muted/50 border-border border-b">

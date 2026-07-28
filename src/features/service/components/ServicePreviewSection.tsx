@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { ChevronRight, Sparkles } from "lucide-react";
+import { useMemo } from "react";
 import { PreviewSectionHeader } from "@/shared/components";
 import { Link } from "@/shared/i18n";
 import I18n from "@/shared/components/I18n";
 import { usePublishedServices } from "../hooks/useService";
+import type { Service } from "../types/service.types"; // 👈 আপনার প্রজেক্টের Service টাইপ নিশ্চিত করুন
 
 function cleanExcerpt(input: string | null | undefined) {
   return (input || "")
@@ -30,29 +32,69 @@ function isMediaUrl(value?: string | null) {
 
 interface ServicePreviewSectionProps {
   limit?: number;
+
+  // 🟢 ১. যেকোনো Details Page থেকে কাস্টম সার্ভিস অ্যারে পাস করার প্রপ্স
+  items?: Service[];
+  services?: Service[]; // Legacy prop alias
+
+  // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপ্স
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
+  hideHeader?: boolean;
 }
 
-// 🔧 DEFAULT LIMIT FIXED: ডিফল্ট লিমিট ৪ করা হলো যাতে ১টি রো-এর ডাটা আসে
-export function ServicePreviewSection({ limit = 4 }: ServicePreviewSectionProps) {
-  const { data, isLoading, error } = usePublishedServices({
-    page: 1,
-    limit,
-  });
+export function ServicePreviewSection({
+  limit = 4,
+  items: externalItems,
+  services: legacyServices,
+  eyebrow = "Services",
+  title = "How we can help",
+  description = "Explore the service pillars we use to shape reliable launches, faster iteration cycles, and cleaner product operations.",
+  href = "/services",
+  ctaLabel = "All services",
+  hideHeader = false,
+}: ServicePreviewSectionProps) {
+  const requestedLimit = Math.max(limit, 1);
+  const initialItems = externalItems || legacyServices;
 
-  const services = [...(data?.data?.data || [])].sort((a, b) => a.order - b.order).slice(0, limit);
+  // 🎯 যদি বাইর থেকে items/services না আসে, কেবল তখনই API ফেচ হবে
+  const shouldFetch = !initialItems;
+
+  const { data, isLoading: isApiLoading, error } = usePublishedServices(
+    shouldFetch ? { page: 1, limit: requestedLimit } : undefined
+  );
+
+  const services = useMemo<Service[]>(() => {
+    if (initialItems) {
+      return [...initialItems]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .slice(0, requestedLimit);
+    }
+
+    const rawList = (data?.data?.data || (Array.isArray(data) ? data : [])) as Service[];
+    return [...rawList]
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .slice(0, requestedLimit);
+  }, [initialItems, data, requestedLimit]);
+
+  const isLoading = shouldFetch && isApiLoading;
 
   if (isLoading) {
     return (
       <section className="bg-background relative isolate overflow-hidden py-14 sm:py-20 lg:py-24">
         <div className="container-custom">
-          <div className="bg-surface-elevated/50 h-10 w-56 animate-pulse rounded-none sm:rounded-lg" />
+          {!hideHeader && (
+            <div className="bg-surface-elevated/50 mb-10 h-10 w-56 animate-pulse rounded-none sm:rounded-lg" />
+          )}
 
-          {/* 🔧 SKELETON GRID FIXED: কলাম আর্কিটেকচার শুধুমাত্র ৪ কলামে লকড */}
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-            {[1, 2, 3, 4].map((item) => (
+          <div className="mt-10 flex w-full flex-wrap items-stretch justify-center gap-4">
+            {Array.from({ length: Math.min(requestedLimit, 4) }).map((_, index) => (
               <div
-                key={item}
-                className="w-full border-border bg-surface-elevated/50 h-[430px] animate-pulse rounded-none sm:rounded-xl border"
+                key={index}
+                className="border-border bg-surface-elevated/50 h-[430px] w-full shrink-0 animate-pulse rounded-none border sm:w-[calc(50%-12px)] sm:rounded-xl lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
               />
             ))}
           </div>
@@ -61,22 +103,24 @@ export function ServicePreviewSection({ limit = 4 }: ServicePreviewSectionProps)
     );
   }
 
-  if (error || services.length === 0) return null;
+  // 🎯 এরর থাকলে বা কোনো সার্ভিস ডাটা না থাকলে পুরো সেকশনটি অটোমেটিক হাইড থাকবে
+  if ((shouldFetch && error) || services.length === 0) return null;
 
   return (
     <section className="bg-background relative isolate overflow-hidden py-14 sm:py-20 lg:py-24">
       <div className="container-custom">
-        <PreviewSectionHeader
-          eyebrow="Services"
-          title="How we can help"
-          description="Explore the service pillars we use to shape reliable launches, faster iteration cycles, and cleaner product operations."
-          href="/services"
-          ctaLabel="All services"
-        />
+        {!hideHeader && (
+          <PreviewSectionHeader
+            eyebrow={eyebrow}
+            title={title}
+            description={description}
+            href={href}
+            ctaLabel={ctaLabel}
+          />
+        )}
 
-        {/* 🔧 PRODUCTION GRID FIXED: Clean responsive Tailwind Grid */}
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-          {services.map((service) => {
+        <div className="mt-10 flex w-full flex-wrap items-stretch justify-center gap-4">
+          {services.map((service, index) => {
             const excerpt = cleanExcerpt(service.shortDesc);
 
             const rawImage = service.heroImage?.trim();
@@ -86,13 +130,12 @@ export function ServicePreviewSection({ limit = 4 }: ServicePreviewSectionProps)
             const iconText = rawIcon && !isMediaUrl(rawIcon) ? rawIcon : null;
 
             const serviceHref = service.slug ? `/services/${service.slug}` : "/services";
-
             const imageAlt = (service as any).heroImageAlt || service.title;
 
             return (
               <article
-                key={service.id}
-                className="w-full group border-border bg-card relative isolate z-0 h-[430px] cursor-pointer overflow-hidden rounded-none sm:rounded-lg border transition-all duration-500 ease-out focus-within:z-10 hover:z-10 lg:focus-within:scale-[1.025] lg:focus-within:shadow-2xl lg:hover:scale-[1.025] lg:hover:shadow-2xl"
+                key={service.id ? String(service.id) : index}
+                className="group border-border bg-card relative isolate z-0 h-[430px] w-full shrink-0 cursor-pointer overflow-hidden rounded-none border transition-all duration-500 ease-out focus-within:z-10 hover:z-10 sm:w-[calc(50%-12px)] sm:rounded-lg lg:w-[calc(33.333%-16px)] lg:focus-within:scale-[1.025] lg:focus-within:shadow-2xl lg:hover:scale-[1.025] lg:hover:shadow-2xl xl:w-[calc(25%-18px)]"
               >
                 {imageUrl ? (
                   <Image
@@ -118,7 +161,7 @@ export function ServicePreviewSection({ limit = 4 }: ServicePreviewSectionProps)
 
                 <div className="relative flex h-full flex-col p-6 sm:p-7">
                   <div>
-                    <p className="lg:group-hover:text-muted-foreground lg:group-focus-within:text-muted-foreground text-[10px] font-semibold tracking-[0.18em] text-white/75 uppercase transition-colors duration-500">
+                    <p className="lg:group-hover:text-muted-foreground lg:group-focus-within:text-muted-foreground text-xs font-semibold tracking-[0.18em] text-white/75 uppercase transition-colors duration-500">
                       {iconText || "Service"}
                     </p>
 
@@ -134,11 +177,11 @@ export function ServicePreviewSection({ limit = 4 }: ServicePreviewSectionProps)
                       </p>
 
                       <div className="lg:group-hover:text-muted-foreground lg:group-focus-within:text-muted-foreground mt-4 flex flex-wrap gap-2 text-xs font-medium text-white/70 transition-colors duration-500">
-                        <span className="lg:group-hover:border-border lg:group-focus-within:border-border border border-white/20 px-2.5 py-1 transition-colors duration-500">
+                        <span className="lg:group-hover:border-border lg:group-focus-within:border-border border border-white/20 px-3 py-1 transition-colors duration-500">
                           <I18n>Responsive-ready</I18n>
                         </span>
 
-                        <span className="lg:group-hover:border-border lg:group-focus-within:border-border border border-white/20 px-2.5 py-1 transition-colors duration-500">
+                        <span className="lg:group-hover:border-border lg:group-focus-within:border-border border border-white/20 px-3 py-1 transition-colors duration-500">
                           <I18n>Scalable system</I18n>
                         </span>
                       </div>

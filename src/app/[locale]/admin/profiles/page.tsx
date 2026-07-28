@@ -3,11 +3,12 @@
 import type { AdminProfileRecord } from "@/features/profile";
 import { Pagination, Select, StateScreen } from "@/shared/components";
 import { Link } from "@/shared/i18n";
-import { RotateCcw, Search, UserCog } from "lucide-react";
-import { useMemo } from "react";
+import { RotateCcw, UserCog } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { useProfiles, useUpdateProfileVisibility } from "@/features/profile";
 import { useProfileStore } from "@/features/profile";
+import { TableSearch } from "@/shared/components/tables/TableSearch";
 import { UniversalDataTable } from "@/shared/components/tables/UniversalDataTable";
 import { createProfileColumns } from "@/features/profile";
 import { useRouter } from "next/navigation";
@@ -19,6 +20,7 @@ export default function AdminProfilesPage() {
   const router = useRouter();
   const locale = useLocale();
   const store = useProfileStore();
+  const [searchValue, setSearchValue] = useState(store.search);
   const updateVisibility = useUpdateProfileVisibility();
 
   const query = useMemo(
@@ -52,8 +54,8 @@ export default function AdminProfilesPage() {
   });
 
   return (
-    <div className="ui-admin-page ui-reveal-up space-y-6">
-      <div className="ui-admin-page-header">
+    <div className=" ui-reveal-up space-y-6">
+      <div className="-header">
         <AdminPageHeader
           icon={UserCog}
           title={<I18n>Profiles</I18n>}
@@ -63,7 +65,7 @@ export default function AdminProfilesPage() {
           actions={
             <Link
               href="/admin/profiles/me"
-              className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium shadow-sm disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
+              className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium shadow-sm disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
             >
               <UserCog className="h-4 w-4" />
               <I18n>My profile</I18n>
@@ -71,39 +73,35 @@ export default function AdminProfilesPage() {
           }
         />
 
-        <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <label className="md:col-span-2 xl:col-span-1">
-            <span className="text-muted-foreground block text-sm font-medium">
-              <I18n>Search</I18n>
-            </span>
-            <div className="relative mt-2">
-              <Search className="ui-field-icon" />
-              <input
-                value={store.search}
-                onChange={(event) => store.setSearch(event.target.value)}
-                placeholder="Search profiles..."
-                className="border-border bg-input text-foreground placeholder:text-muted-foreground hover:border-border-strong focus:border-ring focus:ring-ring/10 block w-full rounded-xl border px-4 py-3 pl-11 text-sm shadow-xs transition-colors focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <label>
+              <span className="text-muted-foreground block text-sm font-medium">
+                <I18n>Public</I18n>
+              </span>
+              <Select
+                ariaLabel="Filter public profiles"
+                value={store.isPublic === null ? "all" : String(store.isPublic)}
+                onValueChange={(value) =>
+                  store.setIsPublic(value === "all" ? null : value === "true")
+                }
+                className="mt-2 w-full"
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "true", label: "Public" },
+                  { value: "false", label: "Private" },
+                ]}
               />
-            </div>
-          </label>
-          <label>
-            <span className="text-muted-foreground block text-sm font-medium">
-              <I18n>Public</I18n>
-            </span>
-            <Select
-              ariaLabel="Filter public profiles"
-              value={store.isPublic === null ? "all" : String(store.isPublic)}
-              onValueChange={(value) =>
-                store.setIsPublic(value === "all" ? null : value === "true")
-              }
-              className="mt-2 w-full"
-              options={[
-                { value: "all", label: "All" },
-                { value: "true", label: "Public" },
-                { value: "false", label: "Private" },
-              ]}
-            />
-          </label>
+            </label>
+          </div>
+          <TableSearch
+            value={searchValue}
+            onChange={(val) => {
+              setSearchValue(val);
+              store.setSearch(val);
+            }}
+            placeholder="Search profiles..."
+          />
         </div>
 
         <div className="mt-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-end">
@@ -147,7 +145,7 @@ export default function AdminProfilesPage() {
           <button
             type="button"
             onClick={store.reset}
-            className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex w-full items-center justify-center gap-2 self-start rounded-lg border px-3 py-2.5 text-sm font-medium shadow-sm disabled:pointer-events-none disabled:opacity-50 sm:w-auto xl:self-end"
+            className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex w-full items-center justify-center gap-2 self-start rounded-lg border px-3 py-3 text-sm font-medium shadow-sm disabled:pointer-events-none disabled:opacity-50 sm:w-auto xl:self-end"
           >
             <RotateCcw className="h-4 w-4" />
             <I18n>Reset filters</I18n>
@@ -168,9 +166,15 @@ export default function AdminProfilesPage() {
           <StateScreen state="error" title="Unable to load profiles" compact />
         ) : (
           <div className="space-y-6">
-            <UniversalDataTable columns={columns} data={profiles} searchKey="fullName" />
+            <UniversalDataTable
+              columns={columns}
+              data={profiles}
+              searchKey="fullName"
+              searchValue={searchValue}
+              onSearchChange={setSearchValue}
+            />
             {totalPages > 1 ? (
-              <div className="border-border/70 border-t pt-5">
+              <div className="border-border border-t pt-5">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}

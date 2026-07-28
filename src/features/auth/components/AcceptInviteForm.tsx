@@ -64,7 +64,7 @@ export function AcceptInviteForm({ initialToken = "" }: AcceptInviteFormProps) {
               type="text"
               value={token}
               onChange={(event) => setToken(event.target.value)}
-              className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-2.5 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-3 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="Enter invitation token"
             />
           </div>
@@ -83,7 +83,7 @@ export function AcceptInviteForm({ initialToken = "" }: AcceptInviteFormProps) {
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-2.5 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+                className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-3 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="John Doe"
               />
             </div>
@@ -100,7 +100,7 @@ export function AcceptInviteForm({ initialToken = "" }: AcceptInviteFormProps) {
               <input
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
-                className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-2.5 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+                className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-3 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="+880..."
               />
             </div>
@@ -125,7 +125,7 @@ export function AcceptInviteForm({ initialToken = "" }: AcceptInviteFormProps) {
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-2.5 pr-11 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-3 pr-11 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
               autoComplete="new-password"
               placeholder="••••••••"
             />
@@ -159,7 +159,7 @@ export function AcceptInviteForm({ initialToken = "" }: AcceptInviteFormProps) {
               type={showPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-2.5 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-border bg-muted/40 text-foreground shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-3 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
               autoComplete="new-password"
               placeholder="••••••••"
             />
@@ -177,7 +177,7 @@ export function AcceptInviteForm({ initialToken = "" }: AcceptInviteFormProps) {
         <button
           type="submit"
           disabled={acceptInvite.isPending}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-2xs transition-all disabled:pointer-events-none disabled:opacity-50"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold shadow-2xs transition-all disabled:pointer-events-none disabled:opacity-50"
         >
           {acceptInvite.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           <span>{acceptInvite.isPending ? "Accepting Invite..." : "Accept Invite"}</span>

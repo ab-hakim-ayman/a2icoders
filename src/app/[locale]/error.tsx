@@ -31,14 +31,14 @@ export default function LocaleError({
           <>
             <button
               onClick={reset}
-              className="bg-primary text-on-primary hover:bg-primary/90 inline-flex items-center justify-center rounded-full px-6 py-2.5 text-sm font-medium shadow-xs transition-all"
+              className="bg-primary text-on-primary hover:bg-primary/90 inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-medium shadow-xs transition-all"
             >
               <I18n>Try again</I18n>
               <RotateCcw className="ml-2 h-4 w-4" />
             </button>
             <Link
               href={`/${locale}`}
-              className="border-border bg-background text-foreground hover:bg-muted inline-flex items-center justify-center rounded-xl border px-6 py-2.5 text-sm font-semibold shadow-xs transition-colors"
+              className="border-border bg-background text-foreground hover:bg-muted inline-flex items-center justify-center rounded-xl border px-6 py-3 text-sm font-semibold shadow-xs transition-colors"
             >
               <I18n>Back home</I18n>
               <ArrowRight className="ml-2 h-4 w-4" />

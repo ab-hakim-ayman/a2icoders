@@ -52,7 +52,7 @@ export const TakeawaysBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="border-border/40 bg-card my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
+          className="border-border bg-card my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
         >
           <div className="mb-4 flex items-center justify-between">
             <input
@@ -81,7 +81,7 @@ export const TakeawaysBlock = createReactBlockSpec(
             {items.map((item, index) => (
               <div
                 key={index}
-                className="group bg-background/50 border-border/30 hover:border-border/60 hover:bg-background flex items-center gap-3 rounded-none sm:rounded-lg border p-2 transition-all duration-300 md:p-3"
+                className="group bg-background/50 border-border hover:border-border hover:bg-background flex items-center gap-3 rounded-none sm:rounded-lg border p-2 transition-all duration-300 md:p-4"
               >
                 <div className="text-muted-foreground mt-2 cursor-grab">
                   <GripVertical className="h-4 w-4" />
@@ -89,7 +89,7 @@ export const TakeawaysBlock = createReactBlockSpec(
                 <input
                   value={item}
                   onChange={(e) => handleChange(index, e.target.value)}
-                  className="focus:border-border/50 placeholder:text-muted-foreground/40 flex-1 border-b border-transparent bg-transparent px-2 py-1 text-sm font-medium outline-hidden transition-colors"
+                  className="focus:border-border placeholder:text-muted-foreground/40 flex-1 border-b border-transparent bg-transparent px-2 py-1 text-sm font-medium outline-hidden transition-colors"
                   placeholder={`Takeaway ${index + 1}`}
                 />
                 <button
@@ -106,7 +106,7 @@ export const TakeawaysBlock = createReactBlockSpec(
           <button
             type="button"
             onClick={handleAdd}
-            className="border-border/50 text-muted-foreground hover:bg-muted/30 hover:text-foreground hover:border-border mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-none sm:rounded-xl border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
+            className="border-border text-muted-foreground hover:bg-muted/30 hover:text-foreground hover:border-border mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-none sm:rounded-xl border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
           >
             <Plus className="h-4 w-4" /> <I18n>Add Takeaway</I18n>
           </button>

@@ -1,5 +1,6 @@
 import prisma from "@/core/server/prisma";
 import { Prisma } from "@prisma/client";
+import { cleanupMediaAttachmentsForEntity } from "@/shared/utils/media-cleanup";
 import { TeamQueryValidated } from "../types/team.types";
 
 const auditUserSelect = {
@@ -189,6 +190,12 @@ export const teamRepository = {
         createdBy: { select: auditUserSelect },
         updatedBy: { select: auditUserSelect },
       },
+    });
+  },
+  async hardDelete(id: string) {
+    return prisma.$transaction(async (tx) => {
+      await cleanupMediaAttachmentsForEntity(tx, "team", id);
+      return tx.team.delete({ where: { id } });
     });
   },
 };

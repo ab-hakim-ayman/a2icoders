@@ -1,11 +1,15 @@
 "use client";
 
-import { ArrowRight, MapPin, Sparkles } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, Inbox } from "lucide-react";
+import { useDebounce } from "@/shared/hooks/useDebounce";
+import { Pagination } from "@/shared/components";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
-import { Link } from "@/shared/i18n";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/shared/components/Select";
 import I18n from "@/shared/components/I18n";
 import { usePublishedCareers } from "../hooks/useCareer";
+import { CareerCard } from "./CareerCard";
 
 function formatCareerType(value: string) {
   return value
@@ -15,156 +19,165 @@ function formatCareerType(value: string) {
 }
 
 export function CareerSection() {
+  const [searchInput, setSearchInput] = useState("");
+  const debouncedSearch = useDebounce(searchInput, 300);
+  const [filterValue, setFilterValue] = useState<string>("All");
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
+
   const { data, isLoading, error } = usePublishedCareers({ limit: 100 });
+
+  const items = useMemo(() => {
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    return (data as any).data || [];
+  }, [data]);
+
+  const filterOptions = useMemo(() => {
+    const list = new Set<string>();
+    items.forEach((item: any) => {
+      if (item.type) list.add(item.type);
+    });
+    return ["All", ...Array.from(list)];
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    return items.filter((item: any) => {
+      const matchesFilter = filterValue === "All" || item.type === filterValue;
+      const searchStr =
+        `${item.title || ""} ${item.slug || ""} ${item.shortDesc || ""} ${item.location || ""}`.toLowerCase();
+      const matchesSearch = !query || searchStr.includes(query);
+      return matchesFilter && matchesSearch;
+    });
+  }, [items, debouncedSearch, filterValue]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+  const currentPage = page > totalPages ? 1 : page;
+
+  const visibleItems = useMemo(() => {
+    return filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  }, [filteredItems, currentPage]);
+
+  const isLoadingSkeletons = useMemo(
+    () =>
+      Array.from({ length: 8 }).map((_, idx) => (
+        <div
+          key={idx}
+          className="border-border bg-card flex h-[320px] w-full shrink-0 animate-pulse flex-col justify-between border p-6 sm:w-[calc(50%-12px)] sm:rounded-lg lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+        />
+      )),
+    []
+  );
 
   if (isLoading) {
     return (
-      <div className="container-custom py-10">
-        <div className="border-border bg-card text-muted-foreground rounded-none sm:rounded-lg border px-4 py-3 text-sm">
-          <>
-            <I18n>Loading careers...</I18n>
-          </>
+      <section className="bg-surface-elevated/50 w-full py-16">
+        <div className="container-custom px-4 sm:px-6">
+          <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
+            {isLoadingSkeletons}
+          </div>
         </div>
-      </div>
+      </section>
     );
   }
 
   if (error) {
     return (
-      <div className="container-custom py-10">
-        <div className="border-destructive/20 bg-destructive/10 text-destructive rounded-none sm:rounded-xl border px-4 py-3 text-sm">
-          <>
-            <I18n>Error loading careers</I18n>
-          </>
+      <section className="bg-surface-elevated/50 w-full py-16">
+        <div className="container-custom px-4 sm:px-6">
+          <div className="border-destructive/40 bg-destructive/5 text-destructive border p-6 text-center text-sm font-medium sm:rounded-xl">
+            <I18n>Error loading items</I18n>
+          </div>
         </div>
-      </div>
+      </section>
     );
   }
 
-  const careers = data?.data || [];
-  const featuredCareer = careers[0];
-  const supportingCareers = careers.slice(1);
-
   return (
-    <section className="container-custom py-8 sm:py-10">
-      {featuredCareer ? (
-        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] 3xl:grid-cols-5 5xl:grid-cols-8">
-          <ScrollReveal>
-            <article className="border-border bg-card text-foreground relative overflow-hidden rounded-none sm:rounded-lg border shadow-sm">
-              <div className="relative p-7 sm:p-8 lg:p-10">
-                <span className="border-border bg-surface-elevated text-muted-foreground inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase">
-                  <I18n>Featured role</I18n>
-                </span>
+    <section className="bg-surface-elevated/50 w-full py-16">
+      <div className="container-custom px-4 sm:px-6">
+        <ScrollReveal className="mb-6 flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="w-full sm:max-w-[200px]">
+            <Select
+              value={filterValue}
+              onValueChange={(val: string | null) => {
+                if (val !== null) {
+                  setFilterValue(val);
+                  setPage(1);
+                }
+              }}
+              options={filterOptions.map((option) => ({
+                label: option === "All" ? "All Types" : formatCareerType(option),
+                value: option,
+              }))}
+              placeholder="Select type"
+            />
+          </div>
 
-                <h2 className="text-foreground mt-5 text-3xl font-semibold tracking-tighter">
-                  {featuredCareer.title}
-                </h2>
+          <div className="relative w-full shrink-0 sm:max-w-[260px]">
+            <Search className="text-muted-foreground/70 pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2" />
+            <input
+              id="search"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Filter by keyword..."
+              className="border-border bg-surface-elevated/40 text-foreground shadow-3xs placeholder:text-muted-foreground/60 hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-full border py-2 pr-4 pl-10 text-xs font-medium transition-all focus:ring-4 focus:outline-hidden"
+            />
+          </div>
+        </ScrollReveal>
 
-                <div className="text-muted-foreground mt-4 flex flex-wrap gap-3 text-sm">
-                  <span className="border-border bg-surface-elevated inline-flex items-center gap-2 rounded-full border px-3 py-2">
-                    <MapPin className="h-4 w-4" />
-                    {featuredCareer.location}
-                  </span>
-                  <span className="border-border bg-surface-elevated inline-flex items-center rounded-full border px-3 py-2">
-                    {formatCareerType(featuredCareer.type)}
-                  </span>
-                </div>
-
-                <p className="text-muted-foreground mt-6 max-w-2xl text-sm leading-8">
-                  {featuredCareer.shortDesc || "No Description"}
-                </p>
-
-                <div className="mt-8">
-                  <Link
-                    href={`/careers/${featuredCareer.slug}`}
-                    className="bg-primary text-primary-foreground hover:bg-primary-hover inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors"
-                  >
-                    <>
-                      <I18n>Apply Now</I18n>
-                    </>{" "}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
-            </article>
-          </ScrollReveal>
-
-          <ScrollReveal
-            className="border-border bg-surface-elevated rounded-xl border p-6 shadow-sm sm:p-7"
-            delay={90}
-          >
-            <div className="border-info/20 bg-info/10 text-info inline-flex h-11 w-11 items-center justify-center rounded-none sm:rounded-xl border">
-              <Sparkles className="h-5 w-5" />
+        {filteredItems.length > 0 ? (
+          <>
+            <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
+              {visibleItems.map((item: any, index: number) => (
+                <ScrollReveal
+                  key={item.id || index}
+                  delay={(index % 4) * 60}
+                  className="flex w-full shrink-0 flex-col sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+                >
+                  <CareerCard career={item} className="h-full w-full" />
+                </ScrollReveal>
+              ))}
             </div>
 
-            <h3 className="text-foreground mt-5 text-xl font-semibold tracking-tighter">
-              <I18n>Hiring page with more intent</I18n>
-            </h3>
-
-            <p className="text-muted-foreground mt-3 text-sm leading-7">
-              <I18n>
-                Instead of a generic grid, the page now promotes one lead opening and turns the rest
-                into a cleaner, easier-to-scan role list like a mature company careers surface.
-              </I18n>
-            </p>
-          </ScrollReveal>
-        </div>
-      ) : null}
-
-      <div className="mt-10 space-y-4">
-        {supportingCareers.map((career, index) => (
-          <ScrollReveal key={career.id} delay={(index % 4) * 70}>
-            <Link
-              href={`/careers/${career.slug}`}
-              className="group border-border bg-card hover:border-border-strong block overflow-hidden rounded-xl border p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-            >
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                <div className="max-w-3xl">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-muted-foreground text-xs font-semibold tracking-[0.22em] uppercase">
-                      {formatCareerType(career.type)}
-                    </span>
-                    <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
-                      <MapPin className="h-4 w-4" /> {career.location}
-                    </span>
-                  </div>
-
-                  <h3 className="text-foreground group-hover:text-primary mt-3 text-xl font-semibold tracking-tighter transition-colors">
-                    {career.title}
-                  </h3>
-
-                  <p className="text-muted-foreground mt-3 text-sm leading-7">
-                    {career.shortDesc || "No Description"}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <span
-                    className={cn(
-                      "inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium",
-                      career.status === "PUBLISHED"
-                        ? "border-success/20 bg-success/10 text-success"
-                        : "border-border bg-surface-elevated text-muted-foreground"
-                    )}
-                  >
-                    {career.status === "PUBLISHED" ? "Active" : "Closed"}
-                  </span>
-                  <span className="text-primary group-hover:text-primary-hover inline-flex items-center gap-2 text-sm font-medium transition-colors">
-                    <I18n>View role</I18n> <ArrowRight className="h-4 w-4" />
-                  </span>
-                </div>
+            {totalPages > 1 && (
+              <div className="mt-12 flex justify-center">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                  variant="classic"
+                />
               </div>
-            </Link>
+            )}
+          </>
+        ) : (
+          <ScrollReveal className="border-border bg-card mx-auto flex max-w-sm flex-col items-center justify-center rounded-xl border border-dashed px-6 py-16 text-center shadow-sm">
+            <span className="text-muted-foreground mb-4 flex h-10 w-10 items-center justify-center">
+              <Inbox className="h-6 w-6" />
+            </span>
+            <h3 className="text-foreground text-sm font-bold">
+              <I18n>No items found</I18n>
+            </h3>
+            <p className="text-muted-foreground mt-1 max-w-xs text-xs leading-relaxed">
+              <I18n>Try adjusting your search.</I18n>
+            </p>
+            <Button
+              onClick={() => {
+                setSearchInput("");
+                setPage(1);
+              }}
+              variant="outline"
+              className="mt-5 h-8 cursor-pointer rounded-lg px-4 text-xs font-bold"
+            >
+              <I18n>Clear search</I18n>
+            </Button>
           </ScrollReveal>
-        ))}
-
-        {careers.length === 0 ? (
-          <div className="border-border bg-card text-muted-foreground rounded-none sm:rounded-lg border p-6 text-sm shadow-sm">
-            <>
-              <I18n>No careers listed.</I18n>
-            </>
-          </div>
-        ) : null}
+        )}
       </div>
     </section>
   );

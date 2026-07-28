@@ -18,13 +18,13 @@ export function VideoEmbedRenderer({ block }: { block: any }) {
 
   if (!embedUrl)
     return (
-      <div className="bg-muted text-muted-foreground border-border not-prose my-8 rounded-none sm:rounded-lg border p-4 text-center text-sm 3xl:my-10 5xl:my-12 3xl:p-5 5xl:p-6">
+      <div className="bg-muted text-muted-foreground border-border not-prose my-8 rounded-none sm:rounded-lg border p-4 text-center text-sm 3xl:my-10 5xl:my-12 3xl:p-6 5xl:p-6">
         <I18n>Invalid video URL</I18n>
       </div>
     );
 
   return (
-    <div className="border-border/40 not-prose bg-muted relative my-8 w-full overflow-hidden rounded-none sm:rounded-xl border pt-[56.25%] shadow-lg transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12">
+    <div className="border-border not-prose bg-muted relative my-8 w-full overflow-hidden rounded-none sm:rounded-xl border pt-[56.25%] shadow-lg transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12">
       <iframe
         src={embedUrl}
         title={title || "Video player"}

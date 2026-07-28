@@ -164,7 +164,7 @@ function MediaPickerContent({
                       )}
                     </div>
                   )}
-                  <div className="border-border/40 bg-card border-t px-3 py-2">
+                  <div className="border-border bg-card border-t px-3 py-2">
                     <p className="text-foreground truncate text-xs font-semibold">
                       {item.originalFilename || item.providerAssetId}
                     </p>
@@ -211,7 +211,7 @@ function MediaPickerContent({
                 placeholder="Alt text for this usage (optional)"
                 value={pickerAltText}
                 onChange={(e) => setPickerAltText(e.target.value)}
-                className="border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-primary/20 w-40 rounded-lg border px-3 py-1.5 text-xs outline-hidden transition-all focus:ring-1"
+                className="border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-primary/20 w-40 rounded-lg border px-3 py-2 text-xs outline-hidden transition-all focus:ring-1"
               />
             </div>
           )}

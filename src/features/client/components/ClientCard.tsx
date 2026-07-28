@@ -2,18 +2,32 @@
 import Image from "next/image";
 import { ChevronRight, Globe } from "lucide-react";
 
+import { cn } from "@/lib/utils";
+import { cardVariants } from "@/shared/components/card-variants";
+import { type VariantProps } from "class-variance-authority";
 import { Link } from "@/shared/i18n";
 import I18n from "@/shared/components/I18n";
 import { Client } from "../types/client.types";
 
-interface ClientCardProps {
+interface ClientCardProps
+  extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof cardVariants> {
   client: Client;
   logoAlt?: string;
+  hide?: boolean;
 }
 
-export function ClientCard({ client, logoAlt }: ClientCardProps) {
+export function ClientCard({
+  client,
+  logoAlt,
+  hide,
+  variant,
+  size,
+  className,
+  ...props
+}: ClientCardProps) {
+  if (hide) return null;
   return (
-    <article className="group hover:border-border-strong border-border bg-card hover:bg-muted relative flex h-full min-h-[320px] w-full flex-col overflow-hidden border p-5 shadow-sm transition-all duration-300 hover:translate-y-[-2px] hover:shadow-md">
+    <article className={cn(cardVariants({ variant, size, className }))} {...props}>
       <div className="mb-5 flex min-w-0 flex-1 flex-col items-center justify-center">
         {client.logo ? (
           <div className="relative mb-6 h-24 w-40 overflow-hidden">
@@ -22,12 +36,12 @@ export function ClientCard({ client, logoAlt }: ClientCardProps) {
               alt={logoAlt || client.title}
               fill
               unoptimized
-              className="object-contain transition duration-500 group-hover:scale-105 rounded-md"
+              className="rounded-md object-contain transition duration-500 group-hover:scale-105"
             />
           </div>
         ) : null}
 
-        <h3 className="text-foreground line-clamp-1 text-center text-lg leading-6 font-semibold">
+        <h3 className="text-foreground line-clamp-2 min-h-[3rem] text-center text-lg leading-6 font-bold">
           <Link
             href={`/clients/${client.id}`}
             className="hover:text-primary before:absolute before:inset-0 before:content-['']"
@@ -44,14 +58,14 @@ export function ClientCard({ client, logoAlt }: ClientCardProps) {
         )}
       </div>
 
-      <div className="relative z-10 mt-auto flex items-center justify-between gap-3 pt-2">
+      <div className="relative z-10 mt-auto flex items-center justify-between gap-3 pt-3">
         <div className="flex flex-wrap gap-2">
           {client.status === "PUBLISHED" ? (
-            <span className="border-success/20 bg-success/10 text-success rounded-full border px-2.5 py-1 text-[10px] font-semibold">
+            <span className="border-success/20 bg-success/10 text-success rounded-full border px-3 py-1 text-xs font-semibold">
               <I18n>Active</I18n>
             </span>
           ) : (
-            <span className="border-warning/20 bg-warning/10 text-warning rounded-full border px-2.5 py-1 text-[10px] font-semibold">
+            <span className="border-warning/20 bg-warning/10 text-warning rounded-full border px-3 py-1 text-xs font-semibold">
               <I18n>Inactive</I18n>
             </span>
           )}

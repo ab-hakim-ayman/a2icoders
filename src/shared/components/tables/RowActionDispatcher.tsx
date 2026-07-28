@@ -25,7 +25,7 @@ export function RowActionDispatcher<TData>({
 }: RowActionDispatcherProps<TData>) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="hover:border-border/60 hover:bg-muted/70 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-transparent p-0 transition-all duration-200 focus:outline-hidden">
+      <DropdownMenuTrigger className="hover:border-border hover:bg-muted/70 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-transparent p-0 transition-all duration-200 focus:outline-hidden">
         <span className="sr-only">
           <I18n>Open menu</I18n>
         </span>
@@ -34,7 +34,7 @@ export function RowActionDispatcher<TData>({
 
       <DropdownMenuContent
         align="end"
-        className="border-border/80 bg-popover/95 w-48 rounded-xl border p-1 shadow-md backdrop-blur-md"
+        className="border-border bg-popover/95 w-48 rounded-xl border p-1 shadow-md backdrop-blur-md"
       >
         {}
         {onView && (

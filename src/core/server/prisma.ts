@@ -6,12 +6,12 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
   pool: Pool | undefined;
 };
-
+const isProduction = process.env.NODE_ENV === "production";
 const pool =
   globalForPrisma.pool ??
   new Pool({
     connectionString: process.env.DATABASE_URL!,
-    max: 20,
+    max: isProduction ? 5 : 20,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 2000,
   });

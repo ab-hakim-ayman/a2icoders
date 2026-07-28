@@ -12,13 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
@@ -78,7 +72,7 @@ export function TeamForm({ initialData, onSubmit, isSubmitting = false }: TeamFo
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom mx-auto space-y-6 md:space-y-8 3xl:space-y-10 5xl:space-y-12">
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:gap-8 3xl:gap-10 5xl:gap-12">
             <div className="space-y-2">
@@ -116,21 +110,10 @@ export function TeamForm({ initialData, onSubmit, isSubmitting = false }: TeamFo
                 control={control}
                 name="type"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-lg border shadow-md backdrop-blur-sm">
-                      {TEAM_TYPES.map((t) => (
-                        <SelectItem key={t} value={t} className="cursor-pointer rounded-md">
-                          {t
-                            .split("_")
-                            .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
-                            .join(" ")}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={TEAM_TYPES.map((t) => ({
+                    label: t.split("_").map((w) => w.charAt(0) + w.slice(1).toLowerCase()).join(" "),
+                    value: t,
+                  }))} />
                 )}
               />
               {errors.type && (
@@ -158,22 +141,11 @@ export function TeamForm({ initialData, onSubmit, isSubmitting = false }: TeamFo
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-lg border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-md">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-md">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-md">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
               {errors.status && (
@@ -193,11 +165,11 @@ export function TeamForm({ initialData, onSubmit, isSubmitting = false }: TeamFo
             />
           </div>
 
-          <div className="border-border/50 space-y-2 border-t pt-5">
+          <div className="border-border space-y-2 border-t pt-5">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
               <I18n>Content Required</I18n>
             </label>
-            <div className="border-border/50 bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
+            <div className="border-border bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
               <Controller
                 control={control}
                 name="contentJson"
@@ -214,7 +186,7 @@ export function TeamForm({ initialData, onSubmit, isSubmitting = false }: TeamFo
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 xl:gap-8 3xl:gap-10 5xl:gap-12">
           <Controller
             control={control}
@@ -262,12 +234,12 @@ export function TeamForm({ initialData, onSubmit, isSubmitting = false }: TeamFo
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>

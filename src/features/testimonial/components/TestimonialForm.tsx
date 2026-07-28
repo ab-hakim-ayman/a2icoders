@@ -10,13 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Star } from "lucide-react";
 import I18n from "@/shared/components/I18n";
@@ -81,8 +75,8 @@ export function TestimonialForm({
       onSubmit={handleSubmit(onFormSubmit)}
       className="container-custom space-y-5 md:space-y-6 xl:space-y-8"
     >
-      <Card className="border-border/50 bg-card/60 rounded-lg shadow-sm">
-        <CardContent className="space-y-5 p-5 md:space-y-6 md:p-6 xl:p-6">
+      <Card className="border-border bg-card/60 rounded-lg shadow-sm">
+        <CardContent className="space-y-5 p-6 md:space-y-6 md:p-6 xl:p-6">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 xl:gap-8">
             <div className="space-y-2">
               <label className="text-foreground/90 text-sm font-semibold tracking-wide">
@@ -171,22 +165,11 @@ export function TestimonialForm({
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-md border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-sm">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-sm">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-sm">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
               {errors.status && (
@@ -202,19 +185,10 @@ export function TestimonialForm({
                 control={control}
                 name="type"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-md border shadow-md backdrop-blur-sm">
-                      <SelectItem value="CLIENT" className="cursor-pointer rounded-sm">
-                        <I18n>Client</I18n>
-                      </SelectItem>
-                      <SelectItem value="EMPLOYEE" className="cursor-pointer rounded-sm">
-                        <I18n>Employee</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Client", value: "CLIENT" },
+                    { label: "Employee", value: "EMPLOYEE" },
+                  ]} />
                 )}
               />
             </div>
@@ -229,22 +203,11 @@ export function TestimonialForm({
                 control={control}
                 name="source"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-md border shadow-md backdrop-blur-sm">
-                      <SelectItem value="ADMIN" className="cursor-pointer rounded-sm">
-                        <I18n>Admin Source</I18n>
-                      </SelectItem>
-                      <SelectItem value="REQUEST_LINK" className="cursor-pointer rounded-sm">
-                        <I18n>Request Link Source</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLIC_FORM" className="cursor-pointer rounded-sm">
-                        <I18n>Public Form Source</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Admin Source", value: "ADMIN" },
+                    { label: "Request Link Source", value: "REQUEST_LINK" },
+                    { label: "Public Form Source", value: "PUBLIC_FORM" },
+                  ]} />
                 )}
               />
             </div>
@@ -312,7 +275,7 @@ export function TestimonialForm({
             </div>
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -330,8 +293,8 @@ export function TestimonialForm({
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-lg shadow-sm">
-        <CardContent className="p-5 md:p-6">
+      <Card className="border-border bg-card/60 rounded-lg shadow-sm">
+        <CardContent className="p-6 md:p-6">
           <Controller
             control={control}
             name="authorImage"
@@ -364,12 +327,12 @@ export function TestimonialForm({
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-4 md:pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-4 md:pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-md px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>

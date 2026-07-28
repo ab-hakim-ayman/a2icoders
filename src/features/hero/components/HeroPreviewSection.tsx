@@ -44,8 +44,9 @@ function normalizeHeroes(payload: unknown): HeroSlide[] {
   return [payload as HeroSlide];
 }
 
+// 🟢 ফিক্সড ১: min-h-[100vh] এর জায়গায় min-h-[calc(100vh-4rem)] সেট করা হলো
 const heroSectionVariants = cva(
-  "relative isolate -mt-16 flex min-h-[100vh] w-full items-center overflow-hidden transition-colors duration-300",
+  "relative isolate flex min-h-[calc(100vh-4rem)] w-full items-center overflow-hidden transition-colors duration-300",
   {
     variants: {
       variant: {
@@ -62,7 +63,6 @@ const heroSectionVariants = cva(
   }
 );
 
-// 🎛️ ENTERPRISE GRADIENT OVERLAY: টেক্সটের রিড্যাবিলিটি ১০০% নিশ্চিত করার জন্য বাম পাশ থেকে ডার্ক শেড মাস্ক
 const overlayVariants = cva(
   "absolute inset-0 -z-10 transition-all duration-300",
   {
@@ -185,7 +185,7 @@ export function HeroPreviewSection({ variant = "classic" }: HeroPreviewSectionPr
 
   if (isLoading) {
     return (
-      <section className="bg-background relative w-full py-32 md:py-40">
+      <section className="bg-background relative w-full py-20 md:py-28">
         <div className="container-custom mx-auto w-full px-4 sm:px-6 space-y-6">
           <Skeleton className="h-5 w-40 rounded-full" />
           <Skeleton className="h-12 w-full max-w-xl rounded-lg" />
@@ -245,19 +245,19 @@ export function HeroPreviewSection({ variant = "classic" }: HeroPreviewSectionPr
         className={`absolute inset-0 -z-10 ${variant === "gradient-glow" ? "bg-[radial-gradient(circle_at_15%_30%,hsl(var(--primary)/0.15),transparent_50%)]" : "bg-[radial-gradient(circle_at_15%_30%,hsl(var(--primary)/0.06),transparent_50%)]"}`}
       />
 
-      {/* Dynamic CVA Linear Tint Mask Wrapper */}
       <div className={overlayVariants({ variant })} />
 
-      <div className="container-custom mx-auto w-full px-4 sm:px-6 relative z-10 py-24 sm:py-32 lg:py-40">
+      {/* 🟢 ফিক্সড ২: py-24 sm:py-32 lg:py-40 এর বদলে py-12 sm:py-16 lg:py-20 ব্যবহার করা হলো */}
+      <div className="container-custom mx-auto w-full px-4 sm:px-6 relative z-10 py-12 sm:py-16 lg:py-20">
         <ScrollReveal
           key={`content-${activeHeroKey}`}
           className="flex w-full flex-col items-start text-left max-w-2xl xl:max-w-3xl"
         >
           {activeHero.badge ? (
             <div
-              className={`animate-in fade-in slide-in-from-top-2 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[10px] font-black tracking-[0.2em] uppercase shadow-2xs backdrop-blur-md duration-300 ${isBrutalist
-                  ? "bg-card text-foreground border-border-strong border-2 font-mono shadow-md"
-                  : "border-white/15 bg-white/10 text-white border font-semibold"
+              className={`animate-in fade-in slide-in-from-top-2 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-black tracking-[0.2em] uppercase shadow-2xs backdrop-blur-md duration-300 ${isBrutalist
+                ? "bg-card text-foreground border-border-strong border-2 font-mono shadow-md"
+                : "border-white/15 bg-white/10 text-white border font-semibold"
                 }`}
             >
               <span className="relative flex h-2 w-2">
@@ -269,7 +269,6 @@ export function HeroPreviewSection({ variant = "classic" }: HeroPreviewSectionPr
           ) : null}
 
           {activeHero.title ? (
-            /* 🔧 TEXT SIZE FIXED: টপ সফটওয়্যার কোম্পানিগুলোর স্ট্যান্ডার্ড অনুযায়ী সব স্ক্রিনে সাইজ লকড করা হলো */
             <h1
               className={cn(
                 "mt-6 text-3xl font-black tracking-tight leading-[1.15] sm:text-4xl lg:text-5xl xl:text-5xl 2xl:text-5xl text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.4)] max-w-xl xl:max-w-2xl",
@@ -281,11 +280,10 @@ export function HeroPreviewSection({ variant = "classic" }: HeroPreviewSectionPr
           ) : null}
 
           {activeHero.shortDesc ? (
-            /* 🔧 DESCRIPTION FIX: ২এক্সএল এবং বড় মনিটরের জন্য মার্জিত ম্যাক্স-উইডথ ও রিডেবল ফন্ট রেশিও */
             <p
               className={cn(
                 "mt-4 max-w-xl text-sm font-medium leading-relaxed sm:text-base text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.3)] opacity-95",
-                isBrutalist && "bg-card text-foreground shadow-brand border-border-strong border-2 p-3 font-mono drop-shadow-none"
+                isBrutalist && "bg-card text-foreground shadow-brand border-border-strong border-2 p-4 font-mono drop-shadow-none"
               )}
             >
               {activeHero.shortDesc}
@@ -333,7 +331,7 @@ export function HeroPreviewSection({ variant = "classic" }: HeroPreviewSectionPr
                 size="icon"
                 aria-label={isManuallyPaused ? "Resume rotation" : "Pause rotation"}
                 onClick={() => setIsManuallyPaused((value) => !value)}
-                className={`border-border/60 h-8 w-8 hover:cursor-pointer ${isBrutalist ? "border-border-strong rounded-none border-2 shadow-md" : "bg-white/10 text-white border-white/10 hover:bg-white/20 rounded-md backdrop-blur-md"}`}
+                className={`border-border h-8 w-8 hover:cursor-pointer ${isBrutalist ? "border-border-strong rounded-none border-2 shadow-md" : "bg-white/10 text-white border-white/10 hover:bg-white/20 rounded-md backdrop-blur-md"}`}
               >
                 {isManuallyPaused ? (
                   <Play className="h-3.5 w-3.5" />
@@ -369,7 +367,7 @@ export function HeroPreviewSection({ variant = "classic" }: HeroPreviewSectionPr
               </div>
 
               <span
-                className={`text-[11px] font-mono font-semibold tracking-wider ${isBrutalist ? "text-foreground" : "text-white/70"}`}
+                className={`text-xs font-mono font-semibold tracking-wider ${isBrutalist ? "text-foreground" : "text-white/70"}`}
               >
                 {String(safeIndex + 1).padStart(2, "0")} / {String(heroes.length).padStart(2, "0")}
               </span>
@@ -380,7 +378,7 @@ export function HeroPreviewSection({ variant = "classic" }: HeroPreviewSectionPr
                   size="icon"
                   onClick={goPrevious}
                   aria-label="Previous slide"
-                  className={`border-border/60 h-8 w-8 hover:cursor-pointer ${isBrutalist ? "border-border-strong rounded-none border-2 shadow-md" : "bg-white/10 text-white border-white/10 hover:bg-white/20 rounded-md backdrop-blur-md"}`}
+                  className={`border-border h-8 w-8 hover:cursor-pointer ${isBrutalist ? "border-border-strong rounded-none border-2 shadow-md" : "bg-white/10 text-white border-white/10 hover:bg-white/20 rounded-md backdrop-blur-md"}`}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
@@ -390,7 +388,7 @@ export function HeroPreviewSection({ variant = "classic" }: HeroPreviewSectionPr
                   size="icon"
                   onClick={goNext}
                   aria-label="Next slide"
-                  className={`border-border/60 h-8 w-8 hover:cursor-pointer ${isBrutalist ? "border-border-strong rounded-none border-2 shadow-md" : "bg-white/10 text-white border-white/10 hover:bg-white/20 rounded-md backdrop-blur-md"}`}
+                  className={`border-border h-8 w-8 hover:cursor-pointer ${isBrutalist ? "border-border-strong rounded-none border-2 shadow-md" : "bg-white/10 text-white border-white/10 hover:bg-white/20 rounded-md backdrop-blur-md"}`}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>

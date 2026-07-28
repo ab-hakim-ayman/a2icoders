@@ -53,7 +53,7 @@ export const CustomFileBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="group bg-card border-border/40 not-prose relative my-8 flex w-full items-center justify-between rounded-xl border p-5 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-6 5xl:p-8 md:p-6"
+          className="group bg-card border-border not-prose relative my-8 flex w-full items-center justify-between rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-6 5xl:p-8 md:p-6"
         >
           <div className="flex items-center gap-4 overflow-hidden">
             <div className="bg-primary/10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg">
@@ -64,7 +64,7 @@ export const CustomFileBlock = createReactBlockSpec(
                 type="text"
                 value={props.block.props.filename}
                 onChange={(e) => updateProp("filename", e.target.value)}
-                className="text-foreground focus:border-border/50 -ml-1 truncate border-b border-transparent bg-transparent px-1 text-base font-semibold tracking-tight outline-hidden transition-colors md:text-lg"
+                className="text-foreground focus:border-border -ml-1 truncate border-b border-transparent bg-transparent px-1 text-base font-semibold tracking-tight outline-hidden transition-colors md:text-lg"
                 placeholder="File name"
               />
               <span className="text-muted-foreground truncate text-xs">
@@ -90,7 +90,7 @@ export const CustomFileBlock = createReactBlockSpec(
 
           {}
           <div className="absolute top-4 right-4 z-10 flex flex-col gap-2 opacity-0 transition-all duration-200 group-hover:opacity-100">
-            <div className="bg-background/90 border-border/50 flex items-center gap-1 rounded-none sm:rounded-lg border p-1.5 shadow-md backdrop-blur-md">
+            <div className="bg-background/90 border-border flex items-center gap-1 rounded-none sm:rounded-lg border p-1.5 shadow-md backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => {

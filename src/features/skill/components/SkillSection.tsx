@@ -6,7 +6,7 @@ import { useDebounce } from "@/shared/hooks/useDebounce";
 import { Pagination } from "@/shared/components";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import I18n from "@/shared/components/I18n";
 import { usePublishedSkills } from "../hooks/useSkill";
 import { SkillCard } from "./SkillCard";
@@ -16,7 +16,7 @@ export function SkillSection() {
   const debouncedSearch = useDebounce(searchInput, 300);
   const [filterValue, setFilterValue] = useState<string>("All");
   const [page, setPage] = useState(1);
-  const pageSize = 20;
+  const pageSize = 24; // 💡 কমপ্যাক্ট স্কেল কার্ডের জন্য ২৪টি আইটেম আইডিয়াল
 
   const { data, isLoading, error } = usePublishedSkills(undefined);
 
@@ -37,13 +37,13 @@ export function SkillSection() {
 
   const filteredItems = useMemo(() => {
     const query = debouncedSearch.trim().toLowerCase();
-    
-    return items.filter((item: any) => {
-      // Filter check
-      const matchesFilter = filterValue === "All" || item.categories?.some((cat: any) => cat.title === filterValue);
 
-      // Search check
-      const searchStr = `${item.title || ""} ${item.slug || ""} ${item.shortDesc || ""}`.toLowerCase();
+    return items.filter((item: any) => {
+      const matchesFilter =
+        filterValue === "All" || item.categories?.some((cat: any) => cat.title === filterValue);
+
+      const searchStr =
+        `${item.title || ""} ${item.slug || ""} ${item.shortDesc || ""}`.toLowerCase();
       const matchesSearch = !query || searchStr.includes(query);
 
       return matchesFilter && matchesSearch;
@@ -57,13 +57,14 @@ export function SkillSection() {
     return filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   }, [filteredItems, currentPage]);
 
-  const isLoadingSkeletons = useMemo(() =>
-    Array.from({ length: 8 }).map((_, idx) => (
-      <div
-        key={idx}
-        className="border-border bg-card flex h-[320px] animate-pulse flex-col justify-between border p-5 sm:rounded-lg"
-      />
-    )),
+  const isLoadingSkeletons = useMemo(
+    () =>
+      Array.from({ length: 12 }).map((_, idx) => (
+        <div
+          key={idx}
+          className="border-border bg-card/60 flex h-[120px] w-full max-w-[180px] sm:max-w-[200px] animate-pulse rounded-xl border p-6 shadow-xs"
+        />
+      )),
     []
   );
 
@@ -71,7 +72,7 @@ export function SkillSection() {
     return (
       <section className="bg-surface-elevated/50 w-full py-16">
         <div className="container-custom px-4 sm:px-6">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-5 items-stretch w-full">
             {isLoadingSkeletons}
           </div>
         </div>
@@ -83,7 +84,7 @@ export function SkillSection() {
     return (
       <section className="bg-surface-elevated/50 w-full py-16">
         <div className="container-custom px-4 sm:px-6">
-          <div className="border-destructive/40 bg-destructive/5 text-destructive border p-6 text-center text-sm font-medium sm:rounded-xl">
+          <div className="border-destructive/40 bg-destructive/5 text-destructive rounded-xl border p-6 text-center text-sm font-medium">
             <I18n>Error loading items</I18n>
           </div>
         </div>
@@ -94,20 +95,22 @@ export function SkillSection() {
   return (
     <section className="bg-surface-elevated/50 w-full py-16">
       <div className="container-custom px-4 sm:px-6">
-        <ScrollReveal className="border-border/40 mb-10 flex w-full flex-col gap-3 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <ScrollReveal className="mb-6 flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="w-full sm:max-w-[200px]">
-            <Select value={filterValue} onValueChange={(val: string | null) => { if (val !== null) { setFilterValue(val); setPage(1); } }}>
-              <SelectTrigger className="border-border bg-surface-elevated/40 text-foreground shadow-3xs hover:border-border-strong focus:bg-background focus:ring-primary/10 w-full rounded-full border px-4 py-2 text-xs font-bold transition-all focus:ring-4 focus:outline-hidden">
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover/95 border-border z-50 w-full min-w-[200px] rounded-xl border p-1 shadow-lg backdrop-blur-md">
-                {filterOptions.map((option) => (
-                  <SelectItem key={option} value={option} className="text-muted-foreground data-highlighted:bg-primary data-highlighted:text-primary-foreground data-selected:bg-primary/10 data-selected:text-primary cursor-pointer rounded-lg px-3 py-2 font-sans text-xs font-semibold outline-hidden transition-colors">
-                    {option === "All" ? "All Categories" : option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Select
+              value={filterValue}
+              onValueChange={(val: string | null) => {
+                if (val !== null) {
+                  setFilterValue(val);
+                  setPage(1);
+                }
+              }}
+              options={filterOptions.map((option) => ({
+                label: option === "All" ? "All Categories" : option,
+                value: option,
+              }))}
+              placeholder="Select category"
+            />
           </div>
 
           <div className="relative w-full shrink-0 sm:max-w-[260px]">
@@ -125,24 +128,28 @@ export function SkillSection() {
           </div>
         </ScrollReveal>
 
-        <div className="mb-6 flex items-center gap-3">
-          <span className="text-muted-foreground text-xs font-semibold">
-            {filteredItems.length} <I18n>items</I18n>
-          </span>
-        </div>
-
         {filteredItems.length > 0 ? (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8">
+            {/* 🎯 flex-wrap + justify-center: সারিতে কার্ড সংখ্যা কম থাকলে তা অটো-সেন্টার্ড থাকবে */}
+            <div className="flex flex-wrap justify-center gap-4 sm:gap-5 items-stretch w-full">
               {visibleItems.map((item: any, index: number) => (
-                <ScrollReveal key={item.id || index} delay={(index % 4) * 60} className="h-full">
-                  <SkillCard skill={item} />
+                <ScrollReveal
+                  key={item.id || index}
+                  delay={(index % 6) * 40}
+                  className="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.85rem)] md:w-[calc(25%-0.95rem)] lg:w-[calc(20%-1rem)] xl:w-[calc(16.666%-1.05rem)] max-w-[180px] sm:max-w-[200px] flex shrink-0"
+                >
+                  <SkillCard
+                    skill={item}
+                    variant="default"
+                    size="md"
+                    className="w-full h-full"
+                  />
                 </ScrollReveal>
               ))}
             </div>
 
             {totalPages > 1 && (
-              <div className="border-border mt-12 flex justify-center border-t pt-8">
+              <div className="mt-12 flex justify-center">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -153,7 +160,7 @@ export function SkillSection() {
             )}
           </>
         ) : (
-          <ScrollReveal className="border-border bg-card mx-auto flex max-w-sm flex-col items-center justify-center border border-dashed px-6 py-16 text-center shadow-sm rounded-xl">
+          <ScrollReveal className="border-border bg-card mx-auto flex max-w-sm flex-col items-center justify-center rounded-xl border border-dashed px-6 py-16 text-center shadow-sm">
             <span className="text-muted-foreground mb-4 flex h-10 w-10 items-center justify-center">
               <Inbox className="h-6 w-6" />
             </span>
@@ -166,6 +173,7 @@ export function SkillSection() {
             <Button
               onClick={() => {
                 setSearchInput("");
+                setFilterValue("All");
                 setPage(1);
               }}
               variant="outline"

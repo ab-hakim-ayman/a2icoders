@@ -166,4 +166,7 @@ export const teamMemberRepository = {
       select: memberSelect,
     });
   },
+  async hardDelete(id: string) {
+    return prisma.teamMember.delete({ where: { id } });
+  },
 };

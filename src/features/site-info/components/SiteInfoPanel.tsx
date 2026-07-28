@@ -70,7 +70,7 @@ export function SiteInfoPanel() {
               <p className="text-foreground text-sm leading-7">{siteInfo.shortDesc}</p>
             ) : null}{" "}
             {siteInfo.seoTitle || siteInfo.seoDescription ? (
-              <div className="border-border-variant bg-muted-variant/50 rounded-none sm:rounded-xl border p-5 shadow-sm">
+              <div className="border-border-variant bg-muted-variant/50 rounded-none sm:rounded-xl border p-6 shadow-sm">
                 {" "}
                 <h2 className="text-muted-foreground text-sm font-semibold tracking-[0.18em] uppercase">
                   <I18n>SEO Summary</I18n>
@@ -178,7 +178,7 @@ export function SiteInfoPanel() {
                     href={siteInfo[key] || "#"}
                     target="_blank"
                     rel="noreferrer"
-                    className="border-border bg-muted text-foreground hover:bg-muted inline-flex items-center justify-center rounded-none sm:rounded-xl border px-4 py-2.5 text-sm font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                    className="border-border bg-muted text-foreground hover:bg-muted inline-flex items-center justify-center rounded-none sm:rounded-xl border px-4 py-3 text-sm font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {" "}
                     {label}{" "}

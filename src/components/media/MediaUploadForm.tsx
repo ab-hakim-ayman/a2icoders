@@ -81,7 +81,7 @@ export function MediaUploadForm({
       onSubmit={handleSubmit}
       className={cn(
         "border-border bg-card space-y-5 rounded-xl border p-6 shadow-xs transition-all duration-300 md:p-7 lg:p-8 3xl:p-10 5xl:p-12",
-        "hover:border-border/80 hover:-translate-y-0.5 hover:shadow-md"
+        "hover:border-border hover:-translate-y-0.5 hover:shadow-md"
       )}
     >
       {}
@@ -98,7 +98,7 @@ export function MediaUploadForm({
           onChange={handleFileChange}
           disabled={isSubmitting}
           className={cn(
-            "border-border bg-background text-foreground file:bg-primary/10 file:text-primary hover:file:bg-primary/20 block w-full rounded-lg border px-4 py-2.5 text-xs outline-hidden transition-all file:mr-4 file:rounded-lg file:border-0 file:px-3 file:py-1 file:text-xs file:font-semibold md:text-sm",
+            "border-border bg-background text-foreground file:bg-primary/10 file:text-primary hover:file:bg-primary/20 block w-full rounded-lg border px-4 py-3 text-xs outline-hidden transition-all file:mr-4 file:rounded-lg file:border-0 file:px-3 file:py-1 file:text-xs file:font-semibold md:text-sm",
             "focus:border-primary/50 focus:ring-primary/20 focus:ring-1",
             "disabled:cursor-not-allowed disabled:opacity-50"
           )}
@@ -112,8 +112,8 @@ export function MediaUploadForm({
 
       {}
       {fileSummary.length > 0 && (
-        <div className="border-border/60 bg-muted/20 animate-in fade-in rounded-none sm:rounded-xl border p-4 text-xs duration-200 md:text-sm md:p-5 lg:p-6 3xl:p-7 5xl:p-8">
-          <div className="text-muted-foreground border-border/40 flex items-center justify-between gap-3 border-b pb-2 font-semibold">
+        <div className="border-border bg-muted/20 animate-in fade-in rounded-none sm:rounded-xl border p-4 text-xs duration-200 md:text-sm md:p-6 lg:p-6 3xl:p-7 5xl:p-8">
+          <div className="text-muted-foreground border-border flex items-center justify-between gap-3 border-b pb-2 font-semibold">
             <span className="inline-flex items-center gap-2">
               <UploadCloud className="text-primary h-4 w-4" />
               <>
@@ -135,7 +135,7 @@ export function MediaUploadForm({
             {fileSummary.map((item) => (
               <li
                 key={item}
-                className="bg-background text-foreground border-border/40 truncate rounded-lg border px-3 py-2 text-xs font-medium shadow-2xs"
+                className="bg-background text-foreground border-border truncate rounded-lg border px-3 py-2 text-xs font-medium shadow-2xs"
               >
                 {item}
               </li>
@@ -156,7 +156,7 @@ export function MediaUploadForm({
             value={folder}
             onChange={(e) => setFolder(e.target.value)}
             disabled={isSubmitting}
-            className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
+            className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
             placeholder={defaultFolder}
           />
         </div>
@@ -191,12 +191,12 @@ export function MediaUploadForm({
           value={altText}
           onChange={(e) => setAltText(e.target.value)}
           disabled={isSubmitting}
-          className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
+          className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
         />
       </div>
 
       {}
-      <div className="border-border/40 space-y-3 border-t pt-3 md:pt-4 lg:pt-5 3xl:pt-6 5xl:pt-7">
+      <div className="border-border space-y-3 border-t pt-3 md:pt-4 lg:pt-5 3xl:pt-6 5xl:pt-7">
         <div className="text-muted-foreground/80 text-xs font-bold tracking-wider uppercase">
           <I18n>Attachment Bindings (Optional)</I18n>
         </div>
@@ -211,7 +211,7 @@ export function MediaUploadForm({
               value={entityType}
               onChange={(e) => setEntityType(e.target.value)}
               disabled={isSubmitting}
-              className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
               placeholder="e.g. BlogPost, User"
             />
           </div>
@@ -226,7 +226,7 @@ export function MediaUploadForm({
               value={entityId}
               onChange={(e) => setEntityId(e.target.value)}
               disabled={isSubmitting}
-              className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
               placeholder="e.g. 123e4567-e89b-12d3..."
             />
           </div>
@@ -241,7 +241,7 @@ export function MediaUploadForm({
               value={fieldName}
               onChange={(e) => setFieldName(e.target.value)}
               disabled={isSubmitting}
-              className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground/40 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-xs outline-hidden transition-all focus:ring-1 md:text-sm"
               placeholder="e.g. avatar, cover, thumbnail"
             />
           </div>
@@ -268,7 +268,7 @@ export function MediaUploadForm({
       </div>
 
       {}
-      <div className="border-border/40 flex justify-end border-t pt-3 md:pt-4 3xl:pt-5 5xl:pt-6">
+      <div className="border-border flex justify-end border-t pt-3 md:pt-4 3xl:pt-5 5xl:pt-6">
         <button
           type="submit"
           disabled={isSubmitting || files.length === 0}

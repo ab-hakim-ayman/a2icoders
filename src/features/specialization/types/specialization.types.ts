@@ -55,4 +55,5 @@ export interface Specialization {
   updatedById: string | null;
   createdBy?: AuditUserSummary | null;
   updatedBy?: AuditUserSummary | null;
+  services?: Array<{ id: string; title: string; slug: string }>;
 }

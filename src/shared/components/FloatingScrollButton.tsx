@@ -14,7 +14,7 @@ const scrollButtonVariants = cva(
         classic:
           "bg-card border border-border text-foreground hover:bg-muted hover:border-primary/30 shadow-md rounded-full",
         glassmorphic:
-          "bg-background/40 border border-border/40 text-foreground backdrop-blur-md hover:bg-card/10 shadow-lg rounded-full",
+          "bg-background/40 border border-border text-foreground backdrop-blur-md hover:bg-card/10 shadow-lg rounded-full",
         brutalist:
           "bg-card border-3 border-border-strong text-foreground rounded-none shadow-brand hover:bg-muted",
         "gradient-glow":

@@ -1,5 +1,6 @@
 "use client";
 import { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
 import { RowActionDispatcher } from "@/shared/components/tables/RowActionDispatcher";
 import I18n from "@/shared/components/I18n";
 import { FormattedDate } from "@/shared/components/FormattedDate";
@@ -16,12 +17,14 @@ interface CreateNewsletterColumnsProps {
   onToggleActive: (id: string, status: string) => void;
   onDelete: (id: string) => void;
   onView: (id: string) => void;
+  locale?: string;
 }
 
 export const createNewsletterColumns = ({
   onToggleActive,
   onDelete,
   onView,
+  locale = "en",
 }: CreateNewsletterColumnsProps): ColumnDef<Newsletter>[] => [
   {
     accessorKey: "email",
@@ -35,20 +38,20 @@ export const createNewsletterColumns = ({
       const status = row.original.status;
       if (status === "SUBSCRIBED") {
         return (
-          <span className="bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium">
+          <span className="bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium">
             <I18n>Active Only</I18n>
           </span>
         );
       }
       if (status === "ARCHIVED") {
         return (
-          <span className="bg-muted/50 text-muted-foreground border-border inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium">
+          <span className="bg-muted/50 text-muted-foreground border-border inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium">
             <I18n>Archived</I18n>
           </span>
         );
       }
       return (
-        <span className="bg-warning/10 text-warning border-warning/20 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium">
+        <span className="bg-warning/10 text-warning border-warning/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium">
           <I18n>Unsubscribed</I18n>
         </span>
       );
@@ -73,6 +76,15 @@ export const createNewsletterColumns = ({
     ),
   },
   {
+    accessorKey: "createdAt",
+    header: "Created At",
+    cell: ({ row }) => (
+      <span className="text-muted-foreground text-sm">
+        <FormattedDate date={row.original.createdAt} />
+      </span>
+    ),
+  },
+  {
     id: "actions",
     header: () => <div className="text-right">Actions</div>,
     cell: ({ row }) => {
@@ -80,7 +92,7 @@ export const createNewsletterColumns = ({
       return (
         <div className="flex justify-end">
           <DropdownMenu>
-            <DropdownMenuTrigger className="hover:border-border/60 hover:bg-muted/70 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-transparent p-0 transition-all duration-200 focus:outline-hidden">
+            <DropdownMenuTrigger className="hover:border-border hover:bg-muted/70 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-transparent p-0 transition-all duration-200 focus:outline-hidden">
               <span className="sr-only">
                 <I18n>Open menu</I18n>
               </span>
@@ -89,7 +101,7 @@ export const createNewsletterColumns = ({
 
             <DropdownMenuContent
               align="end"
-              className="border-border/80 bg-popover/95 w-48 rounded-xl border p-1 shadow-md backdrop-blur-md"
+              className="border-border bg-popover/95 w-48 rounded-xl border p-1 shadow-md backdrop-blur-md"
             >
               <DropdownMenuItem
                 onClick={() => onView(row.original.id)}

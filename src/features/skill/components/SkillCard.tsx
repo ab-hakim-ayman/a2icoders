@@ -1,13 +1,35 @@
 "use client";
 
 import Image from "next/image";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+import { cardVariants } from "@/shared/components/card-variants";
 import { Link } from "@/shared/i18n";
 import { Skill } from "../types/skill.types";
 
-interface SkillCardProps {
+// 🎯 আইকন/লোগো সাইজ ভ্যারিয়েন্ট
+const iconVariants = cva(
+  "text-primary relative flex shrink-0 items-center justify-center font-bold transition-transform duration-300 ease-out group-hover:scale-110",
+  {
+    variants: {
+      size: {
+        sm: "h-8 w-8 text-lg",
+        md: "h-12 w-12 text-2xl",
+        lg: "h-16 w-16 text-3xl",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+    },
+  }
+);
+
+export interface SkillCardProps
+  extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof cardVariants> {
   skill: Skill;
   onClick?: () => void;
   href?: string;
+  hide?: boolean;
 }
 
 function isImageLike(value: string | null | undefined) {
@@ -21,41 +43,65 @@ function shouldRenderRawIcon(value: string | null | undefined) {
   return trimmed.length <= 3 && !/\s/.test(trimmed);
 }
 
-export function SkillCard({ skill, onClick, href }: SkillCardProps) {
+export function SkillCard({
+  skill,
+  onClick,
+  href,
+  hide,
+  variant,
+  size,
+  className,
+  ...props
+}: SkillCardProps) {
+  if (hide) return null;
   const isImage = isImageLike(skill.icon);
   const showRawIcon = shouldRenderRawIcon(skill.icon);
 
-  const content = (
+  const cardContent = (
     <article
       onClick={onClick}
-      /* 🔧 h-full w-full নিশ্চিত করা হলো যেন গ্রিডের সব কার্ড সমান ডাইমেনশন পায় */
-      className="group border-border bg-card ui-card-hover flex h-full w-full flex-col items-center justify-center gap-4 rounded-none sm:rounded-lg border p-6 text-center shadow-sm cursor-pointer transition-all duration-300"
+      className={cn(
+        cardVariants({ variant, size, className }),
+        "items-center justify-center text-center"
+      )}
+      {...props}
     >
-      {/* 🔧 ব্যাকগ্রাউন্ড, বর্ডার এবং শ্যাডো রিমুভ করে শুধু ফিক্সড সাইজ (h-16 w-16) ও হোভার অ্যানিমেশন রাখা হলো */}
-      <div className="text-primary relative flex h-16 w-16 shrink-0 items-center justify-center transition-transform duration-300 group-hover:scale-105 font-bold text-xl">
-        {showRawIcon ? <span className="text-4xl leading-none">{skill.icon}</span> : null}
-
-        {isImage ? (
-          <Image
-            src={skill.icon || ""}
-            alt={skill.title}
-            fill
-            sizes="64px"
-            unoptimized
-            /* 🔧 আইকনটি যেন বক্সের ভেতর সুন্দরভাবে ফিট হয় তাই p-0 বা হালকা p-1 ব্যবহার করতে পারেন */
-            className="object-contain p-1 rounded-md"
-          />
-        ) : null}
-
-        {!isImage && !showRawIcon ? (
-          <span aria-hidden="true" className="tracking-wider text-muted-foreground text-sm font-semibold">
+      {/* 🟢 ১. আইকন কন্টেইনার */}
+      <div className={cn(iconVariants({ size }))}>
+        {showRawIcon ? (
+          <span className="leading-none">{skill.icon}</span>
+        ) : isImage ? (
+          <div className="relative h-full w-full">
+            <Image
+              src={skill.icon || ""}
+              alt={skill.title}
+              fill
+              sizes="(max-width: 768px) 48px, 64px"
+              unoptimized
+              className="object-contain p-1"
+            />
+          </div>
+        ) : (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "text-muted-foreground font-bold tracking-wider uppercase select-none",
+              size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm"
+            )}
+          >
             {skill.title.slice(0, 2).toUpperCase()}
           </span>
-        ) : null}
+        )}
       </div>
 
-      <div className="w-full min-w-0">
-        <h3 className="text-foreground line-clamp-2 text-base font-bold tracking-tight">
+      {/* 🟢 ২. টাইটেল (টেক্সট ট্রাঙ্কেট ও সেন্টার এলাইনমেন্ট) */}
+      <div className="w-full">
+        <h3
+          className={cn(
+            "text-foreground/90 group-hover:text-primary truncate font-semibold tracking-tight transition-colors duration-300",
+            size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm"
+          )}
+        >
           {skill.title}
         </h3>
       </div>
@@ -64,9 +110,9 @@ export function SkillCard({ skill, onClick, href }: SkillCardProps) {
 
   return href ? (
     <Link href={href} className="block h-full w-full">
-      {content}
+      {cardContent}
     </Link>
   ) : (
-    content
+    cardContent
   );
 }

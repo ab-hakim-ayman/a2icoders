@@ -149,19 +149,7 @@ export const clientService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await clientRepository.findById(id);
     if (!existing) throw AppError.notFound("Client not found");
-    const updateData: any = { status: "ARCHIVED", archivedAt: new Date() };
-    if (actorId) updateData.updatedBy = { connect: { id: actorId } };
-    const result = await clientRepository.update(id, updateData);
-    await syncMediaAttachments(
-      "client",
-      result.id,
-      [
-        { fieldName: "logo", value: null, usageType: "LOGO" },
-        { fieldName: "heroImage", value: null, usageType: "BANNER" },
-        { fieldName: "ogImage", value: null, usageType: "OTHER" },
-      ],
-      actorId
-    );
+    const result = await clientRepository.hardDelete(id);
     await bumpPublicCacheVersion("clients");
     return result;
   },

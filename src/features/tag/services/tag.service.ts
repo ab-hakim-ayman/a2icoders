@@ -90,10 +90,7 @@ export const tagService = {
   async delete(id: string, updatedById?: string | null) {
     const existing = await tagRepository.findById(id);
     if (!existing) throw AppError.notFound("Tag not found");
-    if (updatedById) {
-      await tagRepository.update(id, { updatedBy: { connect: { id: updatedById } } });
-    }
-    const result = await tagRepository.softDelete(id);
+    const result = await tagRepository.hardDelete(id);
     await bumpPublicCacheVersion("tags");
     return result;
   },

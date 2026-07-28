@@ -109,7 +109,7 @@ export const mediaService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await mediaRepository.findById(id);
     if (!existing) throw AppError.notFound("Media not found");
-    return mediaRepository.archive(id, actorId);
+    return mediaRepository.delete(id);
   },
   async attach(mediaId: string, data: MediaAttachmentCreateInput) {
     return mediaRepository.attach(mediaId, data);

@@ -52,7 +52,7 @@ export const FaqBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="border-border/40 bg-card my-6 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-8 5xl:my-10 3xl:p-8 5xl:p-10 md:p-8"
+          className="border-border bg-card my-6 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-8 5xl:my-10 3xl:p-8 5xl:p-10 md:p-8"
         >
           <div className="mb-4 flex items-center justify-between">
             <input
@@ -81,7 +81,7 @@ export const FaqBlock = createReactBlockSpec(
             {items.map((item, index) => (
               <div
                 key={index}
-                className="group border-border/30 bg-background/50 hover:border-border/60 hover:bg-background flex items-start gap-3 rounded-none sm:rounded-xl border p-4 transition-all duration-300 md:gap-4"
+                className="group border-border bg-background/50 hover:border-border hover:bg-background flex items-start gap-3 rounded-none sm:rounded-xl border p-4 transition-all duration-300 md:gap-4"
               >
                 <div className="text-muted-foreground mt-2 cursor-grab">
                   <GripVertical className="h-4 w-4" />
@@ -90,13 +90,13 @@ export const FaqBlock = createReactBlockSpec(
                   <input
                     value={item.question}
                     onChange={(e) => handleChange(index, "question", e.target.value)}
-                    className="border-border/50 bg-background/50 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-sm font-medium outline-hidden transition-all focus:ring-1"
+                    className="border-border bg-background/50 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-sm font-medium outline-hidden transition-all focus:ring-1"
                     placeholder="Question"
                   />
                   <textarea
                     value={item.answer}
                     onChange={(e) => handleChange(index, "answer", e.target.value)}
-                    className="border-border/50 bg-background/50 focus:border-primary/50 focus:ring-primary/20 min-h-[80px] w-full resize-y rounded-lg border px-4 py-3 text-sm outline-hidden transition-all focus:ring-1"
+                    className="border-border bg-background/50 focus:border-primary/50 focus:ring-primary/20 min-h-[80px] w-full resize-y rounded-lg border px-4 py-3 text-sm outline-hidden transition-all focus:ring-1"
                     placeholder="Answer"
                   />
                 </div>
@@ -114,7 +114,7 @@ export const FaqBlock = createReactBlockSpec(
           <button
             type="button"
             onClick={handleAdd}
-             className="border-border/50 text-muted-foreground hover:bg-muted/30 hover:text-foreground hover:border-border mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-none sm:rounded-lg border border-dashed bg-transparent p-3 text-sm font-medium transition-all"
+             className="border-border text-muted-foreground hover:bg-muted/30 hover:text-foreground hover:border-border mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-none sm:rounded-lg border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
           >
             <Plus className="h-4 w-4" /> <I18n>Add FAQ</I18n>
           </button>

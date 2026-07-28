@@ -99,7 +99,7 @@ export function MediaUploader({
   };
 
   return (
-    <div className="border-border bg-card rounded-none sm:rounded-lg border p-4 shadow-xs transition-all duration-200 md:p-5 lg:p-6 3xl:p-7 5xl:p-8">
+    <div className="border-border bg-card 3xl:p-7 5xl:p-8 rounded-none border p-4 shadow-xs transition-all duration-200 sm:rounded-lg md:p-6 lg:p-6">
       {}
       <div className="flex items-center justify-between gap-3">
         <div>
@@ -114,7 +114,7 @@ export function MediaUploader({
       </div>
 
       {}
-      <div className="mt-3 flex flex-wrap items-center gap-2 md:gap-3 lg:gap-4 3xl:gap-5 5xl:gap-6">
+      <div className="3xl:gap-5 5xl:gap-6 mt-3 flex flex-wrap items-center gap-2 md:gap-3 lg:gap-4">
         <label className="border-border bg-background text-foreground hover:bg-muted inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-4 text-xs font-medium shadow-xs outline-hidden transition-colors select-none md:text-sm">
           <UploadCloud className="text-muted-foreground group-hover:text-foreground h-4 w-4" />
           {isUploading ? "Uploading" : multiple ? "Upload Files" : "Upload File"}
@@ -148,7 +148,7 @@ export function MediaUploader({
           value={altText || ""}
           onChange={(e) => onAltTextChange?.(e.target.value)}
           maxLength={255}
-          className="border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-primary/20 mt-3 block w-full rounded-lg border px-4 py-2 text-xs outline-hidden transition-all focus:ring-1 md:text-sm md:py-2.5"
+          className="border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-primary/20 mt-3 block w-full rounded-lg border px-4 py-2 text-xs outline-hidden transition-all focus:ring-1 md:py-3 md:text-sm"
         />
       )}
 
@@ -156,24 +156,31 @@ export function MediaUploader({
 
       {}
       {uploadError && (
-        <div className="border-destructive/20 bg-destructive/10 text-destructive animate-in fade-in mt-3 rounded-none sm:rounded-xl border px-4 py-2.5 text-xs font-medium duration-200 md:text-sm">
+        <div className="border-destructive/20 bg-destructive/10 text-destructive animate-in fade-in mt-3 rounded-none border px-4 py-3 text-xs font-medium duration-200 sm:rounded-xl md:text-sm">
           {uploadError}
         </div>
       )}
 
       {}
       {values.length > 0 ? (
-        <div className={cn("mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 5xl:grid-cols-8", multiple ? "xl:grid-cols-5 5xl:grid-cols-8" : "w-full")}>
+        <div
+          className={cn(
+            "mt-4",
+            multiple
+              ? "5xl:grid-cols-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
+              : "max-w-2xl"
+          )}
+        >
           {values.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="border-border bg-muted/20 group relative overflow-hidden rounded-none sm:rounded-xl border"
+              className="border-border bg-muted/20 group relative overflow-hidden rounded-none border sm:rounded-xl"
             >
               {isImageUrl(url) ? (
                 <div
                   className={cn(
                     "bg-muted/40 relative w-full overflow-hidden",
-                    multiple ? "h-32" : "h-52 md:h-64"
+                    multiple ? "h-32" : "aspect-video"
                   )}
                 >
                   <Image
@@ -185,14 +192,17 @@ export function MediaUploader({
                     }
                     fill
                     unoptimized
-                    className="object-cover transition-transform duration-300 group-hover:scale-101"
+                    className="object-contain p-2 transition-transform duration-300 group-hover:scale-101"
                   />
                 </div>
               ) : isVideoUrl(url) ? (
                 <video
                   src={url}
                   controls
-                  className={cn("bg-muted w-full object-cover", multiple ? "h-32" : "h-52 md:h-64")}
+                  className={cn(
+                    "bg-muted w-full",
+                    multiple ? "h-32 object-cover" : "aspect-video object-contain"
+                  )}
                 />
               ) : (
                 <div
@@ -217,14 +227,14 @@ export function MediaUploader({
 
               {}
               {multiple && showAltText !== false && !isVideoUrl(url) && (
-                <div className="border-border/40 bg-card border-t p-2">
+                <div className="border-border bg-card border-t p-2">
                   <input
                     type="text"
                     placeholder={`Alt text for image ${index + 1}`}
                     value={altTexts?.[index] || ""}
                     onChange={(e) => updateAltText(index, e.target.value)}
                     maxLength={255}
-                    className="border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 block w-full rounded-lg border px-3 py-1.5 text-xs outline-hidden transition-all"
+                    className="border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 block w-full rounded-lg border px-3 py-2 text-xs outline-hidden transition-all"
                   />
                 </div>
               )}
@@ -235,13 +245,13 @@ export function MediaUploader({
 
       {}
       {!multiple && !values.length && (
-        <div className="border-border bg-muted/10 text-muted-foreground/60 mt-4 flex h-40 items-center justify-center rounded-none sm:rounded-xl border border-dashed text-xs font-medium select-none md:text-sm">
+        <div className="border-border bg-muted/10 text-muted-foreground/60 mt-4 flex h-40 items-center justify-center rounded-none border border-dashed text-xs font-medium select-none sm:rounded-xl md:text-sm">
           <I18n>No media selected</I18n>
         </div>
       )}
 
       {multiple && !values.length && (
-        <div className="border-border bg-muted/10 text-muted-foreground/60 mt-4 flex h-32 items-center justify-center rounded-none sm:rounded-xl border border-dashed text-xs font-medium select-none md:text-sm">
+        <div className="border-border bg-muted/10 text-muted-foreground/60 mt-4 flex h-32 items-center justify-center rounded-none border border-dashed text-xs font-medium select-none sm:rounded-xl md:text-sm">
           <I18n>No files selected</I18n>
         </div>
       )}

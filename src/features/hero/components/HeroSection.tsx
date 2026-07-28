@@ -58,7 +58,7 @@ export function HeroSection() {
           ].join(" ")}
         >
           <ScrollReveal className="flex max-w-5xl flex-col justify-center">
-            <div className="border-border bg-surface-elevated text-primary-foreground inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-semibold tracking-[0.18em] uppercase">
+            <div className="border-border bg-surface-elevated text-primary-foreground inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold tracking-[0.18em] uppercase">
               <span>
                 <I18n>UK-style delivery approach</I18n>
               </span>

@@ -96,12 +96,7 @@ export const faqService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await faqRepository.findById(id);
     if (!existing) throw AppError.notFound("FAQ not found");
-
-    const result = await faqRepository.update(id, {
-      status: "ARCHIVED",
-      archivedAt: new Date(),
-      ...(actorId ? { updatedBy: { connect: { id: actorId } } } : {}),
-    } as any);
+    const result = await faqRepository.hardDelete(id);
     await bumpPublicCacheVersion("faqs");
     return result;
   },

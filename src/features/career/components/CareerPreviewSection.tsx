@@ -49,13 +49,16 @@ export function CareerPreviewSection({
 
   if (isLoading) {
     return (
-      <section className="bg-background relative w-full overflow-hidden px-4 py-12 3xl:py-16 3xl:py-24 3xl:py-32 5xl:py-40 5xl:py-32 5xl:py-20 3xl:py-28 5xl:py-36 sm:px-6">
+      <section className="bg-background 3xl:py-16 3xl:py-24 3xl:py-32 5xl:py-40 5xl:py-32 5xl:py-20 3xl:py-28 5xl:py-36 relative w-full overflow-hidden px-4 py-12 sm:px-6">
         <div className="container-custom">
           <Skeleton className="mb-4 h-6 w-32 rounded-full" />
           <Skeleton className="mb-8 h-10 w-full max-w-xl rounded-xl" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-6 5xl:grid-cols-8">
+          <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
             {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-64 w-full rounded-xl" />
+              <Skeleton
+                key={i}
+                className="h-64 w-full shrink-0 rounded-xl sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+              />
             ))}
           </div>
         </div>
@@ -66,7 +69,7 @@ export function CareerPreviewSection({
   if (error || careers.length === 0) return null;
 
   return (
-    <section className="bg-background text-foreground relative w-full overflow-hidden px-4 py-12 3xl:py-16 3xl:py-24 3xl:py-32 5xl:py-40 5xl:py-32 5xl:py-20 3xl:py-28 5xl:py-36 sm:px-6">
+    <section className="bg-background text-foreground 3xl:py-16 3xl:py-24 3xl:py-32 5xl:py-40 5xl:py-32 5xl:py-20 3xl:py-28 5xl:py-36 relative w-full overflow-hidden px-4 py-12 sm:px-6">
       {!hideHeader && (
         <div className="container-custom mb-8">
           <PreviewSectionHeader
@@ -82,16 +85,21 @@ export function CareerPreviewSection({
       <div className="container-custom">
         <div className={sectionVariants({ variant, size })}>
           {}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-6 5xl:grid-cols-8">
+          <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
             {careers.map((career) => (
-              <CareerCard
+              <div
                 key={career.id}
-                career={career}
-                variant={variant}
-                layout="vertical"
-                size="default"
-                showStatus={false}
-              />
+                className="flex w-full shrink-0 flex-col sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+              >
+                <CareerCard
+                  career={career}
+                  variant={variant}
+                  layout="vertical"
+                  size="default"
+                  showStatus={false}
+                  className="h-full w-full"
+                />
+              </div>
             ))}
           </div>
         </div>

@@ -12,7 +12,7 @@ const sectionVariants = cva("w-full transition-all duration-300 border overflow-
   variants: {
     variant: {
       classic: "bg-background border-border shadow-2xs",
-      glassmorphic: "bg-card/40 backdrop-blur-md border-border/60 shadow-xs",
+      glassmorphic: "bg-card/40 backdrop-blur-md border-border shadow-xs",
       brutalist:
         "bg-background border-3 border-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] rounded-none",
       "gradient-glow":

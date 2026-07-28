@@ -25,7 +25,7 @@ export default function LocaleNotFound() {
       />
 
       <div className="relative z-10 flex max-w-xl flex-col items-center gap-6">
-        <div className="border-border/80 bg-background shadow-3xs text-primary flex h-12 w-12 items-center justify-center rounded-none sm:rounded-xl border">
+        <div className="border-border bg-background shadow-3xs text-primary flex h-12 w-12 items-center justify-center rounded-none sm:rounded-xl border">
           <Compass className="h-5 w-5 stroke-[1.8]" />
         </div>
 
@@ -62,7 +62,7 @@ export default function LocaleNotFound() {
             className={buttonVariants({
               variant: "outline",
               className:
-                "border-border/80 hover:bg-muted/80 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-xs font-bold shadow-2xs sm:w-auto",
+                "border-border hover:bg-muted/80 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-xs font-bold shadow-2xs sm:w-auto",
             })}
           >
             <span>

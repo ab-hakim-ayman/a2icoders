@@ -25,7 +25,7 @@ export default function EditAboutPage() {
   if (!data?.data) return <StateScreen state="notFound" title="About section not found" compact />;
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}

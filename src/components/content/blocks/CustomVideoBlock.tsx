@@ -52,7 +52,7 @@ export const CustomVideoBlock = createReactBlockSpec(
 
           {}
           <div className="absolute top-4 right-4 z-10 flex -translate-y-2 flex-col gap-2 opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
-            <div className="bg-background/90 border-border/50 flex items-center gap-1 rounded-none sm:rounded-lg border p-1.5 shadow-lg backdrop-blur-md">
+            <div className="bg-background/90 border-border flex items-center gap-1 rounded-none sm:rounded-lg border p-1.5 shadow-lg backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => {

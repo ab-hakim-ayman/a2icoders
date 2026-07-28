@@ -212,8 +212,7 @@ export function InlineCtaRenderer({ block }: { block: any }) {
       </div>
       {imageUrl && (
         <div
-          className="relative h-64 min-h-[250px] w-full overflow-hidden md:h-auto md:w-2/5"
-          style={{ aspectRatio: "16/9" }}
+          className="relative h-64 min-h-[250px] w-full overflow-hidden md:h-auto md:w-2/5 aspect-video"
         >
           {}
           <img
@@ -236,8 +235,7 @@ function CustomImageRenderer({ block }: { block: any }) {
   return (
     <figure className="not-prose my-8 flex flex-col items-center">
       <div
-        className="bg-muted/30 border-border relative w-full overflow-hidden rounded-none sm:rounded-xl border shadow-xs"
-        style={{ aspectRatio: "16/9" }}
+        className="bg-muted/30 border-border relative w-full overflow-hidden rounded-none sm:rounded-xl border shadow-xs aspect-video"
       >
         {}
         <img
@@ -405,8 +403,7 @@ function renderStandardBlocks(blocks: any[]): React.ReactNode {
         return (
           <figure
             key={key}
-            className="bg-muted/30 border-border/50 not-prose relative my-8 w-full overflow-hidden rounded-xl border shadow-xs"
-            style={{ aspectRatio: "16/9" }}
+            className="bg-muted/30 border-border not-prose relative my-8 w-full overflow-hidden rounded-xl border shadow-xs aspect-video"
           >
             {}
             <img

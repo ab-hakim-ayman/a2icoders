@@ -2,7 +2,11 @@ import I18n from "@/shared/components/I18n";
 import { Prisma } from "@prisma/client";
 import { newsletterRepository } from "../repositories/newsletter.repository";
 import { AppError } from "@/core/server/http/errors";
-import { SubscribePayload, UpdateNewsletterPayload, NewsletterQueryValidated } from "../types/newsletter.types";
+import {
+  SubscribePayload,
+  UpdateNewsletterPayload,
+  NewsletterQueryValidated,
+} from "../types/newsletter.types";
 
 export const newsletterService = {
   async getAll(params: NewsletterQueryValidated) {
@@ -93,6 +97,6 @@ export const newsletterService = {
   async delete(id: string) {
     const existing = await newsletterRepository.findById(id);
     if (!existing) throw AppError.notFound("Subscriber not found");
-    return newsletterRepository.softDelete(id);
+    return newsletterRepository.hardDelete(id);
   },
 };

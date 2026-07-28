@@ -47,7 +47,7 @@ export const ProcessTimelineBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="group border-border/40 bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
+          className="group border-border bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
         >
           <button
             type="button"
@@ -63,7 +63,7 @@ export const ProcessTimelineBlock = createReactBlockSpec(
             <Trash2 className="h-5 w-5" />
           </button>
 
-          <div className="border-border/30 text-muted-foreground mb-8 flex items-center gap-2 border-b pb-3">
+          <div className="border-border text-muted-foreground mb-8 flex items-center gap-2 border-b pb-3">
             <ListOrdered className="h-5 w-5" />
             <span className="text-sm font-semibold">
               <I18n>Process Timeline</I18n>
@@ -74,7 +74,7 @@ export const ProcessTimelineBlock = createReactBlockSpec(
             {steps.map((step, idx) => (
               <div
                 key={idx}
-                className="group/step bg-background/50 border-border/30 hover:border-border/60 hover:bg-background relative flex gap-4 rounded-none sm:rounded-xl border p-4 transition-all duration-300 md:gap-5 md:p-5"
+                className="group/step bg-background/50 border-border hover:border-border hover:bg-background relative flex gap-4 rounded-none sm:rounded-xl border p-4 transition-all duration-300 md:gap-5 md:p-6"
               >
                 <div className="bg-primary/10 text-primary border-primary/20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-bold">
                   {idx + 1}
@@ -84,13 +84,13 @@ export const ProcessTimelineBlock = createReactBlockSpec(
                     type="text"
                     value={step.title}
                     onChange={(e) => updateStep(idx, "title", e.target.value)}
-                    className="focus:border-border/50 placeholder:text-muted-foreground/50 w-full border-b border-transparent bg-transparent pb-1 text-lg font-bold tracking-tight outline-hidden transition-colors"
+                    className="focus:border-border placeholder:text-muted-foreground/50 w-full border-b border-transparent bg-transparent pb-1 text-lg font-bold tracking-tight outline-hidden transition-colors"
                     placeholder="Step Title"
                   />
                   <textarea
                     value={step.description}
                     onChange={(e) => updateStep(idx, "description", e.target.value)}
-                    className="text-muted-foreground focus:border-border/50 placeholder:text-muted-foreground/40 min-h-[60px] w-full resize-none border-b border-transparent bg-transparent text-sm outline-hidden transition-colors"
+                    className="text-muted-foreground focus:border-border placeholder:text-muted-foreground/40 min-h-[60px] w-full resize-none border-b border-transparent bg-transparent text-sm outline-hidden transition-colors"
                     placeholder="Step Description..."
                   />
                 </div>
@@ -107,7 +107,7 @@ export const ProcessTimelineBlock = createReactBlockSpec(
             <button
               type="button"
               onClick={addStep}
-              className="border-border/50 text-muted-foreground hover:bg-muted/30 hover:text-foreground hover:border-border flex w-full cursor-pointer items-center justify-center gap-2 rounded-none sm:rounded-xl border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
+              className="border-border text-muted-foreground hover:bg-muted/30 hover:text-foreground hover:border-border flex w-full cursor-pointer items-center justify-center gap-2 rounded-none sm:rounded-xl border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
             >
               <Plus className="h-4 w-4" /> <I18n>Add Step</I18n>
             </button>

@@ -6,13 +6,7 @@ import { useDebounce } from "@/shared/hooks/useDebounce";
 import { Pagination } from "@/shared/components";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import I18n from "@/shared/components/I18n";
 import { usePublishedProjects } from "../hooks/useProject";
 import { ProjectCard } from "./ProjectCard";
@@ -72,7 +66,7 @@ export function ProjectSection() {
       Array.from({ length: 8 }).map((_, idx) => (
         <div
           key={idx}
-          className="border-border bg-card flex h-[320px] animate-pulse flex-col justify-between border p-5 sm:rounded-lg"
+          className="border-border bg-card flex h-[420px] w-full shrink-0 animate-pulse flex-col justify-between rounded-xl border p-6 shadow-xs sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
         />
       )),
     []
@@ -82,7 +76,7 @@ export function ProjectSection() {
     return (
       <section className="bg-surface-elevated/50 w-full py-16">
         <div className="container-custom px-4 sm:px-6">
-          <div className="3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
             {isLoadingSkeletons}
           </div>
         </div>
@@ -94,7 +88,7 @@ export function ProjectSection() {
     return (
       <section className="bg-surface-elevated/50 w-full py-16">
         <div className="container-custom px-4 sm:px-6">
-          <div className="border-destructive/40 bg-destructive/5 text-destructive border p-6 text-center text-sm font-medium sm:rounded-xl">
+          <div className="border-destructive/40 bg-destructive/5 text-destructive rounded-xl border p-6 text-center text-sm font-medium">
             <I18n>Error loading items</I18n>
           </div>
         </div>
@@ -105,9 +99,8 @@ export function ProjectSection() {
   return (
     <section className="bg-surface-elevated/50 w-full py-16">
       <div className="container-custom px-4 sm:px-6">
-        <ScrollReveal className="border-border/40 mb-10 flex w-full flex-col gap-3 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <ScrollReveal className="mb-6 flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="w-full sm:max-w-[200px]">
-            {/* 🛠️ ফিক্সড: string | null টাইপ মিসম্যাচ এরর দূর করতে কন্ডিশনাল নাল চেক যোগ করা হলো */}
             <Select
               value={filterValue}
               onValueChange={(val: string | null) => {
@@ -116,22 +109,12 @@ export function ProjectSection() {
                   setPage(1);
                 }
               }}
-            >
-              <SelectTrigger className="border-border bg-surface-elevated/40 text-foreground shadow-3xs hover:border-border-strong focus:bg-background focus:ring-primary/10 w-full rounded-full border px-4 py-2 text-xs font-bold transition-all focus:ring-4 focus:outline-hidden">
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover/95 border-border z-50 w-full min-w-[200px] rounded-xl border p-1 shadow-lg backdrop-blur-md">
-                {filterOptions.map((option) => (
-                  <SelectItem
-                    key={option}
-                    value={option}
-                    className="text-muted-foreground data-highlighted:bg-primary data-highlighted:text-primary-foreground data-selected:bg-primary/10 data-selected:text-primary cursor-pointer rounded-lg px-3 py-2 font-sans text-xs font-semibold outline-hidden transition-colors"
-                  >
-                    {option === "All" ? "All Categories" : option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              options={filterOptions.map((option) => ({
+                label: option === "All" ? "All Categories" : option,
+                value: option,
+              }))}
+              placeholder="Select category"
+            />
           </div>
 
           <div className="relative w-full shrink-0 sm:max-w-[260px]">
@@ -149,24 +132,28 @@ export function ProjectSection() {
           </div>
         </ScrollReveal>
 
-        <div className="mb-6 flex items-center gap-3">
-          <span className="text-muted-foreground text-xs font-semibold">
-            {filteredItems.length} <I18n>items</I18n>
-          </span>
-        </div>
-
         {filteredItems.length > 0 ? (
           <>
-            <div className="3xl:grid-cols-5 4xl:grid-cols-6 5xl:grid-cols-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {/* 🎯 flex-wrap + justify-center: সারিতে প্রজেক্ট কার্ড কম থাকলে তা সেন্টারে অটো-এলাইন থাকবে */}
+            <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
               {visibleItems.map((item: any, index: number) => (
-                <ScrollReveal key={item.id || index} delay={(index % 4) * 60} className="h-full">
-                  <ProjectCard project={item} />
+                <ScrollReveal
+                  key={item.id || index}
+                  delay={(index % 4) * 60}
+                  className="flex w-full shrink-0 flex-col sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+                >
+                  <ProjectCard
+                    project={item}
+                    variant="default"
+                    size="md"
+                    className="h-full w-full"
+                  />
                 </ScrollReveal>
               ))}
             </div>
 
             {totalPages > 1 && (
-              <div className="border-border mt-12 flex justify-center border-t pt-8">
+              <div className="mt-12 flex justify-center">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -190,6 +177,7 @@ export function ProjectSection() {
             <Button
               onClick={() => {
                 setSearchInput("");
+                setFilterValue("All");
                 setPage(1);
               }}
               variant="outline"

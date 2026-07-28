@@ -24,7 +24,7 @@ const sectionCardVariants = cva(
     variants: {
       variant: {
         classic: "rounded-xl border border-border bg-card shadow-xl",
-        glassmorphic: "rounded-xl border border-border/40 bg-card/40 backdrop-blur-xl shadow-xl",
+        glassmorphic: "rounded-xl border border-border bg-card/40 backdrop-blur-xl shadow-xl",
         brutalist: "rounded-none border-4 border-border-strong bg-card shadow-brand ",
         "gradient-glow": "rounded-xl border border-primary/20 bg-card shadow-brand",
         minimal: "rounded-xl border border-border/20 bg-background shadow-none",
@@ -35,14 +35,14 @@ const sectionCardVariants = cva(
 );
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition-all select-none",
+  "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] transition-all select-none",
   {
     variants: {
       variant: {
         classic:
           "rounded-full border border-border bg-surface-elevated text-muted-foreground shadow-sm",
         glassmorphic:
-          "rounded-full border border-border/50 bg-card/40 backdrop-blur-xs text-foreground/80 shadow-3xs",
+          "rounded-full border border-border bg-card/40 backdrop-blur-xs text-foreground/80 shadow-3xs",
         brutalist:
           "rounded-none border-2 border-border-strong text-foreground bg-background font-mono shadow-md",
         "gradient-glow": "rounded-xl border border-primary/20 bg-primary/10 text-primary",
@@ -57,7 +57,7 @@ const formBoxVariants = cva("p-6 sm:p-7 transition-all duration-300", {
   variants: {
     variant: {
       classic: "rounded-lg border border-border bg-surface-elevated",
-      glassmorphic: "rounded-lg border border-border/40 bg-surface-elevated/40 backdrop-blur-xs",
+      glassmorphic: "rounded-lg border border-border bg-surface-elevated/40 backdrop-blur-xs",
       brutalist: "rounded-none border-4 border-border-strong bg-warning shadow-brand ",
       "gradient-glow": "rounded-lg border border-primary/10 bg-primary/5",
       minimal: "rounded-lg border-border/20 bg-surface-elevated/20",
@@ -67,13 +67,13 @@ const formBoxVariants = cva("p-6 sm:p-7 transition-all duration-300", {
 });
 
 const topicVariants = cva(
-  "inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium transition-all select-none",
+  "inline-flex items-center gap-2 px-4 py-2 text-xs font-medium transition-all select-none",
   {
     variants: {
       variant: {
         classic: "rounded-full border border-border bg-surface-elevated text-muted-foreground",
         glassmorphic:
-          "rounded-full border border-border/40 bg-surface-elevated/30 backdrop-blur-xs text-foreground/80 shadow-3xs",
+          "rounded-full border border-border bg-surface-elevated/30 backdrop-blur-xs text-foreground/80 shadow-3xs",
         brutalist:
           "rounded-none border-2 border-border-strong text-foreground bg-background font-mono",
         "gradient-glow": "rounded-xl border border-primary/20 bg-primary/5 text-primary/80",
@@ -140,7 +140,7 @@ export function NewsletterSection({
             <p
               className={cn(
                 "text-muted-foreground mt-4 text-sm",
-                isBrutalist && "text-foreground font-mono text-[10px] font-bold uppercase"
+                isBrutalist && "text-foreground font-mono text-xs font-bold uppercase"
               )}
             >
               <I18n>We respect your privacy. Unsubscribe at any time.</I18n>

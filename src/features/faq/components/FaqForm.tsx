@@ -1,37 +1,46 @@
 "use client";
+import { useMemo } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
 import { useCategories } from "@/features/category";
+import { useFaqs } from "@/features/faq";
 import { useEvents } from "@/features/event";
 import { useServices } from "@/features/service";
-import { MultiSelect } from "@/shared/components";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
-import type { z } from "zod";
+import { MultiSelect, Select } from "@/shared/components";
 import { CreateFaqSchema } from "../schemas/faq.schema";
+
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { CreateFaqPayload, Faq } from "../types/faq.types";
+import { SelectOption } from "@/shared/components/Select";
 
 interface FaqFormProps {
   initialData?: Faq;
-  onSubmit: (data: any) => Promise<void> | void;
-  [key: string]: any;
+  onSubmit: (data: CreateFaqPayload) => Promise<void> | void;
+  isSubmitting?: boolean;
+  categoryOptions?: SelectOption[];
+  eventOptions?: SelectOption[];
+  serviceOptions?: SelectOption[];
 }
 
-export function FaqForm({ initialData, onSubmit, isSubmitting = false }: FaqFormProps) {
-  const { data: categoriesData } = useCategories({ limit: 100 });
+export function FaqForm({
+  initialData,
+  onSubmit,
+  isSubmitting = false,
+  categoryOptions: externalCategoryOptions,
+  eventOptions: externalEventOptions,
+  serviceOptions: externalServiceOptions,
+}: FaqFormProps) {
+  const { data: categoriesData } = useCategories(
+    externalCategoryOptions ? undefined : { scope: "FAQ", limit: 100 }
+  );
 
   const {
     register,
@@ -52,26 +61,8 @@ export function FaqForm({ initialData, onSubmit, isSubmitting = false }: FaqForm
     },
   });
 
-  const { data: eventsData } = useEvents({ limit: 100 });
-  const { data: servicesData } = useServices({ limit: 100 });
-
-  const categoryOptions =
-    categoriesData?.data?.data?.map((cat: any) => ({
-      label: cat.title,
-      value: cat.id,
-    })) || [];
-
-  const eventOptions =
-    eventsData?.data?.data?.map((evt: any) => ({
-      label: evt.title,
-      value: evt.id,
-    })) || [];
-
-  const serviceOptions =
-    servicesData?.data?.data?.map((srv: any) => ({
-      label: srv.title,
-      value: srv.id,
-    })) || [];
+  const { data: eventsData } = useEvents(externalEventOptions ? undefined : { limit: 100 });
+  const { data: servicesData } = useServices(externalServiceOptions ? undefined : { limit: 100 });
 
   const onFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -79,9 +70,39 @@ export function FaqForm({ initialData, onSubmit, isSubmitting = false }: FaqForm
     await handleSubmit(onSubmit)(e);
   };
 
+  const categoryOptions: SelectOption[] = useMemo(() => {
+    if (externalCategoryOptions) return externalCategoryOptions;
+    const items = Array.isArray(categoriesData)
+      ? categoriesData
+      : (categoriesData as any)?.data?.data || (categoriesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalCategoryOptions, categoriesData]);
+
+  const eventOptions: SelectOption[] = useMemo(() => {
+    if (externalEventOptions) return externalEventOptions;
+    const items = Array.isArray(eventsData)
+      ? eventsData
+      : (eventsData as any)?.data?.data || (eventsData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalEventOptions, eventsData]);
+
+  const serviceOptions: SelectOption[] = useMemo(() => {
+    if (externalServiceOptions) return externalServiceOptions;
+    const items = Array.isArray(servicesData)
+      ? servicesData
+      : (servicesData as any)?.data?.data || (servicesData as any)?.data || [];
+    return Array.isArray(items)
+      ? items.map((item: any) => ({ label: item.title, value: item.id }))
+      : [];
+  }, [externalServiceOptions, servicesData]);
+
   return (
     <form onSubmit={onFormSubmit} className="container-custom space-y-6">
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="space-y-2">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
@@ -119,22 +140,11 @@ export function FaqForm({ initialData, onSubmit, isSubmitting = false }: FaqForm
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-lg">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-lg">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-lg">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
             </div>
@@ -205,7 +215,7 @@ export function FaqForm({ initialData, onSubmit, isSubmitting = false }: FaqForm
             </div>
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -236,12 +246,12 @@ export function FaqForm({ initialData, onSubmit, isSubmitting = false }: FaqForm
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>

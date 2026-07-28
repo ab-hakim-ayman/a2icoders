@@ -4,7 +4,7 @@ import I18n from "@/shared/components/I18n";
 export function CustomAudioRenderer({ block }: { block: any }) {
   if (!block.props.url) return null;
   return (
-    <div className="bg-card border-border/40 not-prose my-8 flex w-full flex-col gap-4 rounded-none sm:rounded-lg border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10">
+    <div className="bg-card border-border not-prose my-8 flex w-full flex-col gap-4 rounded-none sm:rounded-lg border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10">
       <div className="flex items-center gap-3">
         <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
           <svg

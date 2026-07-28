@@ -1,7 +1,7 @@
 import I18n from "@/shared/components/I18n";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { CreateEventSchema, UpdateEventSchema } from "../schemas/event.schema";
 import { eventRepository } from "../repositories/event.repository";
 import { CreateEventPayload, UpdateEventPayload, EventQueryValidated } from "../types/event.types";
@@ -260,13 +260,7 @@ export const eventService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await eventRepository.findById(id);
     if (!existing) throw AppError.notFound("Event not found");
-
-    const result = await eventRepository.update(id, {
-      status: "ARCHIVED",
-      archivedAt: new Date(),
-      ...(actorId ? { updatedBy: { connect: { id: actorId } } } : {}),
-    } as any);
-
+    const result = await eventRepository.hardDelete(id);
     await bumpPublicCacheVersion("events");
     return result;
   },

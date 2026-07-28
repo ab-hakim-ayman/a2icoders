@@ -4,8 +4,12 @@ import { Prisma } from "@prisma/client";
 import { industryRepository } from "../repositories/industry.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
-import { CreateIndustryPayload, UpdateIndustryPayload, IndustryQueryValidated } from "../types/industry.types";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
+import {
+  CreateIndustryPayload,
+  UpdateIndustryPayload,
+  IndustryQueryValidated,
+} from "../types/industry.types";
 
 export const industryService = {
   async getAll(params: IndustryQueryValidated) {
@@ -196,7 +200,7 @@ export const industryService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await industryRepository.findById(id);
     if (!existing) throw AppError.notFound("Industry not found");
-    const result = await industryRepository.softDelete(id);
+    const result = await industryRepository.hardDelete(id);
     await bumpPublicCacheVersion("industries");
     return result;
   },

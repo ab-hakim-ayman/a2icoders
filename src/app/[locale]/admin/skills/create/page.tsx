@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useCreateSkill } from "@/features/skill";
-import { SkillForm } from "@/features/skill";
+import { SkillForm } from "@/features/skill/components/SkillForm";
 import { ArrowLeft, Gauge, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import I18n from "@/shared/components/I18n";
@@ -20,7 +20,7 @@ export default function CreateSkillPage() {
   };
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={Plus}
         eyebrow={<I18n>Create Record</I18n>}

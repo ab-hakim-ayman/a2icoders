@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { TeamCard } from "./TeamCard";
 import { usePublishedTeams } from "../hooks/useTeam";
-import { Team } from "../types/team.types";
+import type { Team } from "../types/team.types"; // 👈 আপনার প্রজেক্টের Team টাইপ নিশ্চিত করুন
 
 const sectionVariants = cva(
   "relative w-full transition-all duration-500 overflow-hidden flex justify-center items-center mx-auto",
@@ -36,33 +36,71 @@ const sectionVariants = cva(
 
 interface TeamPreviewSectionProps extends VariantProps<typeof sectionVariants> {
   limit?: number;
+
+  // 🟢 ১. যেকোনো Details Page থেকে কাস্টম টিম অ্যারে পাস করার প্রপ্স
+  items?: Team[];
+  teams?: Team[]; // Legacy prop alias
+
+  // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপ্স
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  href?: string;
+  ctaLabel?: string;
   hideHeader?: boolean;
 }
 
 export function TeamPreviewSection({
   limit = 4,
+  items: externalItems,
+  teams: legacyTeams,
+  eyebrow = "Team groups",
+  title = "Core groups organized for scale and delivery.",
+  description = "Preview cards highlight a few public teams, while the dedicated teams page keeps the full structure.",
+  href = "/teams",
+  ctaLabel = "Explore all teams",
   variant = "classic",
   size,
   hideHeader = false,
 }: TeamPreviewSectionProps) {
-  const { data, isLoading, error } = usePublishedTeams({ limit });
+  const requestedLimit = Math.max(limit, 1);
+  const initialItems = externalItems || legacyTeams;
 
-  const teams = useMemo(() => data?.data || [], [data?.data]);
+  // 🎯 যদি বাইর থেকে items/teams না আসে, কেবল তখনই API ফেচ হবে
+  const shouldFetch = !initialItems;
+
+  const { data, isLoading: isApiLoading, error } = usePublishedTeams(
+    shouldFetch ? { limit: requestedLimit } : undefined
+  );
+
+  const teams = useMemo<Team[]>(() => {
+    if (initialItems) {
+      return [...initialItems].slice(0, requestedLimit);
+    }
+
+    const rawList = (data?.data || (Array.isArray(data) ? data : [])) as Team[];
+    return [...rawList].slice(0, requestedLimit);
+  }, [initialItems, data, requestedLimit]);
+
+  const isLoading = shouldFetch && isApiLoading;
 
   if (isLoading) {
     return (
       <section className={cn("relative w-full px-4 sm:px-6", sectionVariants({ variant, size }))}>
         <div className="container-custom">
-          <div className="mb-10 flex w-full flex-col items-center justify-center space-y-3 text-center">
-            <Skeleton className="h-4 w-24 rounded-full" />
-            <Skeleton className="h-9 w-64 rounded-lg" />
-          </div>
+          {!hideHeader && (
+            <div className="mb-10 flex w-full flex-col items-center justify-center space-y-3 text-center">
+              <Skeleton className="h-4 w-24 rounded-full" />
+              <Skeleton className="h-9 w-64 rounded-lg" />
+            </div>
+          )}
 
-          <div className="grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-6">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="w-full">
-                <Skeleton className="h-64 w-full rounded-xl" />
-              </div>
+          <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
+            {Array.from({ length: Math.min(requestedLimit, 4) }).map((_, index) => (
+              <Skeleton
+                key={index}
+                className="h-64 w-full shrink-0 rounded-xl sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+              />
             ))}
           </div>
         </div>
@@ -70,7 +108,8 @@ export function TeamPreviewSection({
     );
   }
 
-  if (error || teams.length === 0) return null;
+  // 🎯 এরর থাকলে বা কোনো টিম ডাটা না থাকলে পুরো সেকশনটি অটোমেটিক হাইড থাকবে
+  if ((shouldFetch && error) || teams.length === 0) return null;
 
   return (
     <section
@@ -91,19 +130,22 @@ export function TeamPreviewSection({
           <div className="mb-10 flex w-full flex-col items-center justify-center text-center">
             <PreviewSectionHeader
               variant="center"
-              eyebrow="Team groups"
-              title="Core groups organized for scale and delivery."
-              description="Preview cards highlight a few public teams, while the dedicated teams page keeps the full structure."
-              href="/teams"
-              ctaLabel="Explore all teams"
+              eyebrow={eyebrow}
+              title={title}
+              description={description}
+              href={href}
+              ctaLabel={ctaLabel}
             />
           </div>
         )}
 
-        <div className="mx-auto grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-6">
-          {teams.map((team: Team) => (
-            <div key={team.id} className="w-full">
-              <TeamCard team={team} variant={variant} size="default" />
+        <div className="mx-auto flex w-full flex-wrap items-stretch justify-center gap-6">
+          {teams.map((team: Team, index: number) => (
+            <div
+              key={team.id ? String(team.id) : index}
+              className="flex w-full shrink-0 flex-col sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
+            >
+              <TeamCard team={team} variant={variant} size="default" className="h-full w-full" />
             </div>
           ))}
         </div>

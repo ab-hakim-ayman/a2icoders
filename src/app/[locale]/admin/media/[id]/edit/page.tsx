@@ -98,7 +98,7 @@ export default function EditMediaPage() {
   }
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom py-4 sm:py-10">
+    <div className=" ui-reveal-up  py-4 sm:py-10">
       <AdminPageHeader
         eyebrow={<I18n>Edit Media</I18n>}
         title={<I18n>Edit Media File</I18n>}
@@ -106,7 +106,7 @@ export default function EditMediaPage() {
         actions={
           <Link
             href={"/admin/media/" + id}
-            className="border-border/70 bg-surface-elevated text-foreground hover:border-border-strong ui-card-hover inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold shadow-sm disabled:pointer-events-none disabled:opacity-50"
+            className="border-border bg-surface-elevated text-foreground hover:border-border-strong ui-card-hover inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold shadow-sm disabled:pointer-events-none disabled:opacity-50"
           >
             <ArrowLeft className="h-4 w-4" />
             <>

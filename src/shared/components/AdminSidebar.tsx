@@ -1,12 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { useCurrentUser, useLogout } from "@/features/auth";
-import LanguageSwitcher from "@/shared/i18n/components/LanguageSwitcher";
-import { ThemeToggle } from "@/shared/theme";
+import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
-import Image from "next/image";
+import { cn } from "@/lib/utils";
+import { Link } from "@/shared/i18n";
 
 import {
   LayoutDashboard,
@@ -31,10 +29,7 @@ import {
   Award,
   Trophy,
   Factory,
-  LogOut,
-  ChevronsUpDown,
-  UserCheck,
-  Handshake
+  Handshake,
 } from "lucide-react";
 
 import {
@@ -46,10 +41,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
-  SidebarFooter,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
 } from "@/components/ui/sidebar";
 
 import I18n from "@/shared/components/I18n";
@@ -135,129 +126,121 @@ const sidebarGroups: SidebarGroupType[] = [
   },
 ];
 
-function getInitials(name?: string | null, email?: string | null) {
-  const source = (name || email || "A2I").trim();
-  return source
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((item) => item[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
-function SidebarAvatar({
-  src,
-  name,
-  email,
-}: {
-  src?: string | null;
-  name?: string | null;
-  email?: string | null;
-}) {
-  const initials = getInitials(name, email);
-  return (
-    <div className="border-border bg-muted/80 relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md border text-[10px] font-bold select-none">
-      {src ? (
-        <Image
-          src={src}
-          alt={name || email || "Avatar"}
-          fill
-          sizes="24px"
-          unoptimized
-          className="object-cover"
-        />
-      ) : (
-        <span className="text-muted-foreground">{initials}</span>
-      )}
-    </div>
-  );
-}
-
 export function AdminSidebar({ userRole }: { userRole?: string }) {
   const pathname = usePathname();
-  const router = useRouter();
   const locale = useLocale();
 
-  const { data: userData } = useCurrentUser();
-  const logout = useLogout();
-  const currentUser = userData?.data?.user;
-  const profileName = currentUser?.profile?.fullName || currentUser?.name || currentUser?.email;
-  const profileAvatar = currentUser?.profile?.avatar || currentUser?.avatar;
-  const profileLabel = currentUser?.profile?.designation || currentUser?.role || "Admin";
+  const normalizedPath = React.useMemo(() => {
+    if (!pathname) return "/admin";
 
-  const isActive = (href: string) => {
-    if (href === "/admin") {
-      return pathname.endsWith("/admin");
+    let clean = pathname.replace(new RegExp(`^/${locale}`), "");
+    if (!clean) clean = "/";
+    if (clean.length > 1 && clean.endsWith("/")) {
+      clean = clean.slice(0, -1);
     }
-    return pathname.includes(href);
-  };
 
-  const handleLogout = async () => {
-    await logout.mutateAsync();
-    router.push("/" + locale + "/login");
-  };
+    return clean;
+  }, [pathname, locale]);
 
-  const navigateTo = (e: React.MouseEvent<HTMLElement>, href: string) => {
-    e.preventDefault();
-    router.push(href);
-  };
+  const checkIsActive = React.useCallback(
+    (href: string) => {
+      const cleanHref = href.length > 1 && href.endsWith("/") ? href.slice(0, -1) : href;
+
+      if (cleanHref === "/admin") {
+        return normalizedPath === "/admin";
+      }
+
+      return (
+        normalizedPath === cleanHref || normalizedPath.startsWith(`${cleanHref}/`)
+      );
+    },
+    [normalizedPath]
+  );
 
   return (
-    <Sidebar collapsible="icon" className="border-border/70 bg-card/60 border-r backdrop-blur-xs">
-      <SidebarHeader className="p-3">
-        <div className="border-border/70 bg-muted/40 animate-in fade-in flex flex-col gap-0.5 rounded-none sm:rounded-lg border px-3 py-2.5 shadow-2xs duration-200 group-data-[collapsible=icon]:hidden">
-          <p className="text-primary text-[10px] font-black tracking-[0.22em] uppercase">
+    <Sidebar collapsible="icon" className="border-border bg-card/60 border-r backdrop-blur-xs">
+      <SidebarHeader className="p-4">
+        <div className="border-border bg-muted/40 animate-in fade-in flex flex-col gap-0.5 rounded-none border px-3 py-3 shadow-2xs duration-200 group-data-[collapsible=icon]:hidden sm:rounded-lg">
+          <p className="text-primary text-xs font-black tracking-[0.22em] uppercase">
             <I18n>Admin Dashboard</I18n>
           </p>
-          <p className="text-muted-foreground truncate text-[11px] leading-tight">
+          <p className="text-muted-foreground truncate text-xs leading-tight">
             <I18n>Manage platform and content</I18n>
           </p>
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="gap-1 px-2 pb-2">
+      <SidebarContent className="gap-1 px-2 pb-4">
         {userRole === "EMPLOYEE" ? (
           <SidebarGroup>
-            <SidebarGroupLabel className="text-muted-foreground/70 px-3 text-[10px] font-bold tracking-[0.2em] uppercase">
+            <SidebarGroupLabel className="text-muted-foreground/70 px-3 text-xs font-bold tracking-[0.2em] uppercase">
               <I18n>Personal</I18n>
             </SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton
-                  isActive={isActive("/admin/profiles/me")}
-                  tooltip="My Profile"
-                  onClick={(e) => navigateTo(e, "/" + locale + "/admin/profiles/me")}
-                  className="data-[active=true]:bg-primary/10 data-[active=true]:text-primary hover:bg-muted/70 flex h-9 w-full cursor-pointer items-center justify-start gap-2.5 rounded-md px-2.5 transition-all group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-                >
-                  <Contact className="h-4 w-4 shrink-0 transition-colors" />
-                  <span className="truncate text-xs font-semibold tracking-wide group-data-[collapsible=icon]:hidden">
-                    <I18n>My Profile</I18n>
-                  </span>
-                </SidebarMenuButton>
+                {(() => {
+                  const active = checkIsActive("/admin/profiles/me");
+                  return (
+                    <SidebarMenuButton
+                      isActive={active}
+                      tooltip="My Profile"
+                      className={cn(
+                        "p-0 overflow-hidden transition-all",
+                        active
+                          ? "bg-primary/10 text-primary font-bold border-l-2 border-primary"
+                          : "hover:bg-muted/70 text-muted-foreground"
+                      )}
+                    >
+                      <Link
+                        href="/admin/profiles/me"
+                        className="flex h-9 w-full items-center justify-start gap-2.5 px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+                      >
+                        <Contact className={cn("h-4 w-4 shrink-0 transition-colors", active && "text-primary")} />
+                        <span className="truncate text-xs tracking-wide group-data-[collapsible=icon]:hidden">
+                          <I18n>My Profile</I18n>
+                        </span>
+                      </Link>
+                    </SidebarMenuButton>
+                  );
+                })()}
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         ) : (
           sidebarGroups.map((group, groupIdx) => (
             <SidebarGroup key={groupIdx} className="space-y-0.5 py-1">
-              <SidebarGroupLabel className="text-muted-foreground/60 h-6 px-3 text-[9px] font-black tracking-[0.22em] uppercase group-data-[collapsible=icon]:hidden">
+              <SidebarGroupLabel className="text-muted-foreground/60 h-6 px-3 text-xs font-black tracking-[0.22em] uppercase group-data-[collapsible=icon]:hidden">
                 <I18n>{group.label}</I18n>
               </SidebarGroupLabel>
               <SidebarMenu>
                 {group.items.map((item) => {
-                  const active = isActive(item.href);
-                  const targetHref = "/" + locale + item.href;
+                  const active = checkIsActive(item.href);
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
                         isActive={active}
                         tooltip={item.name}
-                        onClick={(e) => navigateTo(e, targetHref)}
-                        className="data-[active=true]:bg-primary/10 data-[active=true]:text-primary hover:bg-muted/70 flex h-9 w-full cursor-pointer items-center justify-start gap-2.5 rounded-md px-2.5 transition-all group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+                        className={cn(
+                          "p-0 overflow-hidden transition-all",
+                          active
+                            ? "bg-primary/15 text-primary font-bold border-l-2 border-primary shadow-2xs"
+                            : "hover:bg-muted/70 text-muted-foreground hover:text-foreground"
+                        )}
                       >
-                        <item.icon className="h-4 w-4 shrink-0 transition-colors" />
-                        <span className="truncate text-xs font-semibold tracking-wide group-data-[collapsible=icon]:hidden">
-                          <I18n>{item.name}</I18n>
-                        </span>
+                        <Link
+                          href={item.href}
+                          className="flex h-9 w-full items-center justify-start gap-2.5 px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+                        >
+                          <item.icon
+                            className={cn(
+                              "h-4 w-4 shrink-0 transition-colors",
+                              active ? "text-primary" : "text-muted-foreground"
+                            )}
+                          />
+                          <span className="truncate text-xs tracking-wide group-data-[collapsible=icon]:hidden">
+                            <I18n>{item.name}</I18n>
+                          </span>
+                        </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
@@ -267,64 +250,6 @@ export function AdminSidebar({ userRole }: { userRole?: string }) {
           ))
         )}
       </SidebarContent>
-
-      <SidebarFooter className="border-border/40 bg-card/40 gap-1.5 border-t p-2">
-        <div className="bg-muted/30 flex items-center justify-between gap-1 rounded-none sm:rounded-lg px-1.5 py-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
-          <div className="origin-center transition-transform group-data-[collapsible=icon]:scale-90">
-            <ThemeToggle />
-          </div>
-          <div className="origin-right scale-90 group-data-[collapsible=icon]:hidden">
-            <LanguageSwitcher side="top" />
-          </div>
-        </div>
-
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              className="hover:bg-muted/70 flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 transition-all group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <SidebarAvatar src={profileAvatar} name={profileName} email={currentUser?.email} />
-                <div className="flex min-w-0 flex-col text-left group-data-[collapsible=icon]:hidden">
-                  <span className="text-foreground truncate text-xs leading-tight font-bold">
-                    {profileName}
-                  </span>
-                  <span className="text-primary mt-0.5 text-[9px] leading-none font-black tracking-wider uppercase">
-                    {profileLabel}
-                  </span>
-                </div>
-              </div>
-              <ChevronsUpDown className="text-muted-foreground/60 h-3.5 w-3.5 shrink-0 group-data-[collapsible=icon]:hidden" />
-            </SidebarMenuButton>
-
-            <SidebarMenuSub className="border-border/50 bg-popover/50 mt-1 rounded-lg p-1 shadow-xs backdrop-blur-xs">
-              <SidebarMenuSubItem>
-                <SidebarMenuSubButton
-                  href={"/" + locale + "/admin/profiles/me"}
-                  onClick={(e) => navigateTo(e, "/" + locale + "/admin/profiles/me")}
-                  className="flex w-full cursor-pointer items-center gap-2 text-xs font-semibold"
-                >
-                  <UserCheck className="text-muted-foreground h-3.5 w-3.5" />
-                  <I18n>My Profile</I18n>
-                </SidebarMenuSubButton>
-              </SidebarMenuSubItem>
-
-              <SidebarMenuSubItem>
-                <SidebarMenuSubButton
-                  onClick={handleLogout}
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10 cursor-pointer"
-                >
-                  <span className="flex w-full items-center gap-2 text-xs font-bold">
-                    <LogOut className="h-3.5 w-3.5" />
-                    <I18n>Logout</I18n>
-                  </span>
-                </SidebarMenuSubButton>
-              </SidebarMenuSubItem>
-            </SidebarMenuSub>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
     </Sidebar>
   );
 }

@@ -1,51 +1,47 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronRight, Layers3 } from "lucide-react";
+import { ChevronRight, Layers3, Image as ImageIcon } from "lucide-react";
 import { Link } from "@/shared/i18n";
-import { cva, type VariantProps } from "class-variance-authority";
+import { type VariantProps } from "class-variance-authority";
+import { cardVariants } from "@/shared/components/card-variants";
 import { cn } from "@/lib/utils";
 import I18n from "@/shared/components/I18n";
 import { Gallery } from "../types/gallery.types";
 
-const cardVariants = cva(
-  "group cursor-pointer relative z-0 isolate flex h-[380px] w-full flex-col overflow-hidden rounded-xl p-5 shadow-3xs transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-1 hover:shadow-2xs box-border",
-  {
-    variants: {
-      cardVariant: {
-        classic: "border border-border/40 bg-card/40 backdrop-blur-md hover:border-primary/30",
-        glassmorphic: "border border-white/10 bg-black/20 backdrop-blur-xl hover:border-white/30",
-        minimal: "border-0 bg-transparent p-0 shadow-none rounded-none hover:translate-y-0",
-        "neon-glow": "border border-border bg-card/30 hover:border-primary/50 hover:shadow-brand",
-      },
-    },
-    defaultVariants: {
-      cardVariant: "classic",
-    },
-  }
-);
-
-interface GalleryCardProps extends VariantProps<typeof cardVariants> {
+export interface GalleryCardProps
+  extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof cardVariants> {
   gallery: Gallery;
   isAdmin?: boolean;
   coverImageAlt?: string;
-  className?: string;
+  hide?: boolean;
 }
 
 export function GalleryCard({
   gallery,
   isAdmin,
   coverImageAlt,
-  cardVariant,
+  variant,
+  size,
   className,
+  hide,
+  ...props
 }: GalleryCardProps) {
+  if (hide) return null;
   const itemCount = gallery.items?.length || 0;
   const imageAlt = coverImageAlt || gallery.title;
-  const isMinimal = cardVariant === "minimal";
+  const isMinimal = variant === "minimal";
 
   return (
-    <article className={cn(cardVariants({ cardVariant }), className)}>
-      {}
+    <article
+      className={cn(
+        "group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-card p-6 shadow-xs transition-all duration-500 hover:shadow-xl hover:border-primary/50 min-h-[340px]",
+        cardVariants({ variant, size }),
+        className
+      )}
+      {...props}
+    >
+      {/* 🖼️ 1. Background Image (Always Visible & Zooms on Hover) */}
       {gallery.coverImage ? (
         <Image
           src={gallery.coverImage}
@@ -54,32 +50,31 @@ export function GalleryCard({
           unoptimized
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className={cn(
-            "absolute inset-0 z-[var(--z-hide)] object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-105",
+            "absolute inset-0 z-0 object-cover transition-transform duration-700 ease-out group-hover:scale-108",
             isMinimal && "rounded-xl"
           )}
         />
       ) : (
-        <div
-          className={cn(
-            "bg-surface-elevated/60 absolute inset-0 z-[var(--z-hide)]",
-            isMinimal && "rounded-xl"
-          )}
-        />
+        <div className={cn("absolute inset-0 z-0 bg-muted flex items-center justify-center", isMinimal && "rounded-xl")}>
+          <ImageIcon className="h-12 w-12 text-muted-foreground/40" />
+        </div>
       )}
 
-      {}
+      {/* 🌗 2. Dynamic Gradient Overlay */}
+      {/* Normal: Subtle bottom gradient so text is readable */}
+      {/* Hover: Rich dark overlay appears to highlight title */}
       <div
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 z-[var(--z-hide)] bg-gradient-to-b from-black/40 via-black/10 to-black/80 transition-opacity duration-500 group-hover:from-black/50 group-hover:to-black/85",
+          "absolute inset-0 z-[1] transition-all duration-500 bg-gradient-to-t from-black/85 via-black/30 to-black/10 group-hover:from-black/95 group-hover:via-black/75 group-hover:to-black/50",
           isMinimal && "rounded-xl"
         )}
       />
 
-      {}
-      <div className={cn("flex w-full items-start justify-between", isMinimal && "px-2 pt-4")}>
-        <span className="shadow-3xs inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/25 px-2.5 py-1 text-[9px] font-bold tracking-wider text-white/90 uppercase backdrop-blur-xs">
-          <Layers3 className="text-primary-foreground/70 h-3 w-3" />
+      {/* 🏷️ 3. Top Badges Row (Always Visible) */}
+      <div className="relative z-10 flex w-full items-start justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md shadow-xs">
+          <Layers3 className="text-primary h-3 w-3" />
           <span>
             {itemCount} <I18n>Assets</I18n>
           </span>
@@ -88,12 +83,12 @@ export function GalleryCard({
         {isAdmin && gallery.status && (
           <span
             className={cn(
-              "rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase backdrop-blur-xs",
+              "rounded-full border px-3 py-0.5 text-xs font-bold tracking-wider uppercase backdrop-blur-md shadow-xs",
               gallery.status === "PUBLISHED"
-                ? "border-success/20 bg-success/10 text-success"
+                ? "border-emerald-500/40 bg-emerald-950/80 text-emerald-400"
                 : gallery.status === "ARCHIVED"
-                  ? "border-destructive/20 bg-destructive/10 text-destructive"
-                  : "border-warning/20 bg-warning/10 text-warning"
+                  ? "border-rose-500/40 bg-rose-950/80 text-rose-400"
+                  : "border-amber-500/40 bg-amber-950/80 text-amber-400"
             )}
           >
             {gallery.status.toLowerCase()}
@@ -101,32 +96,35 @@ export function GalleryCard({
         )}
       </div>
 
-      {}
-      <div className={cn("mt-auto flex w-full flex-col text-left", isMinimal && "px-2 pb-2")}>
-        <h3 className="line-clamp-2 font-sans text-lg leading-tight font-bold tracking-tight text-white sm:text-xl">
-          <Link
-            href={isAdmin ? `/admin/galleries/${gallery.id}` : `/galleries/${gallery.slug}`}
-            className="transition-colors before:absolute before:inset-0 before:z-0 hover:text-white/90"
-          >
-            {gallery.title}
-          </Link>
-        </h3>
+      {/* 📝 4. Bottom Content Block */}
+      <div className="relative z-10 mt-auto flex w-full flex-col text-left pt-8">
 
-        {}
-        <div className="transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:mt-2 group-hover:h-auto group-hover:opacity-100 lg:h-0 lg:overflow-hidden lg:opacity-0">
-          <p className="line-clamp-2 text-xs leading-relaxed font-medium text-white/80 sm:text-sm">
-            {gallery.shortDesc ||
-              "Explore this showcase containing curated project visuals and assets."}
-          </p>
+        {/* 🎯 TITLE: Hidden by default (opacity-0 & translated down), visible on hover (opacity-100) */}
+        <div className="overflow-hidden transition-all duration-500 max-h-0 opacity-0 group-hover:max-h-24 group-hover:opacity-100 group-hover:mb-2">
+          <h3 className="font-sans text-lg sm:text-xl font-bold leading-tight tracking-tight text-white drop-shadow-md">
+            <Link
+              href={isAdmin ? `/admin/galleries/${gallery.id}` : `/galleries/${gallery.slug}`}
+              className="transition-colors before:absolute before:inset-0 before:z-0 hover:text-primary"
+            >
+              {gallery.title}
+            </Link>
+          </h3>
         </div>
 
-        {}
-        <div className="relative z-10 mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
-          <span className="group-hover:text-primary inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-white uppercase transition-colors duration-300">
+        {/* 📄 DESCRIPTION: Always Visible */}
+        <p className="line-clamp-2 text-xs sm:text-sm font-medium leading-relaxed text-zinc-200 drop-shadow-xs">
+          {gallery.shortDesc ||
+            "Explore this showcase containing curated project visuals and assets."}
+        </p>
+
+        {/* 🔗 ACTION LINK: Always Visible */}
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/20 pt-3">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white transition-colors duration-300 group-hover:text-primary">
             {isAdmin ? "Manage Scope" : "View Collection"}
-            <ChevronRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+            <ChevronRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1 text-primary" />
           </span>
         </div>
+
       </div>
     </article>
   );

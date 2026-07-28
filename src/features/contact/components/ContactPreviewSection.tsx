@@ -78,7 +78,7 @@ export function ContactPreviewSection({
           <div
             className={cn(
               "pb-12 lg:pb-16",
-              isBrutalist ? "border-border-strong border-b-2" : "border-border/60 border-b"
+              isBrutalist ? "border-border-strong border-b-2" : "border-border border-b"
             )}
           >
             <PreviewSectionHeader
@@ -107,14 +107,14 @@ export function ContactPreviewSection({
                   "bg-surface-elevated text-foreground flex h-10 w-10 items-center justify-center",
                   isBrutalist
                     ? "border-border-strong rounded-none border-2 shadow-sm"
-                    : "border-border/60 rounded-xl border"
+                    : "border-border rounded-xl border"
                 )}
               >
                 <MessageSquare className="h-4 w-4" />
               </div>
 
               <div className="space-y-3">
-                <p className="text-primary text-[10px] font-bold tracking-[0.2em] uppercase select-none">
+                <p className="text-primary text-xs font-bold tracking-[0.2em] uppercase select-none">
                   <I18n>Start a conversation</I18n>
                 </p>
                 <h3
@@ -141,7 +141,7 @@ export function ContactPreviewSection({
             <div
               className={cn(
                 "grid grid-cols-1 gap-4 pt-8 sm:grid-cols-2 lg:pt-12",
-                isBrutalist ? "border-border-strong border-t-2" : "border-border/60 border-t"
+                isBrutalist ? "border-border-strong border-t-2" : "border-border border-t"
               )}
             >
               {contactItems.map((item) => {
@@ -150,9 +150,9 @@ export function ContactPreviewSection({
                   <div
                     key={item.label}
                     className={cn(
-                      "flex flex-col justify-between gap-3 p-5 transition-all duration-300",
+                      "flex flex-col justify-between gap-3 p-6 transition-all duration-300",
                       variant === "glassmorphic" &&
-                      "border-border/40 bg-card/30 rounded-none sm:rounded-lg border backdrop-blur-md hover:bg-card/50",
+                      "border-border bg-card/30 rounded-none sm:rounded-lg border backdrop-blur-md hover:bg-card/50",
                       variant === "classic" &&
                       "border-border bg-card/40 hover:bg-card rounded-none sm:rounded-lg border shadow-2xs",
                       variant === "brutalist" &&
@@ -164,13 +164,13 @@ export function ContactPreviewSection({
                         "bg-background text-primary flex h-8 w-8 items-center justify-center shrink-0",
                         isBrutalist
                           ? "border-border-strong rounded-none border-2"
-                          : "border-border/60 rounded-md border"
+                          : "border-border rounded-md border"
                       )}
                     >
                       <Icon className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-muted-foreground text-[9px] font-black tracking-wider uppercase select-none">
+                      <p className="text-muted-foreground text-xs font-black tracking-wider uppercase select-none">
                         {item.label}
                       </p>
                       <p className="text-foreground mt-1 truncate text-xs font-bold tracking-tight">
@@ -188,9 +188,9 @@ export function ContactPreviewSection({
             className={cn(
               "relative transition-all duration-300 w-full h-full",
               variant === "glassmorphic" &&
-              "border-border/50 bg-card/40 rounded-none sm:rounded-lg border p-6 shadow-xl backdrop-blur-lg sm:p-10",
+              "border-border bg-card/40 rounded-none sm:rounded-lg border p-6 shadow-xl backdrop-blur-lg sm:p-10",
               variant === "classic" &&
-              "border border-border/80 bg-card/40 rounded-none sm:rounded-lg p-6 sm:p-10 shadow-2xs hover:bg-card/60 transition-colors",
+              "border border-border bg-card/40 rounded-none sm:rounded-lg p-6 sm:p-10 shadow-2xs hover:bg-card/60 transition-colors",
               variant === "brutalist" &&
               "bg-card shadow-brand border-border-strong border-2 p-6 sm:p-10"
             )}
@@ -199,10 +199,10 @@ export function ContactPreviewSection({
               <div
                 className={cn(
                   "flex items-center justify-between pb-4 select-none",
-                  isBrutalist ? "border-border-strong border-b-2" : "border-border/60 border-b"
+                  isBrutalist ? "border-border-strong border-b-2" : "border-border border-b"
                 )}
               >
-                <p className="text-muted-foreground text-[10px] font-black tracking-[0.2em] uppercase">
+                <p className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
                   <I18n>Send an inquiry</I18n>
                 </p>
                 <ArrowUpRight className="text-primary h-4 w-4" />
@@ -228,13 +228,13 @@ export function ContactPreviewSection({
               <div
                 className={cn(
                   "pt-4",
-                  isBrutalist ? "border-border-strong border-t-2" : "border-border/60 border-t"
+                  isBrutalist ? "border-border-strong border-t-2" : "border-border border-t"
                 )}
               >
                 <ContactForm variant={variant} />
               </div>
 
-              <p className="text-muted-foreground pt-2 text-[10px] leading-relaxed font-medium">
+              <p className="text-muted-foreground pt-2 text-xs leading-relaxed font-medium">
                 <I18n>
                   By submitting this form, you agree that we may contact you regarding your inquiry.
                   We do not use your details for unrelated marketing communication.

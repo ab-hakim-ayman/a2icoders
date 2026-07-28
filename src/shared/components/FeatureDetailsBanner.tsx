@@ -9,18 +9,19 @@ import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cva, type VariantProps } from "class-variance-authority";
 
+// 🎯 min-h রেসপন্সিভলি কমানো হলো
 const bannerVariants = cva(
   "relative isolate flex w-full items-center overflow-hidden border-b transition-all duration-300",
   {
     variants: {
       variant: {
-        classic: "min-h-[400px] bg-foreground text-background border-b-border-strong",
+        classic: "min-h-[280px] sm:min-h-[320px] bg-foreground text-background border-b-border-strong",
         glassmorphic:
-          "min-h-[400px] bg-foreground/40 text-background backdrop-blur-md border-border/40",
+          "min-h-[280px] sm:min-h-[320px] bg-foreground/40 text-background backdrop-blur-md border-border",
         brutalist:
-          "min-h-[380px] border-b-4 border-border-strong bg-warning-subtle text-foreground ",
-        "gradient-glow": "min-h-[440px] border-transparent bg-foreground text-background",
-        minimal: "bg-background border-border/60 min-h-[290px] text-foreground",
+          "min-h-[280px] sm:min-h-[320px] border-b-4 border-border-strong bg-warning-subtle text-foreground ",
+        "gradient-glow": "min-h-[300px] sm:min-h-[350px] border-transparent bg-foreground text-background",
+        minimal: "bg-background border-border min-h-[200px] sm:min-h-[240px] text-foreground",
       },
     },
     defaultVariants: {
@@ -142,11 +143,12 @@ export function FeatureDetailsBanner({
         </div>
       )}
 
-      <div className="relative z-10 container-custom py-10 md:py-14 xl:py-16 3xl:py-20 5xl:py-24">
+      {/* 🎯 অতিরিক্ত py-24 ফিক্স করে py-10 sm:py-12 lg:py-16 করা হলো */}
+      <div className="relative z-10 container-custom w-full py-10 sm:py-12 lg:py-16">
         <ScrollReveal className="w-full">
           <div
-            className={`grid grid-cols-1 gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12 xl:gap-14 3xl:gap-16 5xl:gap-20 ${isGlow || isGlass ? "items-center" : "items-end"
-              } 3xl:grid-cols-5 5xl:grid-cols-8`}
+            className={`grid grid-cols-1 gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12 xl:gap-14 ${isGlow || isGlass ? "items-center" : "items-end"
+              }`}
           >
             <div className="max-w-3xl space-y-4 text-left">
               <Button
@@ -169,7 +171,7 @@ export function FeatureDetailsBanner({
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   {eyebrow && (
                     <Badge
-                      className={`px-3 py-0.5 text-[10px] font-extrabold tracking-widest uppercase shadow-xs ${isBrutalist
+                      className={`px-3 py-0.5 text-xs font-extrabold tracking-widest uppercase shadow-xs ${isBrutalist
                           ? "text-foreground border-border-strong bg-info rounded-none border-2 shadow-md"
                           : "bg-primary text-primary-foreground"
                         }`}
@@ -181,9 +183,9 @@ export function FeatureDetailsBanner({
                     <Badge
                       key={badge}
                       variant="secondary"
-                      className={`rounded-full px-3.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs ${isBrutalist
+                      className={`rounded-full px-4 py-0.5 text-xs font-semibold backdrop-blur-xs ${isBrutalist
                           ? "bg-card text-foreground border-border-strong rounded-none border-2"
-                          : "bg-card/20 text-primary-foreground border-border/40"
+                          : "bg-card/20 text-primary-foreground border-border"
                         }`}
                     >
                       {badge}
@@ -212,12 +214,12 @@ export function FeatureDetailsBanner({
 
             {stats.length > 0 && (
               <div
-                className={`grid grid-cols-2 gap-4 p-2 lg:pl-10 xl:gap-5 3xl:gap-6 5xl:gap-8 ${isBrutalist
+                className={`grid grid-cols-2 gap-4 p-2 lg:pl-10 xl:gap-5 ${isBrutalist
                     ? "text-foreground shadow-brand border-border-strong bg-success rounded-none border-2 p-6 font-mono"
                     : isGlass
                       ? "bg-card/5 border-border/20 rounded-lg border p-6 shadow-2xl backdrop-blur-md"
                       : isMinimal
-                        ? "border-border/80 text-foreground border-l"
+                        ? "border-border text-foreground border-l"
                         : "text-primary-foreground border-border/20 border-l"
                   }`}
               >
@@ -227,7 +229,7 @@ export function FeatureDetailsBanner({
                       {stat.value}
                     </p>
                     <p
-                      className={`text-[10px] leading-none font-bold tracking-widest uppercase ${isBrutalist ? "text-foreground" : "text-primary-foreground/70"
+                      className={`text-xs leading-none font-bold tracking-widest uppercase ${isBrutalist ? "text-foreground" : "text-primary-foreground/70"
                         }`}
                     >
                       {stat.label}

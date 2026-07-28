@@ -1,95 +1,84 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import { useBlog } from "@/features/blog";
+import { RecordMetadataCard, StateScreen } from "@/shared/components";
+import { StatusBadge } from "@/shared/components/StatusBadge";
+import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
 import {
   BookOpen,
-  CalendarDays,
-  Clock3,
-  ImageIcon,
-  SearchCheck,
   ArrowLeft,
   Pencil,
+  ImageIcon,
+  SearchCheck,
+  Clock3,
+  History,
+  BookText,
 } from "lucide-react";
 import { Link } from "@/shared/i18n";
-import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { StatusBadge } from "@/shared/components/ui/StatusBadge";
-import { blogService } from "@/features/blog/server";
-import Image from "next/image";
-import { notFound } from "next/navigation";
-import { ContentRenderer } from "@/components/content/ContentRenderer";
-
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { enumLabel } from "@/shared/utils/enum-label";
+import Image from "next/image";
 import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { ContentRenderer } from "@/components/content/ContentRenderer";
+import { RelatedRecordsSection } from "@/shared/components/admin/RelatedRecordsSection";
 
-interface PageProps {
-  params: Promise<{ locale: string; id: string }>;
+function formatDate(value: Date | string | null | undefined) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
 }
 
-export default async function ViewBlogPage({ params }: PageProps) {
-  const { locale, id } = await params;
+export default function ViewBlogPage() {
+  const { id } = useParams<{ id: string }>();
+  const { data, isLoading, isPending, error } = useBlog(id);
 
-  let blog;
-  try {
-    blog = await blogService.getById(id);
-  } catch {
-    notFound();
-  }
+  if (isLoading || isPending) return <StateScreen state="loading" title="Loading blog" compact />;
+  if (error) return <StateScreen state="error" title="Failed to load blog" compact />;
+  if (!data?.data) return <StateScreen state="notFound" title="Blog not found" compact />;
 
-  if (!blog) {
-    return <StateScreen state="notFound" title="Blog record not found" compact />;
-  }
-
-  const meta = [
-    ["Slug", blog.slug],
-    ["Read Time", blog.readTime ? `${blog.readTime} min` : "N/A"],
-    ["Published", blog.status === "PUBLISHED" ? "Yes" : "No"],
-    ["Featured", blog.isFeatured ? "Yes" : "No"],
-    ["Archived", blog.status === "ARCHIVED" ? "Yes" : "No"],
-    ["Created", new Date(blog.createdAt).toLocaleString()],
-    ["Updated", new Date(blog.updatedAt).toLocaleString()],
-    [
-      "Created by",
-      blog.createdBy?.profile?.fullName || blog.createdBy?.name || blog.createdBy?.email || "N/A",
-    ],
-    [
-      "Updated by",
-      blog.updatedBy?.profile?.fullName || blog.updatedBy?.name || blog.updatedBy?.email || "N/A",
-    ],
-    ["Published At", blog.publishedAt ? new Date(blog.publishedAt).toLocaleString() : "N/A"],
-  ];
+  const blog = data.data;
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
-      {}
+    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={BookOpen}
-        eyebrow={<I18n>Blog Details Workspace</I18n>}
+        eyebrow={<I18n>Blog Details</I18n>}
         title={<>{blog.title}</>}
-        description={blog.excerpt && <>{blog.excerpt}</>}
+        description={blog.excerpt}
         actions={
           <>
-            <Button className="ui-card-hover h-10 cursor-pointer rounded-xl px-5 shadow-sm">
-              <Link href={`/admin/blogs/${blog.id}/edit`}>
-                <Pencil className="mr-2 h-4 w-4" />
-                <I18n>Edit</I18n>
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              className="border-border/80 bg-surface-elevated text-foreground ui-card-hover h-10 cursor-pointer rounded-xl px-4 shadow-sm"
+            <Link
+              href={`/admin/blogs/${blog.id}/edit`}
+              className={buttonVariants({
+                variant: "default",
+                className:
+                  "ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-5 shadow-sm",
+              })}
             >
-              <Link href="/admin/blogs">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                <I18n>Back</I18n>
-              </Link>
-            </Button>
+              <Pencil className="h-4 w-4" />
+              <I18n>Edit</I18n>
+            </Link>
+            <Link
+              href="/admin/blogs"
+              className={buttonVariants({
+                variant: "outline",
+                className:
+                  "border-border bg-surface-elevated text-foreground ui-card-hover flex h-10 items-center justify-center gap-2 rounded-xl px-4 shadow-sm",
+              })}
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <I18n>Back</I18n>
+            </Link>
           </>
         }
         badges={
           <>
             <StatusBadge status={blog.status as any} />
             {blog.isFeatured && (
-              <Badge className="bg-primary/10 text-primary rounded-full border-transparent px-2.5 py-0.5 text-xs font-semibold">
+              <Badge className="bg-primary/10 text-primary rounded-full border-transparent px-3 py-0.5 text-xs font-semibold">
                 <I18n>Featured</I18n>
               </Badge>
             )}
@@ -97,7 +86,7 @@ export default async function ViewBlogPage({ params }: PageProps) {
               <Badge
                 key={c.id}
                 variant="secondary"
-                className="border-border/50 bg-muted/60 rounded-full px-2.5 py-0.5 font-medium"
+                className="border-border bg-muted/60 rounded-full px-3 py-0.5 font-medium"
               >
                 {c.title}
               </Badge>
@@ -105,7 +94,7 @@ export default async function ViewBlogPage({ params }: PageProps) {
             {blog.tags?.map((t: any) => (
               <span
                 key={t.id}
-                className="text-muted-foreground bg-muted/50 border-border/30 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                className="text-muted-foreground bg-muted/50 border-border rounded-full border px-3 py-0.5 text-xs font-medium"
               >
                 #{t.title}
               </span>
@@ -114,33 +103,50 @@ export default async function ViewBlogPage({ params }: PageProps) {
         }
       />
 
-      {}
-      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] 3xl:grid-cols-5 5xl:grid-cols-8">
-        {}
-        <div className="space-y-6">
+      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="w-full space-y-6 lg:col-span-2">
           <RecordMetadataCard
             title="Overview"
-            items={meta.map(([label, value]) => ({ label, value: String(value) }))}
+            cols={2}
+            items={[
+              { label: "ID", value: blog.id },
+              { label: "Title", value: blog.title },
+              { label: "Slug", value: blog.slug },
+              { label: "Excerpt", value: blog.excerpt || "N/A" },
+              { label: "Read Time", value: blog.readTime ? `${blog.readTime} min` : "N/A" },
+              { label: "Featured", value: blog.isFeatured ? "Yes" : "No" },
+              { label: "Status", value: enumLabel(blog.status) },
+              { label: "Published At", value: formatDate(blog.publishedAt) },
+              { label: "Archived At", value: formatDate(blog.archivedAt) },
+            ]}
           />
 
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
-            <CardContent className="space-y-4 p-5">
-              <div className="text-muted-foreground border-border/50 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
+          <Card className="border-border bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
+            <CardContent className="space-y-4 p-6">
+              <div className="text-muted-foreground border-border flex items-center gap-2 border-b pb-2 text-sm font-semibold">
                 <SearchCheck className="text-primary/70 h-4 w-4" />
-                <I18n>SEO Optimization Matrix</I18n>
+                <I18n>SEO</I18n>
               </div>
-              <div className="space-y-3">
-                <div className="border-border/80 bg-background/30 space-y-1 rounded-none sm:rounded-xl border p-4">
-                  <p className="text-muted-foreground/80 text-[10px] font-bold tracking-wider uppercase">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="border-border bg-background/30 min-w-0 space-y-1 rounded-lg border p-4.5">
+                  <p className="text-muted-foreground/80 text-xs font-bold tracking-wider uppercase">
                     <I18n>SEO Title</I18n>
                   </p>
-                  <p className="text-foreground/90 text-sm font-medium">{blog.seoTitle || "—"}</p>
+                  <p
+                    className="text-foreground/90 truncate text-sm font-semibold"
+                    title={blog.seoTitle || "—"}
+                  >
+                    {blog.seoTitle || "—"}
+                  </p>
                 </div>
-                <div className="border-border/80 bg-background/30 space-y-1 rounded-none sm:rounded-xl border p-4">
-                  <p className="text-muted-foreground/80 text-[10px] font-bold tracking-wider uppercase">
+                <div className="border-border bg-background/30 min-w-0 space-y-1 rounded-lg border p-4.5">
+                  <p className="text-muted-foreground/80 text-xs font-bold tracking-wider uppercase">
                     <I18n>SEO Description</I18n>
                   </p>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
+                  <p
+                    className="text-muted-foreground truncate text-xs leading-relaxed font-medium"
+                    title={blog.seoDescription || "—"}
+                  >
                     {blog.seoDescription || "—"}
                   </p>
                 </div>
@@ -149,15 +155,14 @@ export default async function ViewBlogPage({ params }: PageProps) {
           </Card>
         </div>
 
-        {}
-        <div className="space-y-6">
+        <div className="w-full space-y-6">
           {blog.cardImage && (
-            <Card className="border-border/70 bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm">
-              <div className="border-border/70 text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+            <Card className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm">
+              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
                 <ImageIcon className="h-3.5 w-3.5" />
-                <I18n>Featured Cover Image Asset</I18n>
+                <I18n>Card Image</I18n>
               </div>
-              <div className="bg-muted/20 relative h-64 w-full sm:h-72">
+              <div className="bg-muted/20 relative h-48 w-full">
                 <Image
                   src={blog.cardImage}
                   alt={blog.title}
@@ -169,25 +174,102 @@ export default async function ViewBlogPage({ params }: PageProps) {
             </Card>
           )}
 
-          <Card className="border-border/70 bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
-            <CardContent className="space-y-5 p-6">
-              <div className="text-muted-foreground border-border/50 flex flex-wrap items-center gap-4 border-b pb-3 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock3 className="h-3.5 w-3.5" />
-                  {blog.readTime} <I18n>min read</I18n>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-3.5 w-3.5" />
-                  {new Date(blog.createdAt).toLocaleDateString()}
-                </span>
+          {blog.heroImage && (
+            <Card className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm">
+              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <I18n>Hero Image</I18n>
               </div>
+              <div className="bg-muted/20 relative h-48 w-full">
+                <Image
+                  src={blog.heroImage}
+                  alt={blog.title}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              </div>
+            </Card>
+          )}
 
-              <h2 className="text-foreground text-sm font-bold tracking-wider uppercase">
-                <I18n>Article Publication Content</I18n>
-              </h2>
+          {blog.ogImage && (
+            <Card className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm">
+              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <I18n>OG Image</I18n>
+              </div>
+              <div className="bg-muted/20 relative h-40 w-full">
+                <Image
+                  src={blog.ogImage}
+                  alt={blog.title}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              </div>
+            </Card>
+          )}
 
-              {}
-              <div className="prose dark:prose-invert text-foreground/90 max-w-none pt-1 text-sm leading-relaxed">
+          {blog.heroVideoUrl && (
+            <Card className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm">
+              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <I18n>Hero Video URL</I18n>
+              </div>
+              <CardContent className="p-4">
+                <p className="text-foreground/90 truncate font-mono text-sm break-all">
+                  {blog.heroVideoUrl}
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {blog.demoVideoUrl && (
+            <Card className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm">
+              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <I18n>Demo Video URL</I18n>
+              </div>
+              <CardContent className="p-4">
+                <p className="text-foreground/90 truncate font-mono text-sm break-all">
+                  {blog.demoVideoUrl}
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {blog.galleryImages && blog.galleryImages.length > 0 && (
+            <Card className="border-border bg-card/60 ui-card-hover overflow-hidden rounded-xl shadow-sm">
+              <div className="border-border text-muted-foreground bg-muted/20 flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <I18n>Gallery Images</I18n> ({String(blog.galleryImages.length)})
+              </div>
+              <CardContent className="grid grid-cols-3 gap-2 p-4">
+                {blog.galleryImages.map((img, i) => (
+                  <div
+                    key={i}
+                    className="bg-muted/20 relative aspect-square overflow-hidden rounded-lg"
+                  >
+                    <Image
+                      src={img}
+                      alt={`Gallery ${i + 1}`}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          <Card className="border-border bg-card/60 ui-card-hover rounded-xl shadow-sm backdrop-blur-xs">
+            <CardContent className="space-y-4 p-6">
+              <div className="text-muted-foreground border-border flex items-center gap-2 border-b pb-2 text-sm font-semibold">
+                <BookText className="text-primary/70 h-4 w-4" />
+                <I18n>Content</I18n>
+              </div>
+              <div className="prose dark:prose-invert text-foreground/90 max-w-none text-sm leading-relaxed">
                 {blog.contentJson ? (
                   <ContentRenderer
                     variant="blog"
@@ -196,12 +278,55 @@ export default async function ViewBlogPage({ params }: PageProps) {
                   />
                 ) : (
                   <p className="text-muted-foreground italic">
-                    <I18n>No long-form content JSON payload available.</I18n>
+                    <I18n>No content available.</I18n>
                   </p>
                 )}
               </div>
             </CardContent>
           </Card>
+
+          <div className="w-full space-y-4">
+            <div className="text-muted-foreground border-border flex items-center gap-2 border-b pb-2 text-sm font-semibold">
+              <I18n>Related Content</I18n>
+            </div>
+            <RelatedRecordsSection
+              title="Categories"
+              records={blog.categories?.map((c: any) => ({ id: c.id, title: c.title }))}
+              hrefPrefix="categories"
+              variant="badges"
+            />
+            <RelatedRecordsSection
+              title="Tags"
+              records={blog.tags?.map((t: any) => ({ id: t.id, title: t.title }))}
+              hrefPrefix="tags"
+              variant="badges"
+            />
+          </div>
+
+          <RecordMetadataCard
+            title="Activity"
+            items={[
+              {
+                label: "Created By",
+                value:
+                  blog.createdBy?.profile?.fullName ||
+                  blog.createdBy?.name ||
+                  blog.createdBy?.email ||
+                  "N/A",
+              },
+              {
+                label: "Updated By",
+                value:
+                  blog.updatedBy?.profile?.fullName ||
+                  blog.updatedBy?.name ||
+                  blog.updatedBy?.email ||
+                  "N/A",
+              },
+              { label: "Created At", value: formatDate(blog.createdAt) },
+              { label: "Updated At", value: formatDate(blog.updatedAt) },
+            ]}
+            cols={2}
+          />
         </div>
       </div>
     </div>

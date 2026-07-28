@@ -142,20 +142,7 @@ export const galleryService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await galleryRepository.findById(id);
     if (!existing) throw AppError.notFound("Gallery not found");
-    const result = await galleryRepository.softDelete(id);
-    await syncMediaAttachments(
-      "gallery",
-      result.id,
-      [
-        {
-          fieldName: "coverImage",
-          value: result.coverImage,
-          usageType: "BANNER",
-          isPrimary: true,
-        },
-      ],
-      actorId
-    );
+    const result = await galleryRepository.hardDelete(id);
     await bumpPublicCacheVersion("galleries");
     return result;
   },

@@ -9,13 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { Switch } from "@/components/ui/switch";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
@@ -66,7 +60,7 @@ export function TeamMemberForm({
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="mx-auto max-w-3xl space-y-6">
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -77,22 +71,7 @@ export function TeamMemberForm({
                 control={control}
                 name="teamId"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue placeholder={"Select Category"} />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      {teams.map((team) => (
-                        <SelectItem
-                          key={team.id}
-                          value={team.id}
-                          className="cursor-pointer rounded-lg"
-                        >
-                          {team.title}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={teams.map((team) => ({ label: team.title, value: team.id }))} placeholder={"Select Category"} />
                 )}
               />
               {errors.teamId && (
@@ -107,22 +86,7 @@ export function TeamMemberForm({
                 control={control}
                 name="userId"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue placeholder={"Select Category"} />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 max-h-60 rounded-xl border shadow-md backdrop-blur-sm">
-                      {users.map((user) => (
-                        <SelectItem
-                          key={user.id}
-                          value={user.id}
-                          className="cursor-pointer rounded-lg"
-                        >
-                          {userLabel(user)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={users.map((user) => ({ label: userLabel(user), value: user.id }))} placeholder={"Select Category"} />
                 )}
               />
               {errors.userId && (
@@ -140,21 +104,10 @@ export function TeamMemberForm({
                 control={control}
                 name="role"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      {TEAM_MEMBER_ROLES.map((role) => (
-                        <SelectItem key={role} value={role} className="cursor-pointer rounded-lg">
-                          {role
-                            .split("_")
-                            .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
-                            .join(" ")}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={TEAM_MEMBER_ROLES.map((role) => ({
+                    label: role.split("_").map((word) => word.charAt(0) + word.slice(1).toLowerCase()).join(" "),
+                    value: role,
+                  }))} />
                 )}
               />
               {errors.role && (
@@ -176,7 +129,7 @@ export function TeamMemberForm({
             </div>
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isVisible"
@@ -208,12 +161,12 @@ export function TeamMemberForm({
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>

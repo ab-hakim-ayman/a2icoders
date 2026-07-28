@@ -7,6 +7,8 @@ export { FeatureBanner } from "./FeatureBanner";
 export { Footer } from "./Footer";
 export { Loader } from "./Loader";
 export { Header } from "./Header";
+export { AdminSidebar } from "./AdminSidebar";
+export { AdminHeader } from "./AdminHeader";
 export { Pagination } from "./Pagination";
 export { PreviewSectionHeader } from "./PreviewSectionHeader";
 export { RecordMetadataCard } from "./RecordMetadataCard";

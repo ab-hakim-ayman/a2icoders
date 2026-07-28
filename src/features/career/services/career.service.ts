@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import {
   CreateCareerSchema,
   UpdateCareerSchema,
@@ -13,7 +13,13 @@ import {
 } from "../schemas/career.schema";
 import { careerRepository } from "../repositories/career.repository";
 import { jobApplicationRepository } from "../repositories/job-application.repository";
-import { CreateCareerPayload, UpdateCareerPayload, CareerQueryValidated, CreateJobApplicationPayload, UpdateJobApplicationPayload } from "../types/career.types";
+import {
+  CreateCareerPayload,
+  UpdateCareerPayload,
+  CareerQueryValidated,
+  CreateJobApplicationPayload,
+  UpdateJobApplicationPayload,
+} from "../types/career.types";
 
 export const careerService = {
   async getAll(params: CareerQueryValidated) {
@@ -109,11 +115,7 @@ export const careerService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await careerRepository.findById(id);
     if (!existing) throw AppError.notFound("Career not found");
-    const result = await careerRepository.update(id, {
-      status: "ARCHIVED",
-      archivedAt: new Date(),
-      ...(actorId ? { updatedBy: { connect: { id: actorId } } } : {}),
-    } as any);
+    const result = await careerRepository.hardDelete(id);
     await bumpPublicCacheVersion("careers");
     return result;
   },

@@ -2,6 +2,7 @@ import prisma from "@/core/server/prisma";
 import { Prisma } from "@prisma/client";
 import type { MediaEntityType, MediaUsageType } from "@/shared/types";
 import type { MediaAttachmentCreateInput, MediaQueryValidated } from "../types/media.types";
+import { deleteCloudinaryAsset } from "@/core/server/media";
 const auditUserSelect = {
   id: true,
   email: true,
@@ -194,5 +195,17 @@ export const mediaRepository = {
       where: { id: attachmentId },
       select: attachmentSelect,
     });
+  },
+  async delete(id: string) {
+    const media = await prisma.media.findUnique({ where: { id } });
+    if (!media) return { deleted: false };
+    try {
+      await deleteCloudinaryAsset(
+        media.providerAssetId,
+        media.resourceType as "IMAGE" | "VIDEO" | "AUDIO" | "DOCUMENT" | "OTHER"
+      );
+    } catch {}
+    await prisma.media.delete({ where: { id } });
+    return { deleted: true };
   },
 };

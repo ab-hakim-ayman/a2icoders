@@ -21,17 +21,19 @@ type FeatureBannerStat = {
   tone?: string;
 };
 
+// 🎯 ফিক্সড h-[440px] সরিয়ে min-h ফ্লুইড হাইট সেট করা হলো
 const bannerVariants = cva(
   "relative isolate flex w-full items-center overflow-hidden transition-all duration-300",
   {
     variants: {
       variant: {
-        classic: "h-[440px] bg-foreground text-background md:h-[480px]",
-        glassmorphic: "h-[440px] bg-foreground/40 text-background backdrop-blur-md md:h-[480px]",
+        classic: "min-h-80 sm:min-h-96 bg-foreground text-background",
+        glassmorphic:
+          "min-h-80 sm:min-h-96 bg-foreground/40 text-background backdrop-blur-md",
         brutalist:
-          "my-4 h-[440px] border-4 border-border-strong bg-muted shadow-brand md:h-[480px] text-foreground",
-        "gradient-glow": "h-[460px] bg-foreground text-background md:h-[500px]",
-        minimal: "bg-background border-border/70 h-[290px] border-b text-foreground",
+          "my-4 min-h-80 sm:min-h-96 border-4 border-border-strong bg-muted shadow-brand text-foreground",
+        "gradient-glow": "min-h-80 sm:min-h-96 bg-foreground text-background",
+        minimal: "bg-background border-border min-h-52 sm:min-h-64 border-b text-foreground",
       },
     },
     defaultVariants: {
@@ -135,9 +137,8 @@ export function FeatureBanner({
             fill
             priority={imagePriority}
             sizes="100vw"
-            className={`object-cover transition-all duration-500 select-none ${
-              isBrutalist ? "contrast-[1.1] grayscale" : "brightness-100"
-            }`}
+            className={`object-cover transition-all duration-500 select-none ${isBrutalist ? "contrast-[1.1] grayscale" : "brightness-100"
+              }`}
             style={{ objectPosition: imagePosition }}
           />
           {!isBrutalist && <div className={overlayVariants({ variant })} />}
@@ -153,9 +154,8 @@ export function FeatureBanner({
             muted
             loop
             playsInline
-            className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 select-none ${
-              isBrutalist ? "contrast-[1.1] grayscale" : "brightness-100"
-            }`}
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 select-none ${isBrutalist ? "contrast-[1.1] grayscale" : "brightness-100"
+              }`}
             style={{ objectPosition: imagePosition }}
           />
           {!isBrutalist && <div className={overlayVariants({ variant })} />}
@@ -171,23 +171,22 @@ export function FeatureBanner({
         </div>
       )}
 
-      <div className="relative z-10 container-custom py-10 md:py-14 xl:py-16 3xl:py-20 5xl:py-24">
+      {/* 🎯 কন্টেন্ট প্যাডিং সুষম ও ব্যালেন্সড করা হলো */}
+      <div className="relative z-10 container-custom w-full py-12 sm:py-16 lg:py-20">
         <ScrollReveal className="w-full">
           <div
-            className={`flex w-full max-w-3xl flex-col gap-4 ${
-              isBrutalist || isGlass ? "items-start text-left" : "mx-auto items-center text-center"
-            }`}
+            className={`flex w-full max-w-3xl flex-col gap-4 ${isBrutalist || isGlass ? "items-start text-left" : "mx-auto items-center text-center"
+              }`}
           >
             <div
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] uppercase shadow-xs select-none ${
-                isMinimal
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-xs font-bold tracking-[0.2em] uppercase shadow-xs select-none ${isMinimal
                   ? "border-primary/20 bg-primary/5 text-primary"
                   : isBrutalist
                     ? "text-foreground border-border-strong bg-warning rounded-none border-2 shadow-md"
                     : isGlass
-                      ? "bg-card/10 text-foreground border-border/40 backdrop-blur-md"
+                      ? "bg-card/10 text-foreground border-border backdrop-blur-md"
                       : "bg-card/5 text-muted-foreground border-border/20"
-              }`}
+                }`}
             >
               {icon ? (
                 <span className="text-primary flex h-3.5 w-3.5 items-center justify-center">
@@ -202,26 +201,24 @@ export function FeatureBanner({
             <h1 className={titleVariants({ variant })}>{title}</h1>
 
             <p
-              className={`text-sm leading-relaxed sm:text-base ${
-                isMinimal
+              className={`text-sm leading-relaxed sm:text-base ${isMinimal
                   ? "text-muted-foreground/90 font-medium"
                   : isBrutalist
                     ? "text-foreground font-mono"
                     : "text-primary-foreground/90 font-normal"
-              }`}
+                }`}
             >
               {description}
             </p>
 
             {supportingCopy ? (
               <p
-                className={`text-xs leading-relaxed sm:text-sm ${
-                  isMinimal
+                className={`text-xs leading-relaxed sm:text-sm ${isMinimal
                     ? "text-muted-foreground/80 font-medium"
                     : isBrutalist
                       ? "text-foreground font-mono"
                       : "text-primary-foreground/80"
-                }`}
+                  }`}
               >
                 {supportingCopy}
               </p>
@@ -229,23 +226,20 @@ export function FeatureBanner({
 
             {stats.length > 0 && !isMinimal && (
               <div
-                className={`flex flex-wrap gap-x-8 gap-y-3 pt-3 ${
-                  isBrutalist || isGlass ? "justify-start" : "justify-center"
-                }`}
+                className={`flex flex-wrap gap-x-8 gap-y-3 pt-3 ${isBrutalist || isGlass ? "justify-start" : "justify-center"
+                  }`}
               >
                 {stats.slice(0, 4).map((stat) => (
                   <div key={`${stat.label}-${stat.value}`} className="flex flex-col">
                     <span
-                      className={`text-xl font-black tracking-tight sm:text-2xl ${
-                        isBrutalist ? "text-foreground font-mono" : "text-primary-foreground"
-                      }`}
+                      className={`text-xl font-black tracking-tight sm:text-2xl ${isBrutalist ? "text-foreground font-mono" : "text-primary-foreground"
+                        }`}
                     >
                       {stat.value}
                     </span>
                     <span
-                      className={`text-[10px] font-semibold tracking-[0.18em] uppercase ${
-                        isBrutalist ? "text-foreground" : "text-primary-foreground/70"
-                      }`}
+                      className={`text-xs font-semibold tracking-[0.18em] uppercase ${isBrutalist ? "text-foreground" : "text-primary-foreground/70"
+                        }`}
                     >
                       {stat.label}
                     </span>
@@ -256,19 +250,17 @@ export function FeatureBanner({
 
             {chips.length > 0 && !isMinimal && (
               <div
-                className={`flex flex-wrap gap-2 pt-2 ${
-                  isBrutalist || isGlass ? "justify-start" : "justify-center"
-                }`}
+                className={`flex flex-wrap gap-2 pt-2 ${isBrutalist || isGlass ? "justify-start" : "justify-center"
+                  }`}
               >
                 {chips.slice(0, 5).map((chip) => (
                   <Badge
                     key={chip}
                     variant={isBrutalist ? "default" : "outline"}
-                    className={`px-3.5 py-0.5 text-xs font-medium transition-all duration-200 hover:cursor-pointer ${
-                      isBrutalist
+                    className={`px-4 py-0.5 text-xs font-medium transition-all duration-200 hover:cursor-pointer ${isBrutalist
                         ? "bg-card text-foreground hover:bg-muted border-border-strong rounded-none border-2 shadow-md"
                         : "bg-card/5 text-foreground hover:bg-card/15 border-border/20 rounded-full backdrop-blur-xs"
-                    }`}
+                      }`}
                   >
                     {chip}
                   </Badge>
@@ -278,9 +270,8 @@ export function FeatureBanner({
 
             {actions.length > 0 && (
               <div
-                className={`flex w-full flex-wrap gap-3 pt-3 ${
-                  isBrutalist || isGlass ? "justify-start" : "justify-center"
-                }`}
+                className={`flex w-full flex-wrap gap-3 pt-3 ${isBrutalist || isGlass ? "justify-start" : "justify-center"
+                  }`}
               >
                 {actions.slice(0, 2).map((action) => {
                   const isPrimary = action.variant !== "secondary";
@@ -288,13 +279,12 @@ export function FeatureBanner({
                     <Button
                       key={`${action.label}-${action.href}`}
                       onClick={() => handleNavigation(action.href)}
-                      className={`h-11 rounded-md px-6 text-xs font-bold tracking-wider uppercase transition-all duration-200 hover:-translate-y-0.5 hover:cursor-pointer ${
-                        isBrutalist
+                      className={`h-11 rounded-md px-6 text-xs font-bold tracking-wider uppercase transition-all duration-200 hover:-translate-y-0.5 hover:cursor-pointer ${isBrutalist
                           ? "shadow-brand border-border-strong bg-info hover:bg-info/80 text-foreground rounded-none border-2 font-mono"
                           : isPrimary
                             ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
-                            : "bg-card/5 text-primary-foreground hover:bg-card/15 border-border/40"
-                      }`}
+                            : "bg-card/5 text-primary-foreground hover:bg-card/15 border-border"
+                        }`}
                     >
                       <span>{action.label}</span>
                       {action.icon ? (

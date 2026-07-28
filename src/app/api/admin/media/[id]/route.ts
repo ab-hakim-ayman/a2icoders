@@ -33,6 +33,6 @@ export async function DELETE(
     const { id } = await params;
     const actor = (await getCurrentUser(request))!;
     await mediaService.delete(id, actor.id);
-    return ApiResponse.noContent("Media archived");
+    return ApiResponse.noContent("Media deleted");
   });
 }

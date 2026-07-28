@@ -58,7 +58,7 @@ export const FeatureGridBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="group border-border/40 bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
+          className="group border-border bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md 3xl:my-10 5xl:my-12 3xl:p-8 5xl:p-10 md:p-8"
         >
           <button
             type="button"
@@ -74,7 +74,7 @@ export const FeatureGridBlock = createReactBlockSpec(
             <Trash2 className="h-5 w-5" />
           </button>
 
-          <div className="border-border/30 text-muted-foreground mb-8 flex items-center gap-2 border-b pb-3">
+          <div className="border-border text-muted-foreground mb-8 flex items-center gap-2 border-b pb-3">
             <Grid className="h-5 w-5" />
             <span className="text-sm font-semibold">
               <I18n>Feature Grid (Max 6)</I18n>
@@ -85,7 +85,7 @@ export const FeatureGridBlock = createReactBlockSpec(
             {features.map((feature, idx) => (
               <div
                 key={idx}
-                className="group/feature border-border/30 bg-background/50 hover:border-border/60 hover:bg-background relative flex flex-col gap-4 rounded-none sm:rounded-lg border p-5 transition-all duration-300 hover:shadow-xs md:p-6"
+                className="group/feature border-border bg-background/50 hover:border-border hover:bg-background relative flex flex-col gap-4 rounded-none sm:rounded-lg border p-6 transition-all duration-300 hover:shadow-xs md:p-6"
               >
                 <div className="mb-2 w-full" onMouseDown={(e) => e.stopPropagation()}>
                   <MediaUploader
@@ -127,7 +127,7 @@ export const FeatureGridBlock = createReactBlockSpec(
               <button
                 type="button"
                 onClick={addFeature}
-                className="border-border/50 text-muted-foreground hover:bg-muted/30 hover:border-border hover:text-foreground flex h-full min-h-[220px] cursor-pointer flex-col items-center justify-center gap-3 rounded-none sm:rounded-xl border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
+                className="border-border text-muted-foreground hover:bg-muted/30 hover:border-border hover:text-foreground flex h-full min-h-[220px] cursor-pointer flex-col items-center justify-center gap-3 rounded-none sm:rounded-xl border border-dashed bg-transparent p-4 text-sm font-medium transition-all"
               >
                 <Plus className="h-6 w-6" /> <I18n>Add Feature</I18n>
               </button>

@@ -34,13 +34,11 @@ export interface Category {
   updatedById: string | null;
   createdBy?: AuditUserSummary | null;
   updatedBy?: AuditUserSummary | null;
-  _count?: {
-    blogs: number;
-    projects: number;
-    services: number;
-    caseStudies: number;
-    technologies: number;
-    skills: number;
-    faqs: number;
-  };
+  blogs?: Array<{ id: string; title: string; slug: string }>;
+  projects?: Array<{ id: string; title: string; slug: string }>;
+  services?: Array<{ id: string; title: string; slug: string }>;
+  caseStudies?: Array<{ id: string; title: string; slug: string }>;
+  technologies?: Array<{ id: string; title: string }>;
+  skills?: Array<{ id: string; title: string }>;
+  faqs?: Array<{ id: string; title: string; slug: string }>;
 }

@@ -10,13 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import I18n from "@/shared/components/I18n";
 import { Partner, CreatePartnerPayload } from "../types/partner.types";
 
@@ -76,25 +70,12 @@ export function PartnerForm({ initialData, onSubmit, isSubmitting = false }: Par
                 control={control}
                 name="type"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border bg-input h-11 rounded-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border bg-popover rounded-lg border shadow-md">
-                      <SelectItem value="TECHNOLOGY" className="cursor-pointer rounded-sm">
-                        <I18n>Technology</I18n>
-                      </SelectItem>
-                      <SelectItem value="RESELLER" className="cursor-pointer rounded-sm">
-                        <I18n>Reseller</I18n>
-                      </SelectItem>
-                      <SelectItem value="ALLIANCE" className="cursor-pointer rounded-sm">
-                        <I18n>Alliance</I18n>
-                      </SelectItem>
-                      <SelectItem value="AFFILIATE" className="cursor-pointer rounded-sm">
-                        <I18n>Affiliate</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Technology", value: "TECHNOLOGY" },
+                    { label: "Reseller", value: "RESELLER" },
+                    { label: "Alliance", value: "ALLIANCE" },
+                    { label: "Affiliate", value: "AFFILIATE" },
+                  ]} />
                 )}
               />
               {errors.type && (
@@ -183,22 +164,11 @@ export function PartnerForm({ initialData, onSubmit, isSubmitting = false }: Par
               control={control}
               name="status"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="border-border bg-input h-11 rounded-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="border-border bg-popover rounded-lg border shadow-md">
-                    <SelectItem value="DRAFT" className="cursor-pointer rounded-sm">
-                      <I18n>Draft</I18n>
-                    </SelectItem>
-                    <SelectItem value="PUBLISHED" className="cursor-pointer rounded-sm">
-                      <I18n>Published</I18n>
-                    </SelectItem>
-                    <SelectItem value="ARCHIVED" className="cursor-pointer rounded-sm">
-                      <I18n>Archived</I18n>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
               )}
             />
             {errors.status && (

@@ -1,5 +1,6 @@
 import prisma from "@/core/server/prisma";
 import { Prisma } from "@prisma/client";
+import { cleanupMediaAttachmentsForEntity } from "@/shared/utils/media-cleanup";
 import { TechnologyQueryValidated } from "../types/technology.types";
 
 const technologyInclude = {
@@ -74,6 +75,12 @@ export const technologyRepository = {
     return prisma.technology.update({
       where: { id },
       data: { status: "ARCHIVED", archivedAt: new Date() },
+    });
+  },
+  async hardDelete(id: string) {
+    return prisma.$transaction(async (tx) => {
+      await cleanupMediaAttachmentsForEntity(tx, "technology", id);
+      return tx.technology.delete({ where: { id } });
     });
   },
 };

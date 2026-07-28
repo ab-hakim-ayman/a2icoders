@@ -19,7 +19,7 @@ export default function CreateMediaPage() {
   };
 
   return (
-    <div className="ui-admin-page ui-reveal-up">
+    <div className=" ui-reveal-up">
       <div className="ui-admin-container">
         <AdminPageHeader
           eyebrow={<I18n>Eyebrow</I18n>}
@@ -28,7 +28,7 @@ export default function CreateMediaPage() {
           actions={
             <Link
               href="/admin/media"
-              className="border-border/70 bg-surface-elevated text-foreground hover:border-border-strong ui-card-hover inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold shadow-sm disabled:pointer-events-none disabled:opacity-50"
+              className="border-border bg-surface-elevated text-foreground hover:border-border-strong ui-card-hover inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold shadow-sm disabled:pointer-events-none disabled:opacity-50"
             >
               <ArrowLeft className="h-4 w-4" />
               <>
@@ -57,7 +57,7 @@ export default function CreateMediaPage() {
                 </p>
               </div>
             </div>
-            <div className="border-border/80 bg-muted/70 text-muted-foreground /70 mt-6 rounded-none sm:rounded-xl border p-4 text-sm">
+            <div className="border-border bg-muted/70 text-muted-foreground /70 mt-6 rounded-none sm:rounded-xl border p-4 text-sm">
               <>
                 <I18n>Multiple Files Note</I18n>
               </>

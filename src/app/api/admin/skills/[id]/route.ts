@@ -34,6 +34,6 @@ export async function DELETE(
     const { id } = await params;
     const actor = await getCurrentUser(request);
     await skillService.delete(id, actor?.id ?? null);
-    return ApiResponse.noContent("Skill archived");
+    return ApiResponse.noContent("Skill deleted");
   });
 }

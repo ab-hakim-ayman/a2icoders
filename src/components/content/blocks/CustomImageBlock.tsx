@@ -61,7 +61,7 @@ export const CustomImageBlock = createReactBlockSpec(
           <img
             src={props.block.props.url}
             alt={props.block.props.alt || ""}
-            className="bg-muted border-border/40 max-h-[700px] w-full rounded-xl border object-contain shadow-xs transition-all duration-300 group-hover:shadow-md"
+            className="bg-muted border-border max-h-[700px] w-full rounded-xl border object-contain shadow-xs transition-all duration-300 group-hover:shadow-md"
           />
 
           {props.block.props.caption && !isEditingMeta && (
@@ -74,7 +74,7 @@ export const CustomImageBlock = createReactBlockSpec(
           <div
             className={`absolute top-4 right-4 z-10 flex flex-col gap-2 transition-all duration-200 ${showToolbar ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
           >
-            <div className="bg-background/90 border-border/50 flex items-center gap-1 rounded-none sm:rounded-lg border p-1.5 shadow-lg backdrop-blur-md">
+            <div className="bg-background/90 border-border flex items-center gap-1 rounded-none sm:rounded-lg border p-1.5 shadow-lg backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => {
@@ -116,7 +116,7 @@ export const CustomImageBlock = createReactBlockSpec(
 
             {}
             {isEditingMeta && (
-              <div           className="bg-background/90 border-border/50 flex w-80 flex-col gap-4 rounded-none sm:rounded-lg border p-5 shadow-xl backdrop-blur-md">
+              <div           className="bg-background/90 border-border flex w-80 flex-col gap-4 rounded-none sm:rounded-lg border p-6 shadow-xl backdrop-blur-md">
                 <div>
                   <label className="text-muted-foreground mb-1 block text-xs font-semibold">
                     <I18n>Alt Text (SEO)</I18n>
@@ -125,7 +125,7 @@ export const CustomImageBlock = createReactBlockSpec(
                     type="text"
                     value={props.block.props.alt}
                     onChange={(e) => updateProp("alt", e.target.value)}
-                    className="border-border/50 bg-background/50 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-2.5 text-sm outline-hidden transition-all focus:ring-1"
+                    className="border-border bg-background/50 focus:border-primary/50 focus:ring-primary/20 w-full rounded-lg border px-4 py-3 text-sm outline-hidden transition-all focus:ring-1"
                     placeholder="Describe the image..."
                   />
                 </div>
@@ -136,7 +136,7 @@ export const CustomImageBlock = createReactBlockSpec(
                   <textarea
                     value={props.block.props.caption}
                     onChange={(e) => updateProp("caption", e.target.value)}
-                    className="border-border/50 bg-background/50 focus:border-primary/50 focus:ring-primary/20 min-h-[80px] w-full resize-none rounded-lg border px-4 py-2.5 text-sm outline-hidden transition-all focus:ring-1"
+                    className="border-border bg-background/50 focus:border-primary/50 focus:ring-primary/20 min-h-[80px] w-full resize-none rounded-lg border px-4 py-3 text-sm outline-hidden transition-all focus:ring-1"
                     placeholder="Visible caption below image..."
                   />
                 </div>
@@ -144,7 +144,7 @@ export const CustomImageBlock = createReactBlockSpec(
                   <button
                     type="button"
                     onClick={() => setIsEditingMeta(false)}
-                    className="bg-primary text-on-primary hover:bg-primary/90 inline-flex cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
+                    className="bg-primary text-on-primary hover:bg-primary/90 inline-flex cursor-pointer items-center gap-1 rounded-md px-3 py-2 text-xs font-medium transition-colors"
                   >
                     <Check className="h-3 w-3" /> <I18n>Done</I18n>
                   </button>

@@ -165,11 +165,11 @@ export async function AboutPreviewSection() {
   const collageImages: GalleryImage[] = [
     ...(about.heroImage
       ? [
-          {
-            src: about.heroImage,
-            alt: about.title,
-          },
-        ]
+        {
+          src: about.heroImage,
+          alt: about.title,
+        },
+      ]
       : []),
     ...eventImages,
   ];
@@ -190,10 +190,11 @@ export async function AboutPreviewSection() {
   ].filter((item) => item.value);
 
   return (
-    <section className="bg-background relative w-full overflow-hidden py-10 sm:py-16 lg:py-20 3xl:py-32 5xl:py-40">
+    // 🎯 Section Padding Standardized to py-12 sm:py-16 lg:py-24
+    <section className="bg-background relative w-full overflow-hidden py-12 sm:py-16 lg:py-24">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="bg-primary/10 absolute top-28 -left-32 h-72 w-72 blur-3xl" />
-        <div className="bg-primary/5 absolute right-0 -bottom-28 h-96 w-96 blur-3xl" />
+        <div className="bg-primary/10 absolute top-20 -left-20 h-72 w-72 blur-3xl" />
+        <div className="bg-primary/5 absolute right-0 bottom-0 h-80 w-80 blur-3xl" />
       </div>
 
       <div className="container-custom">
@@ -205,15 +206,14 @@ export async function AboutPreviewSection() {
           ctaLabel="Discover Our Story"
         />
 
+        {/* 🎯 Balanced Grid Margin: mt-8 lg:mt-12 */}
         <div className="border-border mt-8 grid border lg:mt-12 lg:grid-cols-12 3xl:grid-cols-8 5xl:grid-cols-8">
-          {}
           <div className="border-border bg-border border-b lg:col-span-5 lg:border-r lg:border-b-0">
             <div
               className={`grid h-full gap-px ${contentBlocks.length > 1 ? "sm:grid-cols-2" : ""}`}
             >
               {contentBlocks.map((item, index) => {
                 const Icon = item.icon;
-
                 const isApproachWide = contentBlocks.length === 3 && index === 0;
 
                 return (
@@ -221,18 +221,19 @@ export async function AboutPreviewSection() {
                     key={item.key}
                     className={`${isApproachWide ? "sm:col-span-2" : ""} bg-card h-full`}
                   >
-                    <article className="group hover:bg-primary relative flex h-full flex-col justify-center overflow-hidden p-7 transition duration-300 sm:p-9">
-                      <div className="flex items-center gap-4">
-                        <div className="text-primary group-hover:text-primary-foreground relative flex h-12 w-12 items-center justify-center transition-transform duration-500 group-hover:scale-110">
-                          <Icon className="h-6 w-6" />
+                    {/* 🎯 Article Padding Adjusted to p-6 sm:p-8 */}
+                    <article className="group hover:bg-primary relative flex h-full flex-col justify-center overflow-hidden p-6 transition duration-300 sm:p-8">
+                      <div className="flex items-center gap-3.5">
+                        <div className="text-primary group-hover:text-primary-foreground relative flex h-10 w-10 items-center justify-center transition-transform duration-500 group-hover:scale-110">
+                          <Icon className="h-5 w-5" />
                         </div>
-                        <p className="text-primary/80 group-hover:text-primary-foreground/80 text-[10px] font-bold tracking-[0.2em] uppercase transition-colors duration-300">
+                        <p className="text-primary/80 group-hover:text-primary-foreground/80 text-xs font-bold tracking-widest uppercase transition-colors duration-300">
                           {item.title}
                         </p>
                       </div>
 
-                      <div className="mt-6">
-                        <p className="text-muted-foreground group-hover:text-primary-foreground/90 text-base leading-relaxed transition-colors duration-300 sm:text-lg">
+                      <div className="mt-4">
+                        <p className="text-muted-foreground group-hover:text-primary-foreground/90 text-base leading-relaxed transition-colors duration-300">
                           {item.value}
                         </p>
                       </div>
@@ -243,9 +244,8 @@ export async function AboutPreviewSection() {
             </div>
           </div>
 
-          {}
           <ScrollReveal className="lg:col-span-7">
-            <div className="bg-border grid min-h-[540px] grid-cols-12 grid-rows-6 gap-px sm:min-h-[620px]">
+            <div className="bg-border grid min-h-[480px] grid-cols-12 grid-rows-6 gap-px sm:min-h-[560px]">
               {primaryImage ? (
                 <div className="group bg-surface-elevated relative col-span-8 row-span-4 overflow-hidden">
                   <Image
@@ -259,12 +259,13 @@ export async function AboutPreviewSection() {
 
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
 
-                  <div className="absolute bottom-0 left-0 p-5 sm:p-7">
-                    <p className="text-background/80 text-[10px] font-bold tracking-[0.2em] uppercase">
+                  {/* 🎯 Photo Overlay Padding: p-5 sm:p-6 */}
+                  <div className="absolute bottom-0 left-0 p-5 sm:p-6">
+                    <p className="text-background/80 text-xs font-bold tracking-widest uppercase">
                       <I18n>Our Story</I18n>
                     </p>
 
-                    <p className="text-background mt-2 max-w-sm text-lg leading-7 font-bold sm:text-xl">
+                    <p className="text-background mt-1.5 max-w-sm text-base leading-6 font-bold sm:text-lg">
                       <I18n>People, ideas, and technology united for progress.</I18n>
                     </p>
                   </div>
@@ -285,7 +286,7 @@ export async function AboutPreviewSection() {
 
                   <div className="bg-foreground/15 absolute inset-0 transition group-hover:bg-transparent" />
 
-                  <div className="bg-card text-foreground absolute bottom-3 left-3 px-3 py-2 text-[10px] font-bold tracking-[0.16em] uppercase backdrop-blur-xs">
+                  <div className="bg-card text-foreground absolute bottom-3 left-3 px-2.5 py-1.5 text-xs font-bold tracking-wider uppercase backdrop-blur-xs">
                     <I18n>Moments</I18n>
                   </div>
                 </div>
@@ -307,12 +308,13 @@ export async function AboutPreviewSection() {
                 <div className="bg-card col-span-4 row-span-2" />
               )}
 
+              {/* 🎯 Primary Card Inner Padding: p-5 sm:p-6 */}
               <div className="bg-primary text-primary-foreground col-span-4 row-span-2 flex flex-col justify-between p-5 sm:p-6">
-                <p className="text-primary-foreground/75 text-[10px] font-bold tracking-[0.18em] uppercase">
+                <p className="text-primary-foreground/75 text-xs font-bold tracking-widest uppercase">
                   <I18n>Built Together</I18n>
                 </p>
 
-                <p className="max-w-44 text-lg leading-7 font-bold">
+                <p className="max-w-44 text-base leading-6 font-bold sm:text-lg">
                   <I18n>Every milestone begins with a shared ambition.</I18n>
                 </p>
               </div>
@@ -332,7 +334,7 @@ export async function AboutPreviewSection() {
               )}
 
               <div className="bg-card col-span-4 row-span-2 flex items-end p-5 sm:p-6">
-                <p className="text-foreground text-sm leading-6 font-semibold">
+                <p className="text-foreground text-xs leading-5 font-semibold sm:text-sm">
                   <I18n>From vision to measurable digital impact.</I18n>
                 </p>
               </div>
@@ -340,37 +342,34 @@ export async function AboutPreviewSection() {
           </ScrollReveal>
         </div>
 
-        {}
+        {/* 🎯 Explore Cards Grid Top Margin: mt-8 lg:mt-10 */}
         <ScrollReveal className="mt-8 lg:mt-10">
-          <div className="border-border bg-border grid gap-px border sm:grid-cols-2 lg:grid-cols-12 lg:grid-rows-[190px_190px] 3xl:grid-cols-8 5xl:grid-cols-8">
-            {exploreItems.map((item, index) => {
+          <div className="border-border bg-border grid gap-px border sm:grid-cols-2 lg:grid-cols-12 lg:grid-rows-[170px_170px] 3xl:grid-cols-8 5xl:grid-cols-8">
+            {exploreItems.map((item) => {
               const Icon = item.icon;
-              const isMainCard = index === 0;
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group bg-card hover:bg-primary relative flex min-h-[190px] cursor-pointer flex-col justify-between overflow-hidden p-6 transition duration-300 ${item.layout}`}
+                  className={`group bg-card hover:bg-primary relative flex min-h-[170px] cursor-pointer flex-col justify-between overflow-hidden p-5 sm:p-6 transition duration-300 ${item.layout}`}
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div
-                      className="text-primary group-hover:text-primary-foreground relative flex h-11 w-11 items-center justify-center transition-transform duration-500 group-hover:scale-110"
-                    >
-                      <Icon className="h-6 w-6" />
+                    <div className="text-primary group-hover:text-primary-foreground relative flex h-10 w-10 items-center justify-center transition-transform duration-500 group-hover:scale-110">
+                      <Icon className="h-5 w-5" />
                     </div>
 
-                    <div className="border-border bg-surface-elevated text-foreground group-hover:border-primary-foreground/20 group-hover:bg-primary-foreground/15 group-hover:text-primary-foreground flex h-10 items-center rounded-full border px-3.5 text-xs font-bold transition">
+                    <div className="border-border bg-surface-elevated text-foreground group-hover:border-primary-foreground/20 group-hover:bg-primary-foreground/15 group-hover:text-primary-foreground flex h-9 items-center rounded-full border px-3 text-xs font-bold transition">
                       {item.count}
                     </div>
                   </div>
 
-                  <div className="mt-8">
-                    <p className="text-foreground group-hover:text-primary-foreground text-lg font-bold transition">
+                  <div className="mt-4">
+                    <p className="text-foreground group-hover:text-primary-foreground text-base font-bold transition">
                       {item.title}
                     </p>
 
-                    <p className="text-muted-foreground group-hover:text-primary-foreground/75 mt-2 max-w-sm text-sm leading-6 transition">
+                    <p className="text-muted-foreground group-hover:text-primary-foreground/75 mt-1 max-w-sm text-xs leading-5 transition">
                       {item.description}
                     </p>
                   </div>

@@ -76,6 +76,7 @@ export const faqRepository = {
       },
       orderBy: { order: "asc" },
       take: limit,
+      include: faqInclude,
     });
   },
 
@@ -92,5 +93,8 @@ export const faqRepository = {
       where: { id },
       data: { status: "ARCHIVED", archivedAt: new Date() },
     });
+  },
+  async hardDelete(id: string) {
+    return prisma.faq.delete({ where: { id } });
   },
 };

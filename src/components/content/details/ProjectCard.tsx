@@ -42,7 +42,7 @@ export function ProjectCard({ project, showImage = false }: ProjectCardProps) {
       )}
       <div className="flex flex-1 flex-col p-6">
         {project.isFeatured && (
-          <span className="bg-primary/10 text-primary mb-4 inline-block self-start rounded-full px-3 py-1 text-[10px] font-semibold tracking-wider uppercase">
+          <span className="bg-primary/10 text-primary mb-4 inline-block self-start rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase">
             <I18n>Featured</I18n>
           </span>
         )}
@@ -60,7 +60,7 @@ export function ProjectCard({ project, showImage = false }: ProjectCardProps) {
             {project.technologies.slice(0, 4).map((tech) => (
               <span
                 key={tech.title}
-                className="bg-muted text-muted-foreground inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                className="bg-muted text-muted-foreground inline-flex items-center rounded-full px-3 py-0.5 text-xs font-medium"
               >
                 {tech.title}
               </span>

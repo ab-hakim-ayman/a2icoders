@@ -125,7 +125,7 @@
     }
   }
 
-  /* 🔗 F. শ্যাডসিএন অফিশিয়াল কোর কালার রেজিস্ট্রি (১৯টি টোকেন) */
+  /* 🔗 F. শ্যাডসিএন অফিশিয়াল কোর কালার রেজিস্ট্রি (১৯টি টোকেন) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -147,14 +147,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* 📊 G. শ্যাডসিএন অফিশিয়াল চার্ট কালার রেজিস্ট্রি */
+  /* 📊 G. শ্যাডসিএন অফিশিয়াল চার্ট কালার রেজিস্ট্রি */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* ⚙️ H. শ্যাডসিএন অফিশিয়াল সাইডবার কালার রেজিস্ট্রি */
+  /* ⚙️ H. শ্যাডসিএন অফিশিয়াল সাইডবার কালার রেজিস্ট্রি */
   --color-sidebar-background: var(--sidebar-background);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -199,60 +199,37 @@
 
 @layer base {
   :root {
-    /* 🎨 ONE HUE TO RULE THEM ALL */
     --hue: 250;
     --radius: 0.5rem;
 
-    /* 🔳 Core Canvas & Surfaces (1:1.15 Contrast Layering) */
     --background: oklch(0.96 0.005 var(--hue));
-    /* হালকা অফ-হোয়াইট */
     --foreground: oklch(0.14 0.015 var(--hue));
-    /* ΔL = 0.82 (Passes 4.5:1) */
-    --card: oklch(1.0 0 0);
-    /* খাঁটি সাদা কার্ড */
+    --card: oklch(1 0 0);
     --card-foreground: oklch(0.14 0.015 var(--hue));
-    /* ΔL = 0.86 (Passes 4.5:1) */
-    --popover: oklch(1.0 0 0);
+    --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.14 0.015 var(--hue));
 
-    /* 🎯 Actions & Brand (4.5:1+ Text to Surface Contrast) */
     --primary: oklch(0.48 0.12 var(--hue));
-    /* ব্র্যান্ড কালার */
     --primary-foreground: oklch(0.98 0.005 var(--hue));
-    /* ΔL = 0.50 (Passes 4.5:1) */
     --secondary: oklch(0.92 0.015 var(--hue));
-    /* সেকেন্ডারি বাটনও মেইন থিমের হালকা শেড */
     --secondary-foreground: oklch(0.14 0.015 var(--hue));
-    /* ΔL = 0.78 (Passes 4.5:1) */
 
-    /* ⚙️ UI Structural Lines & States */
     --muted: oklch(0.94 0.01 var(--hue));
-    /* হালকা মিউটেড সারফেস */
     --muted-foreground: oklch(0.42 0.015 var(--hue));
-    /* ΔL = 0.52 (ডেসক্রিপশন টেক্সট পাস) */
     --accent: oklch(0.92 0.01 var(--hue));
-    /* হভার স্টেট */
     --accent-foreground: oklch(0.14 0.015 var(--hue));
-    /* ΔL = 0.78 (Passes 4.5:1) */
     --border: oklch(0.88 0.015 var(--hue));
     --border-strong: oklch(0.65 0.02 var(--hue));
     --input: oklch(0.92 0.01 var(--hue));
     --ring: oklch(0.55 0.12 var(--hue));
-    /* ফোকাস রিং ও মেইন থিমের সাথে ম্যাচড */
 
-    /* 🚨 Fixed Semantic Colors (সরাসরি ভেতরে ইনলাইন হার্ডকোড করা) */
     --destructive: oklch(0.45 0.22 25);
-    /* ডেঞ্জার রেড (25) */
     --destructive-foreground: oklch(0.98 0.005 var(--hue));
     --success: oklch(0.62 0.16 145);
-    /* সাকসেস গ্রিন (145) */
     --warning: oklch(0.75 0.15 75);
-    /* ওয়ার্নিং ইয়োলো (75) */
     --info: oklch(0.6 0.17 220);
-    /* ইনফো ব্লু (220) */
 
-    /* Interaction States & Transparent Overlays */
-    --primary-hover: oklch(0.40 0.12 var(--hue));
+    --primary-hover: oklch(0.4 0.12 var(--hue));
     --primary-active: oklch(0.35 0.12 var(--hue));
     --primary-disabled: oklch(0.88 0.02 var(--hue));
     --card-hover: oklch(0.98 0.005 var(--hue));
@@ -260,68 +237,46 @@
     --bg-backdrop: oklch(0.98 0.008 var(--hue) / 0.75);
     --scrollbar-thumb: oklch(0.14 0.015 var(--hue) / 0.15);
 
-    /* Absolute Geometric Elevation Scales */
     --shadow-sm-val: 0 1px 2px 0 oklch(0 0 0 / 0.02);
     --shadow-md-val: 0 4px 12px -2px oklch(0 0 0 / 0.03);
     --shadow-lg-val: 0 12px 24px -4px oklch(0 0 0 / 0.04);
     --shadow-brand-val: 0 10px 30px -10px oklch(0.48 0.12 var(--hue) / 0.15);
   }
 
-  /* ==========================================================================
-     🌙 DARK MODE INJECTIONS
-     ========================================================================== */
   .dark {
-    /* 🔳 Core Canvas & Surfaces (1:1.15 Depth Elevation) */
     --background: oklch(0.08 0.01 var(--hue));
-    /* ডার্ক বেস ব্যাকগ্রাউন্ড */
     --foreground: oklch(0.96 0.008 var(--hue));
-    /* ΔL = 0.88 (Passes 4.5:1) */
     --card: oklch(0.13 0.015 var(--hue));
-    /* ব্যাকগ্রাউন্ড থেকে সামান্য উজ্জ্বল ডার্ক কার্ড */
     --card-foreground: oklch(0.96 0.008 var(--hue));
-    /* ΔL = 0.83 (Passes 4.5:1) */
     --popover: oklch(0.13 0.015 var(--hue));
     --popover-foreground: oklch(0.96 0.008 var(--hue));
     --surface-elevated: oklch(0.18 0.02 var(--hue));
 
-    /* 🎯 Actions & Brand (Fixed Contrast to 4.5:1+) */
     --primary: oklch(0.65 0.13 var(--hue));
-    /* ব্রাইট প্রাইমারি সারফেস */
-    --primary-foreground: oklch(0.10 0.015 var(--hue));
-    /* ΔL = 0.55 (ডার্ক টেক্সট) */
+    --primary-foreground: oklch(0.1 0.015 var(--hue));
     --secondary: oklch(0.22 0.04 var(--hue));
-    /* ডার্ক মডিউল সারফেস */
     --secondary-foreground: oklch(0.96 0.008 var(--hue));
-    /* ΔL = 0.74 (Passes 4.5:1) */
 
-    /* ⚙️ UI Structural Lines & States */
     --muted: oklch(0.16 0.015 var(--hue));
-    /* ডার্ক মিউটেড সারফেস */
     --muted-foreground: oklch(0.68 0.02 var(--hue));
-    /* ΔL = 0.52 (সাবটাইটেল স্পষ্ট দৃশ্যমান) */
     --accent: oklch(0.16 0.02 var(--hue));
-    /* হভার সারফেস */
     --accent-foreground: oklch(0.96 0.008 var(--hue));
-    /* ΔL = 0.80 (Passes 4.5:1) */
     --border: oklch(0.18 0.02 var(--hue));
     --border-strong: oklch(0.28 0.03 var(--hue));
     --input: oklch(0.16 0.015 var(--hue));
     --ring: oklch(0.65 0.13 var(--hue));
 
-    /* Functional States */
     --destructive: oklch(0.52 0.18 25);
     --destructive-foreground: oklch(0.98 0.008 var(--hue));
 
-    /* Interaction States & Overlays */
     --primary-hover: oklch(0.72 0.13 var(--hue));
-    --primary-active: oklch(0.60 0.13 var(--hue));
+    --primary-active: oklch(0.6 0.13 var(--hue));
     --primary-disabled: oklch(0.22 0.02 var(--hue));
     --card-hover: oklch(0.15 0.015 var(--hue));
     --bg-overlay: oklch(0.02 0.005 var(--hue) / 0.6);
     --bg-backdrop: oklch(0.1 0.015 var(--hue) / 0.75);
     --scrollbar-thumb: oklch(0.96 0.008 var(--hue) / 0.25);
 
-    /* Dark Mode Shadows */
     --shadow-sm-val: 0 1px 2px 0 oklch(0 0 0 / 0.3);
     --shadow-md-val: 0 4px 12px -2px oklch(0 0 0 / 0.4);
     --shadow-lg-val: 0 12px 24px -4px oklch(0 0 0 / 0.5);
@@ -329,6 +284,7 @@
   }
 }
 
+/* 🟢 STRICT BASE LAYOUT RESETS */
 @layer base {
 
   *,
@@ -339,13 +295,16 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 
-  * {
-    @apply border-border;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 30%, transparent) transparent;
+  *,
+  html,
+  body {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
   }
 
   html {
+    height: 100%;
     scroll-behavior: smooth;
   }
 
@@ -356,6 +315,14 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 30%, transparent) transparent;
   }
 
   ::selection {
@@ -515,26 +482,6 @@
 
 @utility ui-admin-page {
   @apply ui-admin-workspace w-full;
-
-  & table {
-    @apply min-w-full border-separate border-spacing-0;
-  }
-
-  & thead {
-    @apply bg-surface-elevated/80;
-  }
-
-  & th {
-    @apply border-border/70 text-muted-foreground border-b px-4 py-3 text-left text-[11px] font-semibold tracking-[0.18em] uppercase;
-  }
-
-  & td {
-    @apply border-border/60 text-foreground border-b px-4 py-3 align-middle text-sm;
-  }
-
-  & tbody tr {
-    @apply hover:bg-card-hover/70 transition-colors;
-  }
 }
 
 @utility bn-root {
@@ -601,7 +548,6 @@
   background: color-mix(in oklch, var(--muted-foreground) 40%, transparent);
 }
 
-/* 🌟 ৯. LEGACY STYLING MATRIX SPLIT POINT */
 @theme inline {
   --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;

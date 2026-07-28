@@ -24,7 +24,7 @@ function CopyUrlButton({ url }: { url: string }) {
     <button
       onClick={handleCopy}
       type="button"
-      className="border-border bg-card hover:bg-muted text-foreground inline-flex items-center gap-1.5 rounded-none sm:rounded-lg border px-2.5 py-1 text-xs font-medium shadow-xs transition-colors"
+      className="border-border bg-card hover:bg-muted text-foreground inline-flex items-center gap-1.5 rounded-none sm:rounded-lg border px-3 py-1 text-xs font-medium shadow-xs transition-colors"
       title="Copy direct Cloudinary URL"
     >
       {copied ? (
@@ -103,7 +103,7 @@ export function MediaDetail({ media }: { media: MediaRecord }) {
               className={
                 media.isArchived
                   ? "bg-muted/50 text-foreground inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-                  : "bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium"
+                  : "bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
               }
             >
               {media.isArchived ? "Archived" : "Active"}

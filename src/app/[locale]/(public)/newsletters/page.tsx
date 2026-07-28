@@ -16,7 +16,7 @@ export default function NewslettersPage() {
       <NewsletterPreviewSection variant="glassmorphic" />
 
       {/* Unsubscribe Section */}
-      <section className="border-border/40 bg-muted/20 border-t">
+      <section className="border-border bg-muted/20 border-t">
         <div className="container-custom container px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl space-y-10 text-center">
             <div className="space-y-4">
@@ -35,7 +35,7 @@ export default function NewslettersPage() {
             </div>
 
             <div className="mx-auto max-w-md text-left">
-              <div className="border-border/50 bg-card shadow-foreground/5 rounded-none border p-6 shadow-xl sm:rounded-lg md:p-8">
+              <div className="border-border bg-card shadow-foreground/5 rounded-none border p-6 shadow-xl sm:rounded-lg md:p-8">
                 <UnsubscribeForm variant="classic" />
               </div>
             </div>
@@ -44,7 +44,7 @@ export default function NewslettersPage() {
       </section>
 
       {/* Other previews as requested */}
-      <div className="border-border/40 border-t">
+      <div className="border-border border-t">
         <BlogPreviewSection />
         <FaqPreviewSection />
       </div>

@@ -29,7 +29,7 @@ export async function NewsletterCtaSection() {
               {["Point One", "Point Two", "Point Three"].map((item) => (
                 <span
                   key={item}
-                  className="border-border bg-card text-foreground inline-flex items-center rounded-full border px-3.5 py-2 text-xs font-medium"
+                  className="border-border bg-card text-foreground inline-flex items-center rounded-full border px-4 py-2 text-xs font-medium"
                 >
                   {" "}
                   <Rocket className="text-warning mr-2 h-3.5 w-3.5" /> {item}{" "}

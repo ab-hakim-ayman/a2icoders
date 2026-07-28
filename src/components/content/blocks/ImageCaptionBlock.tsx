@@ -42,7 +42,7 @@ export const ImageCaptionBlock = createReactBlockSpec(
       return (
         <div
           onMouseDown={(e) => e.stopPropagation()}
-          className="group border-border/40 bg-card relative my-8 w-full rounded-xl border p-5 shadow-xs transition-all duration-300 hover:shadow-md md:p-6"
+          className="group border-border bg-card relative my-8 w-full rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md md:p-6"
         >
           <button
             type="button"
@@ -58,14 +58,14 @@ export const ImageCaptionBlock = createReactBlockSpec(
             <Trash2 className="h-5 w-5" />
           </button>
 
-          <div className="border-border/30 text-muted-foreground mb-6 flex items-center justify-between gap-2 border-b pb-3">
+          <div className="border-border text-muted-foreground mb-6 flex items-center justify-between gap-2 border-b pb-3">
             <div className="flex items-center gap-2">
               <ImageIcon className="h-5 w-5" />
               <span className="text-sm font-semibold">
                 <I18n>Image with Caption</I18n>
               </span>
             </div>
-            <div className="bg-muted/50 border-border/30 flex items-center gap-1 rounded-none sm:rounded-lg border p-1">
+            <div className="bg-muted/50 border-border flex items-center gap-1 rounded-none sm:rounded-lg border p-1">
               <button
                 type="button"
                 onClick={() => updateProp("alignment", "left")}
@@ -108,14 +108,14 @@ export const ImageCaptionBlock = createReactBlockSpec(
                   type="text"
                   value={props.block.props.caption}
                   onChange={(e) => updateProp("caption", e.target.value)}
-                  className={`text-foreground focus:border-border/50 placeholder:text-muted-foreground/40 w-full border-b border-transparent bg-transparent text-sm font-medium outline-hidden transition-colors ${props.block.props.alignment === "center" ? "text-center" : props.block.props.alignment === "right" ? "text-right" : "text-left"}`}
+                  className={`text-foreground focus:border-border placeholder:text-muted-foreground/40 w-full border-b border-transparent bg-transparent text-sm font-medium outline-hidden transition-colors ${props.block.props.alignment === "center" ? "text-center" : props.block.props.alignment === "right" ? "text-right" : "text-left"}`}
                   placeholder="Write a caption (optional)..."
                 />
                 <input
                   type="text"
                   value={props.block.props.alt}
                   onChange={(e) => updateProp("alt", e.target.value)}
-                  className={`text-muted-foreground focus:border-border/50 placeholder:text-muted-foreground/30 w-full border-b border-transparent bg-transparent text-xs outline-hidden transition-colors ${props.block.props.alignment === "center" ? "text-center" : props.block.props.alignment === "right" ? "text-right" : "text-left"}`}
+                  className={`text-muted-foreground focus:border-border placeholder:text-muted-foreground/30 w-full border-b border-transparent bg-transparent text-xs outline-hidden transition-colors ${props.block.props.alignment === "center" ? "text-center" : props.block.props.alignment === "right" ? "text-right" : "text-left"}`}
                   placeholder="Alt text for screen readers..."
                 />
               </div>

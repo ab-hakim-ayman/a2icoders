@@ -13,10 +13,10 @@ export function ImageCaptionRenderer({ block }: { block: any }) {
 
   return (
     <figure
-      className={`not-prose my-8 flex flex-col container-custom ${wrapperClass} bg-card border-border/40 rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md`}
+      className={`not-prose my-8 flex flex-col container-custom ${wrapperClass} bg-card border-border rounded-xl border p-6 shadow-xs transition-all duration-300 hover:shadow-md`}
     >
       <div
-        className="bg-muted/30 border-border/50 relative w-full overflow-hidden rounded-none sm:rounded-xl border shadow-xs"
+        className="bg-muted/30 border-border relative w-full overflow-hidden rounded-none sm:rounded-xl border shadow-xs"
         style={{ aspectRatio: "16/9" }}
       >
         {}

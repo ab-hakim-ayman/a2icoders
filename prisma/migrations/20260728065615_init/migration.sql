@@ -1,8 +1,3 @@
-Loaded Prisma config from prisma.config.ts.
-
--- CreateSchema
-CREATE SCHEMA IF NOT EXISTS "public";
-
 -- CreateEnum
 CREATE TYPE "UserRole" AS ENUM ('OWNER', 'ADMIN', 'MANAGER', 'HR', 'CONTENT_MANAGER', 'EMPLOYEE');
 
@@ -812,6 +807,8 @@ CREATE TABLE "newsletters" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "status" "SubscriptionStatus" NOT NULL DEFAULT 'SUBSCRIBED',
+    "unsubscribe_token" TEXT,
+    "unsubscribe_token_expires_at" TIMESTAMP(3),
     "subscribed_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "unsubscribed_at" TIMESTAMP(3),
     "archived_at" TIMESTAMP(3),
@@ -1906,4 +1903,3 @@ ALTER TABLE "_ServiceFaqs" ADD CONSTRAINT "_ServiceFaqs_A_fkey" FOREIGN KEY ("A"
 
 -- AddForeignKey
 ALTER TABLE "_ServiceFaqs" ADD CONSTRAINT "_ServiceFaqs_B_fkey" FOREIGN KEY ("B") REFERENCES "services"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-

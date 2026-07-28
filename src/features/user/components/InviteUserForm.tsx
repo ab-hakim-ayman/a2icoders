@@ -5,16 +5,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { InviteUserSchema } from "../schemas/user.schema";
 import { USER_ROLES } from "@/shared/types";
+import { enumLabel } from "@/shared/utils/enum-label";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { Send } from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { InviteUserPayload } from "../types/user.types";
@@ -45,8 +40,11 @@ export function InviteUserForm({ onSubmit, isSubmitting = false }: InviteUserFor
   };
 
   return (
-    <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4 md:space-y-6 xl:space-y-8 3xl:space-y-10 5xl:space-y-12">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8 gap-4 md:gap-6 xl:gap-8 3xl:gap-10 5xl:gap-12">
+    <form
+      onSubmit={handleSubmit(onFormSubmit)}
+      className="3xl:space-y-10 5xl:space-y-12 space-y-4 md:space-y-6 xl:space-y-8"
+    >
+      <div className="3xl:grid-cols-5 5xl:grid-cols-8 3xl:gap-10 5xl:gap-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4 xl:gap-8">
         <div className="space-y-2">
           <label className="text-foreground/85 text-sm font-semibold tracking-wide">
             <I18n>Email *</I18n>
@@ -70,20 +68,9 @@ export function InviteUserForm({ onSubmit, isSubmitting = false }: InviteUserFor
           <Controller
             control={control}
             name="role"
-            render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger className="border-border/70 bg-background/45 h-11 rounded-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="border-border/80 bg-popover/95 rounded-lg border shadow-md backdrop-blur-sm">
-                  {USER_ROLES.map((role) => (
-                    <SelectItem key={role} value={role} className="cursor-pointer rounded-sm">
-                      {role}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange} options={USER_ROLES.map((role) => ({ label: enumLabel(role), value: role }))} />
+              )}
           />
         </div>
         <div className="space-y-2">

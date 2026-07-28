@@ -1,18 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { type MediaSort } from "@/features/media";
-import { Filter, ImageIcon, Search, UploadCloud } from "lucide-react";
+import { Filter, ImageIcon, UploadCloud } from "lucide-react";
 import { Select, Pagination } from "@/shared/components";
-import {
-  MediaList,
-  useMedia,
-  useMediaStore,
-  useUploadMedia,
-} from "@/features/media";
+import { TableSearch } from "@/shared/components/tables/TableSearch";
+import { MediaList, useMedia, useMediaStore, useUploadMedia } from "@/features/media";
 import { MediaUploadForm } from "@/components/media/MediaUploadForm";
 import I18n from "@/shared/components/I18n";
 import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { enumLabel } from "@/shared/utils/enum-label";
 
 export default function AdminMediaPage() {
   const {
@@ -45,6 +42,7 @@ export default function AdminMediaPage() {
   });
 
   const uploadMedia = useUploadMedia();
+  const [searchValue, setSearchValue] = useState(search);
   const items = data?.data || [];
   const pagination = data?.pagination;
 
@@ -60,7 +58,7 @@ export default function AdminMediaPage() {
   }, [error, isLoading, items.length]);
 
   return (
-    <div className="ui-admin-page ui-reveal-up">
+    <div className=" ui-reveal-up">
       <div className="ui-admin-container">
         <AdminPageHeader
           icon={ImageIcon}
@@ -87,7 +85,10 @@ export default function AdminMediaPage() {
         />
       </div>
 
-      <div id="upload" className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] 3xl:grid-cols-5 5xl:grid-cols-8">
+      <div
+        id="upload"
+        className="3xl:grid-cols-5 5xl:grid-cols-8 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]"
+      >
         <div className="space-y-4">
           <div className="ui-admin-section ui-card-hover">
             <h2 className="text-foreground text-lg font-semibold">
@@ -103,11 +104,12 @@ export default function AdminMediaPage() {
                   </>
                 </span>
                 <div className="relative mt-2">
-                  <Search className="ui-field-icon" />
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="border-border/70 bg-card/40 text-foreground placeholder:text-muted-foreground/60 hover:bg-card/70 hover:border-primary/30 focus:ring-primary/10 shadow-3xs block h-12 w-full rounded-xl border px-4 pl-11 text-sm backdrop-blur-md transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+                  <TableSearch
+                    value={searchValue}
+                    onChange={(val) => {
+                      setSearchValue(val);
+                      setSearch(val);
+                    }}
                     placeholder="Search media..."
                   />
                 </div>
@@ -123,7 +125,7 @@ export default function AdminMediaPage() {
                   <input
                     value={folder}
                     onChange={(e) => setFolder(e.target.value)}
-                    className="border-border/70 bg-card/40 text-foreground placeholder:text-muted-foreground/60 hover:bg-card/70 hover:border-primary/30 focus:ring-primary/10 shadow-3xs block h-12 w-full rounded-xl border px-4 pl-11 text-sm backdrop-blur-md transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+                    className="border-border bg-card/40 text-foreground placeholder:text-muted-foreground/60 hover:bg-card/70 hover:border-primary/30 focus:ring-primary/10 shadow-3xs block h-12 w-full rounded-xl border px-4 pl-11 text-sm backdrop-blur-md transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
                     placeholder="e.g. a2icoders/media"
                   />
                 </div>
@@ -143,7 +145,7 @@ export default function AdminMediaPage() {
                     className="w-full pl-11"
                     options={[
                       { value: "", label: "All" },
-                      { value: "CLOUDINARY", label: "CLOUDINARY" },
+                      { value: "CLOUDINARY", label: enumLabel("CLOUDINARY") },
                     ]}
                   />
                 </div>
@@ -167,11 +169,11 @@ export default function AdminMediaPage() {
                     className="w-full pl-11"
                     options={[
                       { value: "", label: "All" },
-                      { value: "IMAGE", label: "IMAGE" },
-                      { value: "VIDEO", label: "VIDEO" },
-                      { value: "AUDIO", label: "AUDIO" },
-                      { value: "DOCUMENT", label: "DOCUMENT" },
-                      { value: "OTHER", label: "OTHER" },
+                      { value: "IMAGE", label: enumLabel("IMAGE") },
+                      { value: "VIDEO", label: enumLabel("VIDEO") },
+                      { value: "AUDIO", label: enumLabel("AUDIO") },
+                      { value: "DOCUMENT", label: enumLabel("DOCUMENT") },
+                      { value: "OTHER", label: enumLabel("OTHER") },
                     ]}
                   />
                 </div>
@@ -246,14 +248,14 @@ export default function AdminMediaPage() {
             )}
           </div>
           {isLoading && (
-            <div className="border-border bg-card text-muted-foreground ui-card-hover rounded-none sm:rounded-lg border p-4 text-sm shadow-xs">
+            <div className="border-border bg-card text-muted-foreground ui-card-hover rounded-none border p-4 text-sm shadow-xs sm:rounded-lg">
               <>
                 <I18n>Loading</I18n>
               </>
             </div>
           )}
           {error && (
-            <div className="border-destructive/20 bg-destructive/10 text-destructive rounded-none sm:rounded-xl border p-4 text-sm shadow-xs transition-shadow hover:shadow-md">
+            <div className="border-destructive/20 bg-destructive/10 text-destructive rounded-none border p-4 text-sm shadow-xs transition-shadow hover:shadow-md sm:rounded-xl">
               <>
                 <I18n>Load Failed</I18n>
               </>
@@ -261,7 +263,7 @@ export default function AdminMediaPage() {
           )}
           {!isLoading && !error && items.length > 0 && <MediaList items={items} />}
           {!isLoading && !error && items.length === 0 && (
-            <div className="border-border bg-card text-muted-foreground ui-card-hover rounded-none sm:rounded-lg border p-4 text-sm shadow-xs">
+            <div className="border-border bg-card text-muted-foreground ui-card-hover rounded-none border p-4 text-sm shadow-xs sm:rounded-lg">
               <>
                 <I18n>Empty</I18n>
               </>

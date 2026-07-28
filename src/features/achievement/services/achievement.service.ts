@@ -3,9 +3,13 @@ import I18n from "@/shared/components/I18n";
 import { Prisma } from "@prisma/client";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
-import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
 import { achievementRepository } from "../repositories/achievement.repository";
-import { CreateAchievementPayload, UpdateAchievementPayload, AchievementQueryValidated } from "../types/achievement.types";
+import {
+  CreateAchievementPayload,
+  UpdateAchievementPayload,
+  AchievementQueryValidated,
+} from "../types/achievement.types";
 
 function slugify(value: string) {
   return value
@@ -206,22 +210,7 @@ export const achievementService = {
   async delete(id: string, actorId?: string | null) {
     const existing = await achievementRepository.findById(id);
     if (!existing) throw AppError.notFound("Achievement not found");
-
-    const result = await achievementRepository.softDelete(id);
-
-    await syncMediaAttachments(
-      "achievement",
-      result.id,
-      [
-        { fieldName: "cardImage", value: null, usageType: "GALLERY" },
-        { fieldName: "heroImage", value: null, usageType: "BANNER" },
-        { fieldName: "certificateUrl", value: null, usageType: "DOCUMENT" },
-        { fieldName: "ogImage", value: null, usageType: "OTHER" },
-        { fieldName: "image", value: null, usageType: "BANNER" },
-      ],
-      actorId
-    );
-
+    const result = await achievementRepository.hardDelete(id);
     await bumpPublicCacheVersion("achievements");
     return result;
   },

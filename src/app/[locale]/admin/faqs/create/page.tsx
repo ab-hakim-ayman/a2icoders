@@ -20,7 +20,7 @@ export default function CreateFaqPage() {
   };
 
   return (
-    <div className="ui-admin-page ui-reveal-up container-custom space-y-6 p-4 md:p-6 lg:p-8">
+    <div className=" ui-reveal-up  space-y-6 p-4 md:p-6 lg:p-8">
       <AdminPageHeader
         icon={HelpCircle}
         eyebrow={<I18n>Create Record</I18n>}

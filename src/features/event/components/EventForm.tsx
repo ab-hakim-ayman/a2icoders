@@ -13,13 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/shared/components/Select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import I18n from "@/shared/components/I18n";
@@ -92,7 +86,7 @@ export function EventForm({ initialData, onSubmit, isSubmitting = false }: Event
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="container-custom space-y-6">
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-6 p-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -130,22 +124,11 @@ export function EventForm({ initialData, onSubmit, isSubmitting = false }: Event
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      <SelectItem value="DRAFT" className="cursor-pointer rounded-lg">
-                        <I18n>Draft</I18n>
-                      </SelectItem>
-                      <SelectItem value="PUBLISHED" className="cursor-pointer rounded-lg">
-                        <I18n>Published</I18n>
-                      </SelectItem>
-                      <SelectItem value="ARCHIVED" className="cursor-pointer rounded-lg">
-                        <I18n>Archived</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Draft", value: "DRAFT" },
+                    { label: "Published", value: "PUBLISHED" },
+                    { label: "Archived", value: "ARCHIVED" },
+                  ]} />
                 )}
               />
             </div>
@@ -157,22 +140,11 @@ export function EventForm({ initialData, onSubmit, isSubmitting = false }: Event
                 control={control}
                 name="format"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="border-border/50 bg-background/50 h-11 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="border-border/80 bg-popover/95 rounded-xl border shadow-md backdrop-blur-sm">
-                      <SelectItem value="OFFLINE" className="cursor-pointer rounded-lg">
-                        <I18n>Offline</I18n>
-                      </SelectItem>
-                      <SelectItem value="ONLINE" className="cursor-pointer rounded-lg">
-                        <I18n>Online</I18n>
-                      </SelectItem>
-                      <SelectItem value="HYBRID" className="cursor-pointer rounded-lg">
-                        <I18n>Hybrid</I18n>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select value={field.value} onValueChange={field.onChange} options={[
+                    { label: "Offline", value: "OFFLINE" },
+                    { label: "Online", value: "ONLINE" },
+                    { label: "Hybrid", value: "HYBRID" },
+                  ]} />
                 )}
               />
             </div>
@@ -264,7 +236,7 @@ export function EventForm({ initialData, onSubmit, isSubmitting = false }: Event
             </div>
           </div>
 
-          <div className="border-border/50 flex items-center gap-3 border-y py-2">
+          <div className="border-border flex items-center gap-3 border-y py-2">
             <Controller
               control={control}
               name="isFeatured"
@@ -307,11 +279,11 @@ export function EventForm({ initialData, onSubmit, isSubmitting = false }: Event
             />
           </div>
 
-          <div className="border-border/50 space-y-2 border-t pt-5">
+          <div className="border-border space-y-2 border-t pt-5">
             <label className="text-foreground/90 text-sm font-semibold tracking-wide">
               <I18n>Content</I18n>
             </label>
-            <div className="border-border/50 bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
+            <div className="border-border bg-background/20 overflow-hidden rounded-none sm:rounded-xl border p-1">
               <Controller
                 control={control}
                 name="contentJson"
@@ -328,7 +300,7 @@ export function EventForm({ initialData, onSubmit, isSubmitting = false }: Event
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
           <Controller
             control={control}
@@ -412,9 +384,9 @@ export function EventForm({ initialData, onSubmit, isSubmitting = false }: Event
         </CardContent>
       </Card>
 
-      <Card className="border-border/50 bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
+      <Card className="border-border bg-card/60 rounded-xl shadow-sm backdrop-blur-xs">
         <CardContent className="space-y-4 p-6">
-          <h3 className="text-foreground border-border/50 border-b pb-2 text-base font-bold">
+          <h3 className="text-foreground border-border border-b pb-2 text-base font-bold">
             SEO
           </h3>
           <div className="grid grid-cols-1 gap-4">
@@ -454,12 +426,12 @@ export function EventForm({ initialData, onSubmit, isSubmitting = false }: Event
           </Alert>
         )}
 
-        <div className="border-border/50 flex justify-end gap-3 border-t pt-5">
+        <div className="border-border flex justify-end gap-3 border-t pt-5">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.history.back()}
-            className="border-border/80 h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
+            className="border-border h-10 cursor-pointer rounded-xl px-5 shadow-sm transition-colors"
           >
             <I18n>Cancel</I18n>
           </Button>

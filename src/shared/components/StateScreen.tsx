@@ -66,8 +66,8 @@ export function StateScreen({
       : isGlass
         ? "border border-border/20 bg-card/5 backdrop-blur-md rounded-xl p-6 md:p-10 shadow-xl"
         : isGlow
-          ? "border border-border/80 bg-background rounded-xl p-6 md:p-10 shadow-brand"
-          : "border border-border/70 bg-card rounded-xl p-6 md:p-10 shadow-2xs";
+          ? "border border-border bg-background rounded-xl p-6 md:p-10 shadow-brand"
+          : "border border-border bg-card rounded-xl p-6 md:p-10 shadow-2xs";
 
   const titleKey = title ? normalizeTitle(title) : null;
   const finalTitle = titleKey ? titleKey : (title ?? `${state}Title`);
@@ -94,12 +94,12 @@ export function StateScreen({
               className={`flex flex-col items-start space-y-6 rounded-xl p-6 ${
                 isBrutalist
                   ? "bg-muted border-border-strong rounded-none border-2"
-                  : "border-border/40 bg-muted/30 border"
+                  : "border-border bg-muted/30 border"
               }`}
             >
               {}
               <div
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[10px] font-black tracking-[0.2em] uppercase select-none ${
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-xs font-black tracking-[0.2em] uppercase select-none ${
                   isBrutalist
                     ? "text-foreground border-border-strong bg-warning rounded-none border-2 shadow-md"
                     : tStyle.badge
@@ -128,7 +128,7 @@ export function StateScreen({
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                 ) : (
-                  <div className="bg-muted text-muted-foreground border-border/60 flex h-11 w-11 items-center justify-center rounded-none sm:rounded-xl border">
+                  <div className="bg-muted text-muted-foreground border-border flex h-11 w-11 items-center justify-center rounded-none sm:rounded-xl border">
                     <Search className="h-5 w-5" />
                   </div>
                 )}
@@ -167,7 +167,7 @@ export function StateScreen({
                   className={`border px-4 py-3 text-xs leading-relaxed font-medium sm:text-sm ${
                     isBrutalist
                       ? "bg-card text-foreground border-border-strong rounded-none border-2 font-mono"
-                      : "border-border/60 bg-muted/40 text-muted-foreground rounded-xl"
+                      : "border-border bg-muted/40 text-muted-foreground rounded-xl"
                   }`}
                 >
                   {detail}

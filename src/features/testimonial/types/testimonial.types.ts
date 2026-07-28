@@ -45,4 +45,8 @@ export interface Testimonial {
   updatedById: string | null;
   createdBy?: AuditUserSummary | null;
   updatedBy?: AuditUserSummary | null;
+  client?: { id: string; title: string; logo: string | null } | null;
+  employee?: { id: string; name: string | null; avatar: string | null } | null;
+  caseStudies?: Array<{ id: string; title: string; slug: string }>;
+  services?: Array<{ id: string; title: string; slug: string }>;
 }

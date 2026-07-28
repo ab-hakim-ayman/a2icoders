@@ -205,7 +205,7 @@ export const serviceRepository = {
 
   async delete(id: string) {
     await prisma.$transaction(async (tx) => {
-      await cleanupMediaAttachmentsForEntity(tx, "SERVICE", id);
+      await cleanupMediaAttachmentsForEntity(tx, "service", id);
       await tx.service.delete({ where: { id } });
     });
     return { deleted: true };
