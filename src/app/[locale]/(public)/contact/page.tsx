@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { ContactSection } from "@/features/contact/server";
 import { FeatureBanner } from "@/shared/components";
 import { A2I_BANNER_MANIFEST } from "@/shared/utils/banner-menifest";
