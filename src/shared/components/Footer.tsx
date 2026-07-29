@@ -2,110 +2,26 @@
 
 import Image from "next/image";
 import { Link } from "@/shared/i18n";
-import { FaLinkedin, FaGithub } from "react-icons/fa";
+import { FaLinkedin, FaGithub, FaTwitter, FaYoutube } from "react-icons/fa";
 import { MapPin, Globe, Cookie } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 import type { SiteInfoRecord } from "@/features/site-info";
 import { usePublicSiteInfo } from "@/features/site-info";
-import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
 
 const footerVariants = cva(
-  "relative w-full overflow-hidden transition-all duration-300 text-foreground",
+  "relative w-full overflow-hidden transition-colors duration-300 text-foreground bg-background border-t border-border/60",
   {
     variants: {
       variant: {
-        classic: "bg-background border-t border-border",
-        glassmorphic: "bg-background/40 backdrop-blur-md border-t border-border",
+        classic: "bg-background border-t border-border/60",
+        glassmorphic: "bg-background/60 backdrop-blur-xl border-t border-border/50",
         brutalist: "bg-card border-t-4 border-border-strong shadow-md font-mono",
-        "gradient-glow": "bg-background border-t border-border shadow-brand",
-        minimal: "bg-background border-t border-border py-6",
-      },
-    },
-    defaultVariants: {
-      variant: "classic",
-    },
-  }
-);
-
-const logoVariants = cva(
-  "relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden transition-all",
-  {
-    variants: {
-      variant: {
-        classic: "border-primary/20 bg-primary/10 text-primary rounded-xl border",
-        glassmorphic: "border-primary/20 bg-primary/10 text-primary rounded-xl border",
-        brutalist: "border-border-strong bg-warning rounded-none border-2 shadow-md text-foreground",
-        "gradient-glow": "border-primary/20 bg-primary/10 text-primary rounded-xl border",
-        minimal: "border-primary/20 bg-primary/10 text-primary rounded-xl border",
-      },
-    },
-    defaultVariants: {
-      variant: "classic",
-    },
-  }
-);
-
-const kickerVariants = cva("text-xs leading-none font-black tracking-[0.25em] uppercase", {
-  variants: {
-    variant: {
-      classic: "text-primary",
-      glassmorphic: "text-primary",
-      brutalist: "text-foreground",
-      "gradient-glow": "text-primary",
-      minimal: "text-primary",
-    },
-  },
-  defaultVariants: {
-    variant: "classic",
-  },
-});
-
-const textVariants = cva("text-xs leading-relaxed sm:text-sm text-foreground/90", {
-  variants: {
-    variant: {
-      classic: "",
-      glassmorphic: "text-foreground/85",
-      brutalist: "text-foreground font-mono",
-      "gradient-glow": "",
-      minimal: "",
-    },
-  },
-  defaultVariants: {
-    variant: "classic",
-  },
-});
-
-const linkVariants = cva(
-  "text-xs font-semibold transition-colors sm:text-sm text-foreground/90 hover:text-primary",
-  {
-    variants: {
-      variant: {
-        classic: "",
-        glassmorphic: "hover:text-primary",
-        brutalist: "text-foreground font-mono hover:underline",
-        "gradient-glow": "hover:text-primary",
-        minimal: "hover:text-primary",
-      },
-    },
-    defaultVariants: {
-      variant: "classic",
-    },
-  }
-);
-
-const socialVariants = cva(
-  "border-border text-foreground/80 hover:text-primary h-9 w-9 cursor-pointer rounded-full p-0 shadow-2xs transition-all duration-200 hover:bg-primary/10 hover:border-primary/30",
-  {
-    variants: {
-      variant: {
-        classic: "",
-        glassmorphic: "",
-        brutalist: "border-border-strong bg-info hover:bg-info/80 rounded-none border-2 text-foreground shadow-md hover:text-foreground",
-        "gradient-glow": "",
-        minimal: "",
+        "gradient-glow":
+          "bg-background border-t border-border/60 relative after:absolute after:top-0 after:left-1/3 after:w-1/3 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-primary/40 after:to-transparent",
+        minimal: "bg-background border-t border-border/40 py-6",
       },
     },
     defaultVariants: {
@@ -124,7 +40,6 @@ const footerGroups: Array<{ title: string; links: FooterLink[] }> = [
     links: [
       { name: "about", label: "About Us", href: "/about" },
       { name: "teams", label: "Our Teams", href: "/teams" },
-      { name: "teamMembers", label: "Team Members", href: "/team-members" },
       { name: "careers", label: "Careers", href: "/careers" },
       { name: "contact", label: "Contact Us", href: "/contact" },
     ],
@@ -144,7 +59,6 @@ const footerGroups: Array<{ title: string; links: FooterLink[] }> = [
       { name: "blog", label: "Blog", href: "/blogs" },
       { name: "events", label: "Events", href: "/events" },
       { name: "galleries", label: "Galleries", href: "/galleries" },
-      { name: "skills", label: "Skills", href: "/skills" },
       { name: "faqs", label: "FAQs", href: "/faqs" },
     ],
   },
@@ -152,18 +66,19 @@ const footerGroups: Array<{ title: string; links: FooterLink[] }> = [
     title: "Connect",
     links: [
       { name: "clients", label: "Our Clients", href: "/clients" },
-      { name: "partners", label: "Partners", href: "/partners" },
       { name: "testimonials", label: "Testimonials", href: "/testimonials" },
       { name: "projects", label: "Projects", href: "/projects" },
-      { name: "quotes", label: "Quotes", href: "/quotes" },
+      { name: "quotes", label: "Get Quote", href: "/quotes" },
     ],
   },
 ];
 
-const socialIconMap = {
+const socialIconMap: Record<string, React.ElementType> = {
   linkedin: FaLinkedin,
   github: FaGithub,
-} as const;
+  twitter: FaTwitter,
+  youtube: FaYoutube,
+};
 
 function isExternalLink(link: FooterLink): link is FooterLink & { external: true } {
   return link.external === true;
@@ -182,12 +97,12 @@ export function Footer({ siteInfo, variant = "classic" }: FooterProps) {
   const { data: siteInfoResponse } = usePublicSiteInfo();
   const activeSiteInfo = siteInfo || siteInfoResponse?.data;
 
-  const brandTitle = activeSiteInfo?.siteTitle || activeSiteInfo?.companyTitle;
-  const brandKicker = activeSiteInfo?.businessType;
+  const brandTitle = activeSiteInfo?.siteTitle || activeSiteInfo?.companyTitle || "A2ICoders";
+  const brandKicker = activeSiteInfo?.businessType || "Software";
   const footerDescription = activeSiteInfo?.shortDesc || activeSiteInfo?.tagline;
-  const footerCopyright = activeSiteInfo?.copyrightText;
-  const footerPrivacyUrl = activeSiteInfo?.privacyPolicyUrl;
-  const footerTermsUrl = activeSiteInfo?.termsUrl;
+  const footerCopyright = activeSiteInfo?.copyrightText || `© ${new Date().getFullYear()} ${brandTitle}. All rights reserved.`;
+  const footerPrivacyUrl = activeSiteInfo?.privacyPolicyUrl || "/privacy";
+  const footerTermsUrl = activeSiteInfo?.termsUrl || "/terms";
 
   const contactCards = [
     activeSiteInfo?.address
@@ -204,56 +119,55 @@ export function Footer({ siteInfo, variant = "classic" }: FooterProps) {
 
   const isMinimal = variant === "minimal";
 
-  // 🟢 Cookie Banner ট্রিগার ফাংশন
   const handleOpenCookieConsent = () => {
     window.dispatchEvent(new Event("open-cookie-settings"));
   };
 
   return (
     <footer className={cn(footerVariants({ variant }))}>
-      <div className="container-custom mx-auto w-full px-4 sm:px-6 py-12 md:py-16 xl:py-20 3xl:py-24 5xl:py-28">
+      <div className="container-custom mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         {!isMinimal && (
-          <div className="border-border grid grid-cols-1 gap-12 lg:grid-cols-[1fr_2fr] border-b pb-12 w-full max-w-none">
-
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_2fr] border-b border-border/60 pb-12 w-full">
             {/* BRAND SYNOPSIS PANEL */}
-            <div className="flex flex-col items-start space-y-5 max-w-sm">
+            <div className="flex flex-col items-start space-y-4 max-w-sm">
               <Link href="/" className="group inline-flex items-center gap-2.5">
-                <span className={cn(logoVariants({ variant }))}>
+                <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-muted/30 group-hover:border-primary/40 text-primary transition-all shadow-2xs">
                   {activeSiteInfo?.logo || activeSiteInfo?.darkLogo ? (
                     <Image
                       src={activeSiteInfo?.logo || activeSiteInfo?.darkLogo || ""}
                       alt={brandTitle || "Logo"}
                       fill
-                      sizes="36px"
+                      sizes="32px"
                       unoptimized
-                      className="object-contain p-1.5"
+                      className="object-contain p-1"
                     />
                   ) : (
-                    <span className="text-xs font-black">
-                      <I18n>A2ICoders</I18n>
-                    </span>
+                    <span className="text-[10px] font-black">A2I</span>
                   )}
                 </span>
                 <div className="flex min-w-0 flex-col">
-                  <span className={cn(kickerVariants({ variant }))}>{brandKicker}</span>
+                  <span className="text-[10px] leading-none font-bold tracking-widest uppercase text-primary">
+                    {brandKicker}
+                  </span>
                   <span className="group-hover:text-primary text-foreground mt-0.5 truncate text-sm leading-none font-bold tracking-tight transition-colors">
                     {brandTitle}
                   </span>
                 </div>
               </Link>
 
-              <p className={cn(textVariants({ variant }), "text-muted-foreground")}>{footerDescription}</p>
+              {footerDescription && (
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  {footerDescription}
+                </p>
+              )}
 
               {contactCards.length > 0 && (
-                <div className="space-y-2 pt-1">
+                <div className="space-y-1.5 pt-1">
                   {contactCards.map((item) => {
                     const Icon = item.icon;
                     return (
-                      <div
-                        key={item.key}
-                        className={cn(textVariants({ variant }), "flex items-start gap-2")}
-                      >
-                        <Icon className="text-primary mt-0.5 h-4 w-4 shrink-0" />
+                      <div key={item.key} className="flex items-start gap-2 text-xs text-muted-foreground">
+                        <Icon className="text-primary/80 mt-0.5 h-3.5 w-3.5 shrink-0" />
                         <span className="leading-tight">{item.value}</span>
                       </div>
                     );
@@ -261,19 +175,20 @@ export function Footer({ siteInfo, variant = "classic" }: FooterProps) {
                 </div>
               )}
 
+              {/* Social Icons - Clean Vercel Style Buttons */}
               {socialLinks.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-1.5 pt-2">
                   {socialLinks.map((link) => {
-                    const Icon = socialIconMap[link.name as keyof typeof socialIconMap] ?? Globe;
+                    const Icon = socialIconMap[link.name] ?? Globe;
                     return (
-                      <Button
+                      <button
                         key={link.name}
-                        variant={variant === "brutalist" ? "default" : "outline"}
+                        type="button"
                         onClick={() => window.open(link.href, "_blank", "noopener,noreferrer")}
-                        className={cn(socialVariants({ variant }))}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 bg-muted/20 text-muted-foreground hover:border-primary/30 hover:bg-muted/60 hover:text-foreground transition-all cursor-pointer shadow-2xs"
                       >
-                        <Icon className="h-4 w-4" />
-                      </Button>
+                        <Icon className="h-3.5 w-3.5" />
+                      </button>
                     );
                   })}
                 </div>
@@ -283,11 +198,11 @@ export function Footer({ siteInfo, variant = "classic" }: FooterProps) {
             {/* LINK NAVIGATION GRID */}
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 w-full">
               {footerGroups.map((group) => (
-                <div key={group.title} className="space-y-4">
-                  <h3 className="text-foreground text-xs font-black tracking-[0.22em] uppercase select-none">
+                <div key={group.title} className="space-y-3">
+                  <h3 className="text-muted-foreground text-[11px] font-bold tracking-widest uppercase select-none">
                     <I18n>{group.title}</I18n>
                   </h3>
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-2">
                     {group.links.map((link) => (
                       <li key={link.name}>
                         {isExternalLink(link) ? (
@@ -295,12 +210,15 @@ export function Footer({ siteInfo, variant = "classic" }: FooterProps) {
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={cn(linkVariants({ variant }))}
+                            className="text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
                           >
                             <I18n>{link.label}</I18n>
                           </a>
                         ) : (
-                          <Link href={link.href} className={cn(linkVariants({ variant }))}>
+                          <Link
+                            href={link.href}
+                            className="text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
+                          >
                             <I18n>{link.label}</I18n>
                           </Link>
                         )}
@@ -310,60 +228,57 @@ export function Footer({ siteInfo, variant = "classic" }: FooterProps) {
                 </div>
               ))}
             </div>
-
           </div>
         )}
 
         {/* BOTTOM LEGAL & COOKIE SECTION */}
         <div
           className={cn(
-            "text-foreground/80 flex flex-col items-center justify-between gap-4 text-xs sm:flex-row sm:text-sm w-full",
-            isMinimal ? "pt-0" : "mt-8"
+            "flex flex-col items-center justify-between gap-4 text-xs text-muted-foreground sm:flex-row w-full",
+            isMinimal ? "pt-0" : "pt-8"
           )}
         >
-          <p className="text-center font-medium sm:text-left">{footerCopyright}</p>
-          <div className="flex flex-wrap items-center justify-center gap-6 font-semibold">
+          <p className="text-center font-normal sm:text-left">{footerCopyright}</p>
+          <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
             {footerPrivacyUrl &&
               (isAbsoluteUrl(footerPrivacyUrl) ? (
                 <a
                   href={footerPrivacyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className={cn(linkVariants({ variant }))}
+                  className="hover:text-foreground transition-colors"
                 >
                   <I18n>Privacy Policy</I18n>
                 </a>
               ) : (
-                <Link href={footerPrivacyUrl} className={cn(linkVariants({ variant }))}>
+                <Link href={footerPrivacyUrl} className="hover:text-foreground transition-colors">
                   <I18n>Privacy Policy</I18n>
                 </Link>
               ))}
+
             {footerTermsUrl &&
               (isAbsoluteUrl(footerTermsUrl) ? (
                 <a
                   href={footerTermsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className={cn(linkVariants({ variant }))}
+                  className="hover:text-foreground transition-colors"
                 >
                   <I18n>Terms of Service</I18n>
                 </a>
               ) : (
-                <Link href={footerTermsUrl} className={cn(linkVariants({ variant }))}>
+                <Link href={footerTermsUrl} className="hover:text-foreground transition-colors">
                   <I18n>Terms of Service</I18n>
                 </Link>
               ))}
 
-            {/* 🟢 COOKIE CONSENT SETTINGS BUTTON */}
+            {/* Cookie Preferences Trigger */}
             <button
               type="button"
               onClick={handleOpenCookieConsent}
-              className={cn(
-                linkVariants({ variant }),
-                "inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0"
-              )}
+              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer bg-transparent border-0 p-0 text-xs font-medium"
             >
-              <Cookie className="h-3.5 w-3.5 text-primary" />
+              <Cookie className="h-3.5 w-3.5 text-primary/80" />
               <I18n>Cookie Settings</I18n>
             </button>
           </div>

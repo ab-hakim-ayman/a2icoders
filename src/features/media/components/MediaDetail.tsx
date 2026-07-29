@@ -1,197 +1,177 @@
 "use client";
+
+import React, { useState } from "react";
 import Image from "next/image";
-import { FileText, ImageIcon, PlayCircle } from "lucide-react";
-import { RecordMetadataCard } from "@/shared/components";
+import { FileText, ImageIcon, PlayCircle, Copy, Check } from "lucide-react";
 import type { MediaRecord } from "../types/media.types";
 import I18n from "@/shared/components/I18n";
-import { useState } from "react";
-import { Copy, Check } from "lucide-react";
-
-function Icon({ type }: { type: string }) {
-  if (type === "IMAGE") return <ImageIcon className="h-4 w-4" />;
-  if (type === "VIDEO") return <PlayCircle className="h-4 w-4" />;
-  return <FileText className="h-4 w-4" />;
-}
+import { DetailEngine } from "@/shared/components/details/DetailEngine";
+import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
 
 function CopyUrlButton({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
+
   const handleCopy = () => {
     navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
   return (
     <button
       onClick={handleCopy}
       type="button"
-      className="border-border bg-card hover:bg-muted text-foreground inline-flex items-center gap-1.5 rounded-none sm:rounded-lg border px-3 py-1 text-xs font-medium shadow-xs transition-colors"
+      className="border-border/80 bg-card hover:bg-muted/80 text-foreground inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
       title="Copy direct Cloudinary URL"
     >
       {copied ? (
-        <Check className="text-success h-3 w-3" />
+        <Check className="text-emerald-500 h-3.5 w-3.5" />
       ) : (
-        <Copy className="text-muted-foreground h-3 w-3" />
+        <Copy className="text-muted-foreground h-3.5 w-3.5" />
       )}
-      {copied ? <I18n>Copied!</I18n> : <I18n>Copy URL</I18n>}
+      <span>{copied ? <I18n>Copied!</I18n> : <I18n>Copy URL</I18n>}</span>
     </button>
   );
 }
 
 export function MediaDetail({ media }: { media: MediaRecord }) {
-  const meta = [
-    ["Provider", media.provider],
-    ["Resource type", media.resourceType],
-    ["Public ID", media.providerAssetId],
-    ["Folder", media.folder || "root"],
-    ["File name", media.originalFilename || "N/A"],
-    ["Mime type", media.mimeType || "N/A"],
-    ["File size", media.fileSize ? `${Math.round(media.fileSize / 1024)} KB` : "N/A"],
-    ["Width", media.width ? String(media.width) : "N/A"],
-    ["Height", media.height ? String(media.height) : "N/A"],
-    ["Duration", media.duration ? `${media.duration.toFixed(2)}s` : "N/A"],
-    ["Alt", media.altText || "N/A"],
-    [
-      "Created by",
+  if (!media) return null;
+
+  // 🎯 Normalize data for DetailEngine compatibility
+  const normalizedData = {
+    ...media,
+    title: media.originalFilename || media.providerAssetId,
+    status: media.isArchived ? "ARCHIVED" : "ACTIVE",
+    createdByName:
       media.createdBy?.profile?.fullName ||
-        media.createdBy?.name ||
-        media.createdBy?.email ||
-        "N/A",
-    ],
-    [
-      "Updated by",
+      media.createdBy?.name ||
+      media.createdBy?.email ||
+      "—",
+    updatedByName:
       media.updatedBy?.profile?.fullName ||
-        media.updatedBy?.name ||
-        media.updatedBy?.email ||
-        "N/A",
-    ],
-    ["Archived", media.isArchived ? "Yes" : "No"],
-  ];
-  return (
-    <div className="space-y-6">
-      {" "}
-      <div className="border-border bg-card rounded-none sm:rounded-lg border p-6 shadow-xs sm:p-8">
-        {" "}
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          {" "}
-          <div className="container-custom">
-            {" "}
-            <p className="text-primary mb-2 text-xs font-semibold tracking-[0.18em] uppercase">
-              <I18n>Media details</I18n>
-            </p>{" "}
-            <div className="flex items-center gap-3">
-              {" "}
-              <span className="bg-info/10 text-info border-info/20 inline-flex h-11 w-11 items-center justify-center rounded-none sm:rounded-lg border">
-                <Icon type={media.resourceType} />
-              </span>{" "}
-              <div>
-                {" "}
-                <h1 className="text-foreground text-3xl font-semibold tracking-tighter">
-                  {media.originalFilename || media.providerAssetId}
-                </h1>{" "}
-                <div className="mt-2 flex items-center gap-3">
-                  <p className="text-foreground text-sm">
-                    <I18n>Cloudinary asset library entry</I18n>
-                  </p>{" "}
-                  <CopyUrlButton url={media.url} />
+      media.updatedBy?.name ||
+      media.updatedBy?.email ||
+      "—",
+    fileSizeFormatted: media.fileSize
+      ? `${Math.round(media.fileSize / 1024)} KB`
+      : "—",
+    dimensionsFormatted:
+      media.width && media.height ? `${media.width} x ${media.height} px` : "—",
+    durationFormatted: media.duration ? `${media.duration.toFixed(2)}s` : "—",
+  };
+
+  const config: DetailEngineConfig<typeof normalizedData> = {
+    titleKey: "title",
+    subtitleKey: "providerAssetId",
+    statusKey: "status",
+    headerIcon:
+      media.resourceType === "IMAGE"
+        ? ImageIcon
+        : media.resourceType === "VIDEO"
+          ? PlayCircle
+          : FileText,
+    eyebrow: "Cloudinary Asset",
+    actions: {
+      backHref: "/admin/media",
+    },
+    mainSections: [
+      {
+        title: "Asset Preview",
+        fields: [
+          {
+            label: "Preview",
+            key: "url",
+            type: "custom",
+            gridSpan: 12,
+            render: (item) => (
+              <div className="space-y-3">
+                <div className="bg-black/5 dark:bg-black/40 flex min-h-[320px] max-h-[480px] w-full items-center justify-center overflow-hidden rounded-xl border border-border/60">
+                  {item.resourceType === "IMAGE" ? (
+                    <Image
+                      src={item.url}
+                      alt={item.altText || item.title || "Media"}
+                      width={1600}
+                      height={1000}
+                      unoptimized
+                      className="h-full w-full object-contain"
+                    />
+                  ) : item.resourceType === "VIDEO" ? (
+                    <video
+                      src={item.url}
+                      controls
+                      className="h-full w-full max-h-[480px]"
+                    />
+                  ) : (
+                    <div className="p-6 text-center space-y-3">
+                      <FileText className="mx-auto h-12 w-12 text-muted-foreground/60" />
+                      <p className="text-xs font-semibold text-foreground truncate max-w-xs">
+                        {item.originalFilename || "File asset"}
+                      </p>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary hover:underline text-xs font-bold inline-flex items-center gap-1"
+                      >
+                        <I18n>Open direct file</I18n>
+                      </a>
+                    </div>
+                  )}
                 </div>
-              </div>{" "}
-            </div>{" "}
-          </div>{" "}
-          <div className="flex flex-wrap gap-3">
-            {" "}
-            <span
-              className={
-                media.isArchived
-                  ? "bg-muted/50 text-foreground inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-                  : "bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-              }
-            >
-              {media.isArchived ? "Archived" : "Active"}
-            </span>{" "}
-            <span className="bg-muted/50 text-foreground inline-flex items-center rounded-full px-3 py-1 text-xs font-medium">
-              {media.resourceType}
-            </span>{" "}
-          </div>{" "}
-        </div>{" "}
-      </div>{" "}
-      <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] xl:gap-8 3xl:gap-10 3xl:grid-cols-5 5xl:grid-cols-8">
-        {" "}
-        <div className="space-y-6">
-          {" "}
-          <div className="border-border bg-card ui-card-hover overflow-hidden rounded-none sm:rounded-lg border shadow-xs">
-            {" "}
-            <div className="border-border text-muted-foreground flex items-center gap-2 border-b px-6 py-4 text-sm font-medium">
-              <Icon type={media.resourceType} />
-              <I18n>Preview</I18n>
-            </div>{" "}
-            {media.resourceType === "IMAGE" ? (
-              <Image
-                src={media.url}
-                alt={media.altText || media.originalFilename || "Media"}
-                width={1600}
-                height={1000}
-                unoptimized
-                className="bg-background h-112 w-full object-contain"
-              />
-            ) : media.resourceType === "VIDEO" ? (
-              <video src={media.url} controls className="bg-background h-112 w-full" />
-            ) : (
-              <div className="bg-muted text-muted-foreground flex h-112 items-center justify-center">
-                {" "}
-                <div className="text-center">
-                  {" "}
-                  <FileText className="mx-auto h-12 w-12" />{" "}
-                  <p className="mt-4 text-sm">{media.originalFilename || "File asset"}</p>{" "}
-                  <a
-                    href={media.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary mt-4 inline-flex hover:underline"
-                  >
-                    <I18n>Open file</I18n>
-                  </a>{" "}
-                </div>{" "}
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-muted-foreground text-xs font-medium">
+                    Direct URL
+                  </span>
+                  <CopyUrlButton url={item.url} />
+                </div>
               </div>
-            )}{" "}
-          </div>{" "}
-          {media.attachments && media.attachments.length > 0 && (
-            <div className="border-border bg-card ui-card-hover rounded-none sm:rounded-lg border p-6 shadow-xs">
-              {" "}
-              <h2 className="text-foreground text-lg font-semibold">
-                <I18n>Attachments</I18n>
-              </h2>{" "}
-              <div className="mt-4 space-y-3 text-sm">
-                {" "}
-                {media.attachments.map((attachment) => (
-                  <div
-                    key={attachment.id}
-                    className="border-border bg-muted rounded-none sm:rounded-xl border px-4 py-3"
-                  >
-                    {" "}
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      {" "}
-                      <span className="text-foreground font-medium">
-                        {attachment.entityType}
-                      </span>{" "}
-                      <span className="text-muted-foreground text-xs tracking-[0.18em] uppercase">
-                        {attachment.usageType}
-                      </span>{" "}
-                    </div>{" "}
-                    <p className="text-muted-foreground mt-2">
-                      {attachment.entityId}{" "}
-                      {attachment.fieldName ? `· ${attachment.fieldName}` : ""}
-                    </p>{" "}
-                  </div>
-                ))}{" "}
-              </div>{" "}
-            </div>
-          )}{" "}
-        </div>{" "}
-        <RecordMetadataCard
-          title="Record metadata"
-          items={meta.map(([label, value]) => ({ label, value }))}
-        />{" "}
-      </div>{" "}
-    </div>
-  );
+            ),
+          },
+        ],
+      },
+      {
+        title: "Technical Specifications",
+        fields: [
+          { label: "Provider", key: "provider", type: "text", gridSpan: 6 },
+          { label: "Resource Type", key: "resourceType", type: "text", gridSpan: 6 },
+          { label: "Mime Type", key: "mimeType", type: "text", gridSpan: 6 },
+          { label: "File Size", key: "fileSizeFormatted", type: "text", gridSpan: 6 },
+          { label: "Dimensions", key: "dimensionsFormatted", type: "text", gridSpan: 6 },
+          { label: "Duration", key: "durationFormatted", type: "text", gridSpan: 6 },
+          { label: "Folder", key: "folder", type: "text", gridSpan: 6 },
+          { label: "Alt Text", key: "altText", type: "text", gridSpan: 6 },
+        ],
+      },
+    ],
+    sidebarSections: [
+      {
+        title: "Ownership & Metadata",
+        fields: [
+          { label: "Created By", key: "createdByName", type: "text" },
+          { label: "Updated By", key: "updatedByName", type: "text" },
+          { label: "Created At", key: "createdAt", type: "datetime" },
+          { label: "Updated At", key: "updatedAt", type: "datetime" },
+        ],
+      },
+    ],
+    relatedSections:
+      media.attachments && media.attachments.length > 0
+        ? [
+          {
+            title: "Linked Attachments",
+            variant: "list",
+            hrefPrefix: "attachments",
+            getRecords: (item) =>
+            (item.attachments?.map((att: any) => ({
+              id: att.id,
+              title: att.entityType,
+              subtitle: `${att.entityId} ${att.fieldName ? `· ${att.fieldName}` : ""
+                }`,
+            })) || []),
+          },
+        ]
+        : undefined,
+  };
+
+  return <DetailEngine data={normalizedData} config={config as any} />;
 }

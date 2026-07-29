@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { useCareers, useJobApplications } from "@/features/career";
-import { useJobApplicationStore } from "@/features/career";
-import { Pagination, Select, StateScreen } from "@/shared/components";
-import { TableSearch } from "@/shared/components/tables/TableSearch";
-import { Link } from "@/shared/i18n";
-import { Eye, Filter, Inbox, PencilLine, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCareers, useJobApplications, useJobApplicationStore } from "@/features/career";
+import { StateScreen } from "@/shared/components";
+import { Inbox, Trash2, Mail, Phone } from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { ColumnConfig } from "@/shared/components/tables/data-table-engine.types";
 
 export default function AdminJobApplicationsPage() {
+  const router = useRouter();
+
   const page = useJobApplicationStore((state) => state.page);
   const careerId = useJobApplicationStore((state) => state.careerId);
   const statusFilter = useJobApplicationStore((state) => state.statusFilter);
@@ -18,7 +20,9 @@ export default function AdminJobApplicationsPage() {
   const setSearch = useJobApplicationStore((state) => state.setSearch);
   const setCareerId = useJobApplicationStore((state) => state.setCareerId);
   const setStatusFilter = useJobApplicationStore((state) => state.setStatusFilter);
+
   const [searchValue, setSearchValue] = useState("");
+
   const { data: careersData } = useCareers({ page: 1, limit: 100 });
   const { data, isLoading, error } = useJobApplications({
     page,
@@ -28,157 +32,127 @@ export default function AdminJobApplicationsPage() {
     status: statusFilter || undefined,
   });
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading job applications" compact />;
-  }
   if (error) {
-    return <StateScreen state="error" title="Unable to load job applications" compact />;
+    return <StateScreen compact state="error" title="Unable to load job applications" />;
   }
 
   const applications = data?.data?.data || [];
   const pagination = data?.data?.pagination;
   const careers = careersData?.data?.data || [];
 
-  return (
-    <div className=" ui-reveal-up">
-      <div className="ui-admin-container">
-        <AdminPageBanner
-          icon={Inbox}
-          eyebrow={<I18n>Recruitment</I18n>}
-          title={<I18n>Job Applications</I18n>}
-          description={
-            <I18n>Review and manage candidate applications across all active careers.</I18n>
-          }
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-0">
-              <Filter className="ui-field-icon" />
-              <Select
-                value={statusFilter}
-                onValueChange={(value) =>
-                  setStatusFilter(
-                    value as "" | "PENDING" | "REVIEWED" | "SHORTLISTED" | "REJECTED" | "HIRED"
-                  )
-                }
-                options={[
-                  { value: "", label: "All" },
-                  { value: "PENDING", label: "Pending" },
-                  { value: "REVIEWED", label: "Reviewed" },
-                  { value: "SHORTLISTED", label: "Shortlisted" },
-                  { value: "REJECTED", label: "Rejected" },
-                  { value: "HIRED", label: "Hired" },
-                ]}
-                className="w-full pl-11"
-                ariaLabel="Filter job applications by status"
-              />
-            </div>
-            <div className="relative min-w-0">
-              <Select
-                value={careerId}
-                onValueChange={(val) => setCareerId(val || "")}
-                options={[
-                  { value: "", label: "All" },
-                  ...careers.map((career) => ({
-                    value: career.id,
-                    label: career.title,
-                  })),
-                ]}
-                className="w-full"
-                ariaLabel="Filter job applications by career"
-              />
-            </div>
-          </div>
-          <TableSearch
-            value={searchValue}
-            onChange={(val) => {
-              setSearchValue(val);
-              setSearch(val);
-            }}
-            placeholder="Search applications..."
-          />
-        </div>
-
-        <div className="border-border bg-surface-elevated ui-card-hover mt-6 overflow-hidden rounded-none border sm:rounded-lg">
-          <div className="border-border text-muted-foreground grid grid-cols-12 gap-4 border-b px-5 py-4 text-xs font-semibold tracking-[0.18em] uppercase">
-            <div className="col-span-4">
-              <I18n>Applicant</I18n>
-            </div>
-            <div className="col-span-3">
-              <I18n>Career</I18n>
-            </div>
-            <div className="col-span-2">
-              <I18n>Status</I18n>
-            </div>
-            <div className="col-span-3 text-right">
-              <I18n>Actions</I18n>
-            </div>
-          </div>
-          <div className="divide-border/80 divide-y">
-            {applications.map((application) => (
-              <div
-                key={application.id}
-                className="text-muted-foreground grid grid-cols-12 gap-4 px-5 py-4 text-sm"
-              >
-                <div className="text-foreground col-span-4 font-medium">{application.name}</div>
-                <div className="text-muted-foreground col-span-3">
-                  {application.career?.title || "N/A"}
-                </div>
-                <div className="col-span-2">
-                  <span
-                    className={
-                      application.status === "HIRED"
-                        ? "bg-success/10 text-success border-success/20 inline-flex items-center rounded-full border px-3 px-3 py-1 text-xs font-medium"
-                        : application.status === "REJECTED"
-                          ? "bg-destructive/10 text-destructive border-destructive/20 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium"
-                          : "bg-muted text-muted-foreground inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-                    }
-                  >
-                    {application.status}
-                  </span>
-                </div>
-                <div className="col-span-3 flex justify-end gap-2">
-                  <Link
-                    href={"/admin/job-applications/" + application.id}
-                    className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex items-center justify-center rounded-full border px-3 py-3 text-xs font-medium shadow-sm disabled:pointer-events-none disabled:opacity-50"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                  </Link>
-                  <Link
-                    href={"/admin/job-applications/" + application.id}
-                    className="border-border bg-surface-elevated text-foreground hover:bg-muted inline-flex items-center justify-center rounded-full border px-3 py-2 py-3 text-sm text-xs font-medium shadow-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
-                  >
-                    <PencilLine className="h-3.5 w-3.5" />
-                  </Link>
-                  <button
-                    className="bg-destructive/10 border-destructive/20 text-destructive hover:bg-destructive/20 ui-card-hover inline-flex items-center justify-center rounded-full border px-3 py-3 text-xs font-medium shadow-sm disabled:pointer-events-none disabled:opacity-50"
-                    disabled
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-            {applications.length === 0 && (
-              <div className="text-muted-foreground px-5 py-10 text-center text-sm">
-                <>
-                  <I18n>Error</I18n>
-                </>
-              </div>
+  // 🎯 Column configuration for DataTableEngine
+  const columns: ColumnConfig<any>[] = [
+    {
+      key: "name",
+      header: "Applicant",
+      sortable: true,
+      render: (item) => (
+        <div className="flex flex-col min-w-[200px]">
+          <span className="font-semibold text-foreground text-xs truncate">
+            {item.name || item.fullName || "Anonymous Applicant"}
+          </span>
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground truncate mt-0.5">
+            {item.email && (
+              <span className="inline-flex items-center gap-1">
+                <Mail className="h-3 w-3 shrink-0 opacity-70" />
+                {item.email}
+              </span>
+            )}
+            {item.phone && (
+              <span className="inline-flex items-center gap-1">
+                <Phone className="h-3 w-3 shrink-0 opacity-70" />
+                {item.phone}
+              </span>
             )}
           </div>
         </div>
+      ),
+    },
+    {
+      key: "career.title",
+      header: "Career Position",
+      render: (item) => (
+        <span className="text-foreground/90 font-medium text-xs">
+          {item.career?.title || "General Application"}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      type: "status",
+      sortable: true,
+    },
+    {
+      key: "createdAt",
+      header: "Applied At",
+      type: "datetime",
+      sortable: true,
+    },
+  ];
 
-        {pagination && pagination.totalPages > 1 && (
-          <div className="mt-6">
-            <Pagination
-              currentPage={pagination.page}
-              totalPages={pagination.totalPages}
-              onPageChange={setPage}
-            />
-          </div>
-        )}
+  return (
+    <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 select-none">
+      {/* Top Banner */}
+      <AdminPageBanner
+        icon={Inbox}
+        eyebrow={<I18n>Recruitment</I18n>}
+        title={<I18n>Job Applications</I18n>}
+        description={
+          <I18n>Review and manage candidate applications across all active careers.</I18n>
+        }
+      />
+
+      {/* 🟢 Reusable DataTableEngine Section */}
+      <div className="border border-border/80 bg-card/60 backdrop-blur-md rounded-2xl p-5 shadow-2xs space-y-4">
+        <DataTableEngine
+          data={applications}
+          columns={columns}
+          searchKey="name"
+          searchPlaceholder="Search by applicant name or email..."
+          isLoading={isLoading}
+          pageCount={pagination?.totalPages || 1}
+          currentPage={pagination?.page || 1}
+          onPageChange={(p) => setPage(p)}
+          onView={(item) => router.push(`/admin/job-applications/${item.id}`)}
+          onEdit={(item) => router.push(`/admin/job-applications/${item.id}`)}
+          onDelete={(item) => {
+            if (confirm("Are you sure you want to delete this application?")) {
+              console.log("Delete application:", item.id);
+            }
+          }}
+          filters={[
+            {
+              key: "status",
+              placeholder: "Status",
+              options: [
+                { label: "PENDING", value: "PENDING" },
+                { label: "REVIEWED", value: "REVIEWED" },
+                { label: "SHORTLISTED", value: "SHORTLISTED" },
+                { label: "REJECTED", value: "REJECTED" },
+                { label: "HIRED", value: "HIRED" },
+              ],
+            },
+            {
+              key: "careerId",
+              placeholder: "Career Position",
+              options: careers.map((career: any) => ({
+                label: career.title,
+                value: career.id,
+              })),
+            },
+          ]}
+          bulkActions={[
+            {
+              label: "Delete Selected",
+              variant: "destructive",
+              icon: <Trash2 className="h-3.5 w-3.5" />,
+              onClick: (selected) => {
+                console.log("Bulk delete selected applications:", selected);
+              },
+            },
+          ]}
+        />
       </div>
     </div>
   );

@@ -71,21 +71,24 @@ export function MultiSelect({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
+      {/* 🟢 Vercel Style Trigger Input Container */}
       <PopoverTrigger
         disabled={disabled}
         onKeyDown={handleKeyDown}
         className={cn(
-          "border-border bg-card text-foreground flex h-10 w-full items-center justify-between gap-2 rounded-lg border px-3 text-sm shadow-xs transition-all select-none focus:outline-hidden",
-          "hover:border-primary/30 hover:bg-accent/50",
-          "focus-visible:border-primary focus-visible:ring-primary/20 focus-visible:ring-[3px]",
-          open && "border-primary ring-primary/20 ring-[3px]",
-          disabled && "pointer-events-none opacity-50",
+          "box-border flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-border/80 bg-card/60 px-3 py-1.5 text-left text-xs sm:text-sm font-medium text-foreground shadow-2xs backdrop-blur-md transition-all duration-200 select-none cursor-pointer",
+          "hover:border-border hover:bg-card/90",
+          "focus-visible:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/10",
+          open && "border-primary/50 ring-2 ring-primary/10 bg-background",
+          disabled && "pointer-events-none opacity-50 cursor-not-allowed",
           className
         )}
       >
-        <div className="flex flex-1 flex-wrap items-center gap-1 overflow-hidden">
+        <div className="flex flex-1 flex-wrap items-center gap-1.5 overflow-hidden">
           {value.length === 0 ? (
-            <span className="text-muted-foreground/70 px-1 text-sm font-normal">{placeholder}</span>
+            <span className="text-muted-foreground/70 px-1 text-xs sm:text-sm font-normal">
+              {placeholder}
+            </span>
           ) : (
             <>
               {options
@@ -95,12 +98,9 @@ export function MultiSelect({
                   <Badge
                     key={opt.value}
                     variant="secondary"
-                    className={cn(
-                      "bg-muted/70 text-foreground flex shrink-0 items-center gap-1 rounded-md border-0 px-2 py-0 text-xs font-medium transition-colors",
-                      "hover:bg-muted"
-                    )}
+                    className="bg-muted/80 text-foreground flex shrink-0 items-center gap-1.5 rounded-lg border border-border/60 px-2 py-0.5 text-[11px] font-semibold transition-colors hover:bg-muted"
                   >
-                    <span className="max-w-[120px] truncate">{opt.label}</span>
+                    <span className="max-w-[110px] truncate">{opt.label}</span>
                     <span
                       role="button"
                       tabIndex={0}
@@ -111,7 +111,7 @@ export function MultiSelect({
                           removeOption(opt.value, e);
                         }
                       }}
-                      className="text-muted-foreground hover:text-foreground ml-1 inline-flex cursor-pointer rounded-sm p-1 outline-hidden transition-colors"
+                      className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer rounded-sm p-0.5 hover:bg-background/60 transition-colors"
                     >
                       <X className="h-3 w-3" />
                     </span>
@@ -121,7 +121,7 @@ export function MultiSelect({
               {value.length > maxCount && (
                 <Badge
                   variant="secondary"
-                  className="bg-muted/70 text-muted-foreground shrink-0 rounded-md border-0 px-2 py-0 text-xs font-medium"
+                  className="bg-muted/80 text-muted-foreground shrink-0 rounded-lg border border-border/60 px-2 py-0.5 text-[11px] font-semibold"
                 >
                   +{value.length - maxCount}
                 </Badge>
@@ -130,7 +130,8 @@ export function MultiSelect({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5">
+        {/* Action Controls Right Side */}
+        <div className="flex shrink-0 items-center gap-1">
           {value.length > 0 && (
             <span
               role="button"
@@ -145,37 +146,42 @@ export function MultiSelect({
                   onChange([]);
                 }
               }}
-              className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer rounded p-1 transition-colors"
+              className="text-muted-foreground/70 hover:text-foreground inline-flex cursor-pointer rounded-full p-1 hover:bg-muted/60 transition-colors"
             >
               <X className="h-3.5 w-3.5" />
             </span>
           )}
           <ChevronDown
             className={cn(
-              "text-muted-foreground/50 h-4 w-4 transition-transform duration-200",
+              "text-muted-foreground/70 h-4 w-4 transition-transform duration-200",
               open && "rotate-180"
             )}
           />
         </div>
       </PopoverTrigger>
 
+      {/* 🟢 Stripe Style Command Popover Content */}
       <PopoverContent
-        className="w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-lg border p-0 shadow-lg"
+        className={cn(
+          "z-50 w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-xl border border-border/80 bg-popover/90 p-0 text-popover-foreground shadow-xl backdrop-blur-xl",
+          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
+        )}
         align="start"
         sideOffset={4}
       >
         <Command className="bg-transparent">
-          <div className="px-2 pt-2">
+          <div className="px-3 pt-2">
             <CommandInput
-              placeholder="Search..."
-              className="placeholder:text-muted-foreground/40 flex h-10 w-full border-0 bg-transparent text-sm outline-hidden focus:ring-0"
+              placeholder="Search options..."
+              className="placeholder:text-muted-foreground/50 flex h-9 w-full border-0 bg-transparent text-xs sm:text-sm outline-none focus:ring-0"
             />
           </div>
 
-          <div className="bg-border/50 mx-2 my-1 h-px" />
+          <div className="bg-border/60 mx-2 my-1.5 h-px" />
 
-          <CommandList className="max-h-60 overflow-y-auto p-1 pt-0.5">
-            <CommandEmpty className="text-muted-foreground/60 py-8 text-center text-xs font-medium">
+          <CommandList className="max-h-60 overflow-y-auto p-1 pt-0">
+            <CommandEmpty className="text-muted-foreground/70 py-6 text-center text-xs font-medium">
               <I18n>No results found.</I18n>
             </CommandEmpty>
             <CommandGroup>
@@ -186,10 +192,10 @@ export function MultiSelect({
                     key={option.value}
                     onSelect={() => toggleOption(option.value)}
                     className={cn(
-                      "flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors",
+                      "flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs sm:text-sm font-medium transition-colors select-none",
                       isSelected
-                        ? "bg-primary/5 text-primary font-medium"
-                        : "text-foreground/80 hover:bg-accent"
+                        ? "bg-primary/10 text-primary font-semibold"
+                        : "text-foreground/90 hover:bg-muted/80 hover:text-foreground"
                     )}
                   >
                     <span className="truncate">{option.label}</span>

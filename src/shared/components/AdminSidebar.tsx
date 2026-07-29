@@ -30,6 +30,7 @@ import {
   Trophy,
   Factory,
   Handshake,
+  ShieldAlert,
 } from "lucide-react";
 
 import {
@@ -158,22 +159,29 @@ export function AdminSidebar({ userRole }: { userRole?: string }) {
   );
 
   return (
-    <Sidebar collapsible="icon" className="border-border bg-card/60 border-r backdrop-blur-xs">
-      <SidebarHeader className="p-4">
-        <div className="border-border bg-muted/40 animate-in fade-in flex flex-col gap-0.5 rounded-none border px-3 py-3 shadow-2xs duration-200 group-data-[collapsible=icon]:hidden sm:rounded-lg">
-          <p className="text-primary text-xs font-black tracking-[0.22em] uppercase">
-            <I18n>Admin Dashboard</I18n>
-          </p>
-          <p className="text-muted-foreground truncate text-xs leading-tight">
-            <I18n>Manage platform and content</I18n>
+    <Sidebar collapsible="icon" className="border-border/60 bg-sidebar/95 border-r backdrop-blur-xl">
+      {/* Workspace Brand Header */}
+      <SidebarHeader className="p-3.5">
+        <div className="border border-border/80 bg-card/60 animate-in fade-in flex flex-col gap-1 rounded-xl px-3.5 py-3 shadow-2xs backdrop-blur-md duration-300 group-data-[collapsible=icon]:hidden">
+          <div className="flex items-center gap-2">
+            <span className="bg-primary/10 border border-primary/20 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[10px] font-black">
+              A2I
+            </span>
+            <p className="text-primary text-[10px] font-bold tracking-widest uppercase">
+              <I18n>Admin Workspace</I18n>
+            </p>
+          </div>
+          <p className="text-muted-foreground truncate text-xs font-medium leading-tight">
+            <I18n>Platform Control Panel</I18n>
           </p>
         </div>
       </SidebarHeader>
 
+      {/* Main Sidebar Scroll Area */}
       <SidebarContent className="gap-1 px-2 pb-4">
         {userRole === "EMPLOYEE" ? (
           <SidebarGroup>
-            <SidebarGroupLabel className="text-muted-foreground/70 px-3 text-xs font-bold tracking-[0.2em] uppercase">
+            <SidebarGroupLabel className="text-muted-foreground/60 px-3 text-[10px] font-bold tracking-widest uppercase group-data-[collapsible=icon]:hidden">
               <I18n>Personal</I18n>
             </SidebarGroupLabel>
             <SidebarMenu>
@@ -185,18 +193,18 @@ export function AdminSidebar({ userRole }: { userRole?: string }) {
                       isActive={active}
                       tooltip="My Profile"
                       className={cn(
-                        "p-0 overflow-hidden transition-all",
+                        "p-0 overflow-hidden transition-all rounded-xl",
                         active
-                          ? "bg-primary/10 text-primary font-bold border-l-2 border-primary"
-                          : "hover:bg-muted/70 text-muted-foreground"
+                          ? "bg-primary/10 text-primary font-bold shadow-2xs"
+                          : "hover:bg-muted/60 text-muted-foreground hover:text-foreground"
                       )}
                     >
                       <Link
                         href="/admin/profiles/me"
                         className="flex h-9 w-full items-center justify-start gap-2.5 px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
                       >
-                        <Contact className={cn("h-4 w-4 shrink-0 transition-colors", active && "text-primary")} />
-                        <span className="truncate text-xs tracking-wide group-data-[collapsible=icon]:hidden">
+                        <Contact className={cn("h-4 w-4 shrink-0 transition-colors", active ? "text-primary" : "text-muted-foreground")} />
+                        <span className="truncate text-xs font-medium tracking-wide group-data-[collapsible=icon]:hidden">
                           <I18n>My Profile</I18n>
                         </span>
                       </Link>
@@ -209,7 +217,7 @@ export function AdminSidebar({ userRole }: { userRole?: string }) {
         ) : (
           sidebarGroups.map((group, groupIdx) => (
             <SidebarGroup key={groupIdx} className="space-y-0.5 py-1">
-              <SidebarGroupLabel className="text-muted-foreground/60 h-6 px-3 text-xs font-black tracking-[0.22em] uppercase group-data-[collapsible=icon]:hidden">
+              <SidebarGroupLabel className="text-muted-foreground/60 h-6 px-3 text-[10px] font-bold tracking-widest uppercase group-data-[collapsible=icon]:hidden">
                 <I18n>{group.label}</I18n>
               </SidebarGroupLabel>
               <SidebarMenu>
@@ -221,10 +229,10 @@ export function AdminSidebar({ userRole }: { userRole?: string }) {
                         isActive={active}
                         tooltip={item.name}
                         className={cn(
-                          "p-0 overflow-hidden transition-all",
+                          "p-0 overflow-hidden transition-all rounded-xl",
                           active
-                            ? "bg-primary/15 text-primary font-bold border-l-2 border-primary shadow-2xs"
-                            : "hover:bg-muted/70 text-muted-foreground hover:text-foreground"
+                            ? "bg-primary/10 text-primary font-semibold shadow-2xs"
+                            : "hover:bg-muted/60 text-muted-foreground hover:text-foreground"
                         )}
                       >
                         <Link
@@ -234,10 +242,10 @@ export function AdminSidebar({ userRole }: { userRole?: string }) {
                           <item.icon
                             className={cn(
                               "h-4 w-4 shrink-0 transition-colors",
-                              active ? "text-primary" : "text-muted-foreground"
+                              active ? "text-primary" : "text-muted-foreground/80"
                             )}
                           />
-                          <span className="truncate text-xs tracking-wide group-data-[collapsible=icon]:hidden">
+                          <span className="truncate text-xs font-medium tracking-wide group-data-[collapsible=icon]:hidden">
                             <I18n>{item.name}</I18n>
                           </span>
                         </Link>

@@ -1,34 +1,34 @@
 "use client";
 
-import I18n from "@/shared/components/I18n";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { useLocale } from "next-intl";
 
 const countVariants = cva(
-  "tabular-nums tracking-tight font-sans transition-colors duration-200 select-none",
+  "tabular-nums font-mono tracking-tight transition-colors duration-200 select-none inline-block",
   {
     variants: {
       variant: {
-        default: "text-foreground",
-        primary: "text-primary font-bold",
-        muted: "text-muted-foreground font-medium",
-        success: "text-success font-semibold",
+        default: "text-foreground font-bold",
+        primary: "text-primary font-extrabold",
+        muted: "text-muted-foreground font-semibold",
+        success: "text-emerald-500 font-bold",
 
-        glow: "bg-gradient-to-r from-primary via-violet-500 to-fuchsia-500 bg-clip-text text-transparent font-black drop-shadow-[0_2px_10px_rgba(var(--primary-rgb),0.15)]",
+        // Vercel / Stripe Metallic Glow Gradient
+        glow: "bg-gradient-to-b from-foreground via-foreground/90 to-foreground/60 bg-clip-text text-transparent font-black tracking-tighter",
       },
       size: {
         xs: "text-xs",
         sm: "text-sm",
         base: "text-base",
-        lg: "text-lg sm:text-xl",
-        xl: "text-xl sm:text-2xl",
+        lg: "text-lg sm:text-xl font-bold",
+        xl: "text-xl sm:text-2xl font-bold",
 
-        "2xl": "text-2xl sm:text-3xl font-bold",
-        "4xl": "text-4xl sm:text-5xl font-extrabold tracking-tighter",
-        "6xl": "text-5xl sm:text-6xl md:text-7xl font-black tracking-tighter",
+        "2xl": "text-2xl sm:text-3xl font-extrabold tracking-tight",
+        "3xl": "text-3xl sm:text-4xl font-extrabold tracking-tight",
+        "4xl": "text-4xl sm:text-5xl font-black tracking-tighter",
+        "6xl": "text-5xl sm:text-6xl md:text-7xl font-black tracking-tighter leading-none",
       },
     },
     defaultVariants: {
@@ -39,7 +39,8 @@ const countVariants = cva(
 );
 
 export interface AnimatedCountProps
-  extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof countVariants> {
+  extends React.HTMLAttributes<HTMLSpanElement>,
+  VariantProps<typeof countVariants> {
   value: number;
   duration?: number;
   suffix?: string;
@@ -54,7 +55,7 @@ export function AnimatedCount({
   className,
   variant,
   size,
-  duration = 1400,
+  duration = 1200,
   locale,
   suffix = "",
   value,
@@ -120,7 +121,11 @@ export function AnimatedCount({
   );
 
   return (
-    <span ref={rootRef} className={cn(countVariants({ variant, size, className }))} {...props}>
+    <span
+      ref={rootRef}
+      className={cn(countVariants({ variant, size, className }))}
+      {...props}
+    >
       {formatted}
     </span>
   );

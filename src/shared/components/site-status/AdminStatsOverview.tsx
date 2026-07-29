@@ -8,6 +8,9 @@ import {
   Images,
   MessageSquareQuote,
   Users,
+  Database,
+  CheckCircle2,
+  AlertTriangle,
 } from "lucide-react";
 import { getPublicHealth } from "@/shared/server/site-status/public-health.service";
 import { getPublicStats } from "@/shared/server/site-status/public-stats.service";
@@ -48,28 +51,28 @@ export async function AdminStatsOverview({ locale, variant = "default" }: AdminS
       key: "publishedContent",
       label: "Published Content",
       value: stats.overview.publishedContent,
-      helper: "Published Content Description",
+      helper: "Active blogs, articles & guides",
       icon: Activity,
     },
     {
       key: "showcase",
       label: "Showcase Assets",
       value: stats.overview.activeShowcase,
-      helper: "Showcase Assets Description",
+      helper: "Featured projects & case studies",
       icon: FolderKanban,
     },
     {
       key: "business",
       label: "Business Records",
       value: stats.overview.activeBusinessRecords,
-      helper: "Business Records Description",
+      helper: "Clients, careers & partners",
       icon: BriefcaseBusiness,
     },
     {
       key: "brand",
       label: "Brand Assets",
       value: stats.overview.configuredBrandAssets,
-      helper: "Brand Assets Description",
+      helper: "Galleries, heroes & media",
       icon: Images,
     },
   ];
@@ -92,8 +95,9 @@ export async function AdminStatsOverview({ locale, variant = "default" }: AdminS
   ];
 
   return (
-    <section className="w-full max-w-full space-y-6 md:space-y-8 xl:space-y-10 3xl:space-y-12 5xl:space-y-14 overflow-hidden antialiased">
-      <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8">
+    <section className="w-full max-w-full space-y-6 sm:space-y-8 overflow-hidden antialiased">
+      {/* 🟢 Top Metric Cards Row (Vercel Grid Style) */}
+      <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {primaryCards.map((card) => {
           const Icon = card.icon;
 
@@ -101,36 +105,37 @@ export async function AdminStatsOverview({ locale, variant = "default" }: AdminS
             <Card
               key={card.key}
               className={cn(
-                "group border-border bg-card hover:border-border-strong relative min-h-[140px] min-w-0 overflow-hidden shadow-xs transition-all duration-300 hover:-translate-y-0.5",
+                "group relative min-h-[130px] min-w-0 overflow-hidden border border-border/80 bg-card/60 backdrop-blur-md p-0 shadow-2xs transition-all duration-300 hover:border-border hover:bg-card/90",
                 variant === "luxury" &&
-                  "border-primary/20 from-card to-primary/[0.01] bg-gradient-to-br",
-                variant === "minimal" && "border-border bg-transparent shadow-none"
+                "border-primary/20 bg-gradient-to-br from-card via-card/80 to-primary/5",
+                variant === "minimal" && "border-border/60 bg-transparent shadow-none"
               )}
             >
-              <div className="bg-primary/5 group-hover:bg-primary/10 pointer-events-none absolute -top-4 -right-4 h-24 w-24 rounded-full blur-xl transition-opacity" />
+              {/* Subtle Radial Glow */}
+              <div className="pointer-events-none absolute -top-8 -right-8 h-20 w-20 rounded-full bg-primary/10 blur-xl transition-opacity group-hover:bg-primary/20" />
 
-              <CardContent className="relative z-10 flex h-full w-full items-start justify-between gap-4 p-6 sm:p-6 xl:p-7 3xl:p-8 5xl:p-10">
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <p className="text-muted-foreground/80 block truncate text-xs font-bold tracking-[0.2em] uppercase">
+              <CardContent className="relative z-10 flex h-full w-full items-start justify-between gap-3 p-5">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-muted-foreground text-[10px] font-bold tracking-widest uppercase truncate">
                     {card.label}
                   </p>
 
-                  <div className="inline-block max-w-full overflow-hidden text-ellipsis whitespace-nowrap">
+                  <div className="block truncate pt-0.5">
                     <AnimatedCount
                       value={card.value}
                       locale={locale}
                       variant="glow"
-                      size="4xl"
-                      className="text-foreground pt-1"
+                      size="2xl"
+                      className="font-extrabold tracking-tight text-foreground"
                     />
                   </div>
 
-                  <p className="text-muted-foreground/70 line-clamp-2 pt-2 text-xs leading-relaxed font-medium break-words md:line-clamp-none">
+                  <p className="text-muted-foreground/80 text-[11px] leading-relaxed font-medium truncate pt-1">
                     {card.helper}
                   </p>
                 </div>
 
-                <div className="bg-primary/10 text-primary border-primary/10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-none sm:rounded-xl border select-none">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-2xs select-none">
                   <Icon className="h-4 w-4" />
                 </div>
               </CardContent>
@@ -139,49 +144,49 @@ export async function AdminStatsOverview({ locale, variant = "default" }: AdminS
         })}
       </div>
 
-      <div className="grid w-full items-start gap-6 lg:grid-cols-[1.2fr_0.8fr] xl:gap-8 3xl:gap-10 5xl:gap-12 3xl:grid-cols-5 5xl:grid-cols-8">
-        <Card className="border-border bg-card flex w-full min-w-0 flex-col justify-between shadow-xs">
-          <CardHeader className="flex w-full flex-row items-start justify-between gap-4 space-y-0 p-6 pb-0 sm:p-6 xl:p-7 xl:pb-0 3xl:p-8 3xl:pb-0 5xl:p-10 5xl:pb-0">
+      {/* 🟢 Middle Detailed Grid: Module Snapshot & System Status */}
+      <div className="grid w-full items-start gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+        {/* Module Snapshot Card */}
+        <Card className="border border-border/80 bg-card/60 backdrop-blur-md shadow-2xs min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-4 p-5 pb-3">
             <div className="min-w-0 flex-1">
-              <CardTitle className="text-foreground truncate text-lg font-bold tracking-tight">
-                <I18n>Snapshot Title</I18n>
+              <CardTitle className="text-foreground text-base font-bold tracking-tight truncate">
+                <I18n>Platform Snapshot</I18n>
               </CardTitle>
-              <CardDescription className="text-muted-foreground mt-1 text-xs leading-relaxed font-medium break-words">
-                <I18n>Snapshot Description</I18n>
+              <CardDescription className="text-muted-foreground text-xs font-medium truncate mt-0.5">
+                <I18n>Live metrics for key content modules</I18n>
               </CardDescription>
             </div>
-            <div className="bg-muted text-muted-foreground border-border inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-none sm:rounded-xl border select-none">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-muted/30 text-muted-foreground">
               <Clock3 className="h-4 w-4" />
             </div>
           </CardHeader>
 
-          <CardContent className="mt-1 p-6 sm:p-6 xl:p-7 xl:pt-2 3xl:p-8 3xl:pt-3 5xl:p-10 5xl:pt-4">
-            <div className="grid w-full gap-3 sm:grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-8">
+          <CardContent className="p-5 pt-2">
+            <div className="grid w-full gap-3 sm:grid-cols-2">
               {moduleCards.map((card) => {
                 const Icon = card.icon;
 
                 return (
                   <div
                     key={card.key}
-                    className="border-border bg-background/50 hover:bg-background/80 w-full min-w-0 rounded-none sm:rounded-xl border p-4 transition-colors"
+                    className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3.5 transition-colors hover:bg-muted/50"
                   >
-                    <div className="flex w-full min-w-0 items-center gap-3">
-                      <div className="bg-card text-muted-foreground border-border inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none sm:rounded-lg border shadow-xs select-none">
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-muted-foreground/90 block truncate text-xs font-semibold tracking-wider uppercase">
-                          {card.label}
-                        </p>
-                        <div className="block truncate">
-                          <AnimatedCount
-                            value={card.value}
-                            locale={locale}
-                            variant="primary"
-                            size="xl"
-                            className="text-foreground"
-                          />
-                        </div>
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground shadow-2xs">
+                      <Icon className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-muted-foreground text-[10px] font-bold tracking-widest uppercase truncate">
+                        {card.label}
+                      </p>
+                      <div className="block truncate">
+                        <AnimatedCount
+                          value={card.value}
+                          locale={locale}
+                          variant="primary"
+                          size="lg"
+                          className="font-bold text-foreground"
+                        />
                       </div>
                     </div>
                   </div>
@@ -191,93 +196,89 @@ export async function AdminStatsOverview({ locale, variant = "default" }: AdminS
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card flex w-full min-w-0 flex-col justify-between shadow-xs">
-          <CardHeader className="flex w-full flex-row items-start justify-between gap-4 space-y-0 p-6 pb-0 sm:p-6 xl:p-7 xl:pb-0 3xl:p-8 3xl:pb-0 5xl:p-10 5xl:pb-0">
-            <div className="min-w-0 flex-1 space-y-1">
-              <p className="text-primary truncate text-xs font-bold tracking-[0.25em] uppercase">
-                <I18n>System Status</I18n>
+        {/* System Integrity & Health Status Card */}
+        <Card className="border border-border/80 bg-card/60 backdrop-blur-md shadow-2xs min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-4 p-5 pb-3">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <p className="text-primary text-[10px] font-bold tracking-widest uppercase">
+                <I18n>Infrastructure</I18n>
               </p>
-              <CardTitle className="text-foreground truncate text-lg font-bold tracking-tight">
-                <I18n>Integrity Title</I18n>
+              <CardTitle className="text-foreground text-base font-bold tracking-tight truncate">
+                <I18n>System Health</I18n>
               </CardTitle>
             </div>
 
             <Badge
               variant="outline"
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tracking-wider uppercase transition-colors select-none",
+                "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase select-none",
                 isHealthy
-                  ? "border-success/20 bg-success/10 text-success"
-                  : "border-warning/20 bg-warning/10 text-warning"
+                  ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400"
               )}
             >
               <span
                 className={cn(
-                  "h-1.5 w-1.5 animate-pulse rounded-full",
-                  isHealthy ? "bg-success" : "bg-warning"
+                  "h-1.5 w-1.5 rounded-full",
+                  isHealthy ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
                 )}
               />
               {isHealthy ? "Healthy" : "Degraded"}
             </Badge>
           </CardHeader>
 
-          <CardContent className="p-6 sm:p-6 xl:p-7 xl:pt-2 3xl:p-8 3xl:pt-3 5xl:p-10 5xl:pt-4">
-            <p className="text-muted-foreground text-xs leading-relaxed font-medium break-words">
-              <I18n>Integrity Description</I18n>
+          <CardContent className="p-5 pt-1 space-y-4">
+            <p className="text-muted-foreground text-xs leading-relaxed font-medium">
+              <I18n>Real-time database connectivity and runtime status.</I18n>
             </p>
 
-            <dl className="mt-6 w-full min-w-0 space-y-3.5">
-              <div className="border-border flex w-full items-center justify-between gap-4 border-b pb-3">
-                <dt className="text-muted-foreground shrink-0 text-xs font-medium">
-                  <I18n>Database Status</I18n>
+            <dl className="w-full space-y-2.5 text-xs">
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <dt className="text-muted-foreground font-medium flex items-center gap-1.5">
+                  <Database className="h-3.5 w-3.5 text-muted-foreground/70" />
+                  <I18n>Database</I18n>
                 </dt>
                 <dd
                   className={cn(
-                    "truncate text-xs font-bold tracking-wide uppercase",
-                    isDbUp ? "text-success" : "text-destructive"
+                    "font-bold uppercase tracking-wider text-[11px] inline-flex items-center gap-1",
+                    isDbUp ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
                   )}
                 >
-                  {isDbUp ? "Database Up" : "Database Down"}
+                  {isDbUp ? (
+                    <>
+                      <CheckCircle2 className="h-3 w-3" /> <I18n>Operational</I18n>
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle className="h-3 w-3" /> <I18n>Offline</I18n>
+                    </>
+                  )}
                 </dd>
               </div>
 
-              <div className="border-border flex w-full items-center justify-between gap-4 border-b pb-3">
-                <dt className="text-muted-foreground shrink-0 text-xs font-medium">
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <dt className="text-muted-foreground font-medium">
                   <I18n>Last Updated</I18n>
                 </dt>
-                <dd className="text-foreground min-w-0 truncate text-right text-xs font-semibold">
+                <dd className="text-foreground font-semibold">
                   {formatDateTime(stats.overview.lastUpdatedAt, locale)}
                 </dd>
               </div>
 
-              <div className="border-border flex w-full items-center justify-between gap-4 border-b pb-3">
-                <dt className="text-muted-foreground shrink-0 text-xs font-medium">
-                  <I18n>Last Health Check</I18n>
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <dt className="text-muted-foreground font-medium">
+                  <I18n>Health Check At</I18n>
                 </dt>
-                <dd className="text-foreground min-w-0 truncate text-right text-xs font-semibold">
+                <dd className="text-foreground font-semibold">
                   {formatDateTime(health.checkedAt, locale)}
                 </dd>
               </div>
 
-              <div className="border-border flex w-full items-center justify-between gap-4 border-b pb-3">
-                <dt className="text-muted-foreground shrink-0 text-xs font-medium">
-                  <I18n>Careers And Partners</I18n>
-                </dt>
-                <dd className="text-foreground min-w-0 truncate text-right text-xs font-bold">
-                  <AnimatedCount
-                    value={stats.entities.careers + stats.entities.partners}
-                    locale={locale}
-                    size="sm"
-                    className="text-foreground"
-                  />
-                </dd>
-              </div>
-
-              <div className="flex w-full items-center justify-between gap-4">
-                <dt className="text-muted-foreground shrink-0 text-xs font-medium">
+              <div className="flex items-center justify-between">
+                <dt className="text-muted-foreground font-medium">
                   <I18n>Taxonomy Coverage</I18n>
                 </dt>
-                <dd className="text-foreground min-w-0 truncate text-right text-xs font-bold">
+                <dd className="text-foreground font-bold">
                   <AnimatedCount
                     value={
                       stats.entities.categories +

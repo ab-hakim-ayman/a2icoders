@@ -2,16 +2,17 @@
 
 import { useTranslations } from "next-intl";
 
-interface I18nProps {
+export interface I18nProps {
   children: string;
 }
 
 export default function I18n({ children }: I18nProps) {
-  try {
-    const t = useTranslations();
+  const t = useTranslations();
 
-    const safeKey = children.replace(/\./g, "");
-    return <>{t(safeKey)}</>;
+  if (!children) return null;
+
+  try {
+    return <>{t(children)}</>;
   } catch (error) {
     return <>{children}</>;
   }

@@ -1,4 +1,3 @@
-// 🟢 src/shared/components/ScrollToTop.tsx
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
@@ -9,30 +8,48 @@ export function ScrollToTop() {
     const searchParams = useSearchParams();
 
     useEffect(() => {
-        // 🎯 ১. ব্রাউজারের ডিফল্ট স্ক্রল রিস্টোরেশন ডিজেবল করা
+        // 🎯 ১. ব্রাউজারের ডিফল্ট স্ক্রল রিস্টোরেশন ম্যানুয়াল করা
         if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
             window.history.scrollRestoration = "manual";
         }
 
-        // 🎯 ২. সব সম্ভাব্য স্ক্রলিং কন্টেইনারকে ফোর্সবিলি টপে (0px) পাঠিয়ে দেওয়া
+        // 🎯 ২. ইউজার যদি কোনো নির্দিষ্ট সেকশনে লিঙ্ক ধরে আসে (e.g. /about#our-team), তবে স্ক্রোল টপ স্কিপ করবে
+        if (typeof window !== "undefined" && window.location.hash) {
+            const targetElement = document.querySelector(window.location.hash);
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: "smooth" });
+                return;
+            }
+        }
+
+        let animationFrameId: number;
+
+        // 🎯 ৩. Vercel Style Browser Frame Sync (rAF)
         const forceScrollTop = () => {
             window.scrollTo({ top: 0, left: 0, behavior: "instant" });
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
 
-            // যদি কোনো কাস্টম overflowing কন্টেইনার থাকে
+            // কাস্টম মেইন বা অভারফ্লোইং স্ক্রোল কন্টেইনার থাকলে
             const mainElement = document.querySelector("main");
             if (mainElement) {
                 mainElement.scrollTop = 0;
             }
         };
 
+        // ১ম রেন্ডার ফ্রেমে টপে পাঠানো
         forceScrollTop();
 
-        // DOM রেন্ডার হওয়ার সাথে সাথে ৩টি ফ্রেম পর আবার রি-চেক করা (Async Content Load ফিক্স)
-        const timeoutId = setTimeout(forceScrollTop, 10);
+        // নেক্সট ব্রাউজার অ্যানিমেশন ফ্রেমে রি-চেক করা (Async Content / Hydration Jump Safe)
+        animationFrameId = requestAnimationFrame(() => {
+            forceScrollTop();
+        });
 
-        return () => clearTimeout(timeoutId);
+        return () => {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+        };
     }, [pathname, searchParams]);
 
     return null;

@@ -7,33 +7,34 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
-type FeatureBannerAction = {
+export type FeatureBannerAction = {
   label: string;
   href: string;
   variant?: "primary" | "secondary";
   icon?: ReactNode;
 };
 
-type FeatureBannerStat = {
+export type FeatureBannerStat = {
   label: string;
   value: string;
   tone?: string;
 };
 
-// 🎯 ফিক্সড h-[440px] সরিয়ে min-h ফ্লুইড হাইট সেট করা হলো
 const bannerVariants = cva(
-  "relative isolate flex w-full items-center overflow-hidden transition-all duration-300",
+  "relative isolate flex w-full items-center overflow-hidden transition-all duration-300 border-b border-border/60",
   {
     variants: {
       variant: {
-        classic: "min-h-80 sm:min-h-96 bg-foreground text-background",
+        classic: "bg-background text-foreground py-14 sm:py-20 lg:py-24",
         glassmorphic:
-          "min-h-80 sm:min-h-96 bg-foreground/40 text-background backdrop-blur-md",
+          "bg-background/70 text-foreground backdrop-blur-xl py-14 sm:py-20 lg:py-24",
         brutalist:
-          "my-4 min-h-80 sm:min-h-96 border-4 border-border-strong bg-muted shadow-brand text-foreground",
-        "gradient-glow": "min-h-80 sm:min-h-96 bg-foreground text-background",
-        minimal: "bg-background border-border min-h-52 sm:min-h-64 border-b text-foreground",
+          "my-4 border-4 border-border-strong bg-card shadow-md text-foreground py-12 sm:py-16",
+        "gradient-glow":
+          "bg-background text-foreground py-16 sm:py-24 relative overflow-hidden",
+        minimal: "bg-background py-10 sm:py-14 text-foreground",
       },
     },
     defaultVariants: {
@@ -41,42 +42,6 @@ const bannerVariants = cva(
     },
   }
 );
-
-const overlayVariants = cva(
-  "absolute inset-0 z-0 opacity-100 transition-all duration-300 pointer-events-none",
-  {
-    variants: {
-      variant: {
-        classic: "bg-foreground/5",
-        glassmorphic: "bg-foreground/10 backdrop-blur-3xs",
-        brutalist: "bg-transparent",
-        "gradient-glow": "bg-foreground/10",
-        minimal: "bg-transparent",
-      },
-    },
-    defaultVariants: {
-      variant: "classic",
-    },
-  }
-);
-
-const titleVariants = cva("leading-[1.1] font-black tracking-tight transition-all duration-300", {
-  variants: {
-    variant: {
-      minimal: "text-foreground text-xl sm:text-2xl md:text-3xl",
-      brutalist:
-        "border-b-4 border-border-strong pb-2 font-mono text-2xl text-foreground uppercase sm:text-3xl md:text-4xl ",
-      "gradient-glow":
-        "bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-2xl text-transparent sm:text-3xl md:text-4xl",
-      classic: "text-2xl text-background sm:text-3xl md:text-4xl lg:text-5xl drop-shadow-md",
-      glassmorphic:
-        "text-2xl text-primary-foreground sm:text-3xl md:text-4xl lg:text-5xl drop-shadow-md",
-    },
-  },
-  defaultVariants: {
-    variant: "classic",
-  },
-});
 
 interface FeatureBannerProps extends VariantProps<typeof bannerVariants> {
   eyebrow: string;
@@ -93,6 +58,7 @@ interface FeatureBannerProps extends VariantProps<typeof bannerVariants> {
   imagePosition?: string;
   videoSrc?: string;
   videoPoster?: string;
+  className?: string;
 }
 
 export function FeatureBanner({
@@ -111,6 +77,7 @@ export function FeatureBanner({
   imagePosition = "center",
   videoSrc,
   videoPoster,
+  className,
 }: FeatureBannerProps) {
   const router = useRouter();
 
@@ -128,8 +95,9 @@ export function FeatureBanner({
   };
 
   return (
-    <section className={bannerVariants({ variant })}>
-      {imageSrc && !isMinimal && !isGlow && (
+    <section className={cn(bannerVariants({ variant }), className)}>
+      {/* 🟢 1. Background Image Asset */}
+      {imageSrc && !isMinimal && (
         <>
           <Image
             src={imageSrc}
@@ -137,15 +105,18 @@ export function FeatureBanner({
             fill
             priority={imagePriority}
             sizes="100vw"
-            className={`object-cover transition-all duration-500 select-none ${isBrutalist ? "contrast-[1.1] grayscale" : "brightness-100"
-              }`}
+            className={cn(
+              "object-cover transition-all duration-500 select-none opacity-20 dark:opacity-30",
+              isBrutalist && "contrast-125 grayscale opacity-100"
+            )}
             style={{ objectPosition: imagePosition }}
           />
-          {!isBrutalist && <div className={overlayVariants({ variant })} />}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
         </>
       )}
 
-      {videoSrc && !isMinimal && !isGlow && (
+      {/* 🟢 2. Video Background */}
+      {videoSrc && !isMinimal && (
         <>
           <video
             src={videoSrc}
@@ -154,39 +125,45 @@ export function FeatureBanner({
             muted
             loop
             playsInline
-            className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 select-none ${isBrutalist ? "contrast-[1.1] grayscale" : "brightness-100"
-              }`}
+            className={cn(
+              "absolute inset-0 h-full w-full object-cover select-none opacity-20 dark:opacity-30",
+              isBrutalist && "contrast-125 grayscale opacity-100"
+            )}
             style={{ objectPosition: imagePosition }}
           />
-          {!isBrutalist && <div className={overlayVariants({ variant })} />}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
         </>
       )}
 
-      {isGlow && (
-        <div className="absolute inset-0 z-0">
-          <div className="bg-primary/20 absolute -top-[40%] -left-[20%] h-[80%] w-[70%] animate-pulse rounded-full blur-[120px]" />
-          <div className="bg-primary/15 absolute -right-[10%] -bottom-[30%] h-[70%] w-[60%] rounded-full blur-[100px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff02_1px,transparent_1px),linear-gradient(to_bottom,#ffffff02_1px,transparent_1px)] bg-[size:32px_32px] opacity-40" />
-          <div className={overlayVariants({ variant })} />
+      {/* 🟢 3. Vercel Style Glow & Subtle Grid Background */}
+      {(isGlow || variant === "classic") && !imageSrc && !videoSrc && (
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-primary/10 blur-[120px] rounded-full" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]" />
         </div>
       )}
 
-      {/* 🎯 কন্টেন্ট প্যাডিং সুষম ও ব্যালেন্সড করা হলো */}
-      <div className="relative z-10 container-custom w-full py-12 sm:py-16 lg:py-20">
+      {/* 🟢 4. Main Hero Content Container */}
+      <div className="relative z-10 container-custom w-full">
         <ScrollReveal className="w-full">
           <div
-            className={`flex w-full max-w-3xl flex-col gap-4 ${isBrutalist || isGlass ? "items-start text-left" : "mx-auto items-center text-center"
-              }`}
+            className={cn(
+              "flex w-full max-w-3xl flex-col gap-4",
+              isBrutalist || isGlass
+                ? "items-start text-left"
+                : "mx-auto items-center text-center"
+            )}
           >
+            {/* Eyebrow Label Pill */}
             <div
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-xs font-bold tracking-[0.2em] uppercase shadow-xs select-none ${isMinimal
-                  ? "border-primary/20 bg-primary/5 text-primary"
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-widest uppercase select-none transition-all",
+                isMinimal
+                  ? "border-primary/20 bg-primary/10 text-primary"
                   : isBrutalist
                     ? "text-foreground border-border-strong bg-warning rounded-none border-2 shadow-md"
-                    : isGlass
-                      ? "bg-card/10 text-foreground border-border backdrop-blur-md"
-                      : "bg-card/5 text-muted-foreground border-border/20"
-                }`}
+                    : "bg-muted/40 border-border/80 text-primary shadow-2xs backdrop-blur-md"
+              )}
             >
               {icon ? (
                 <span className="text-primary flex h-3.5 w-3.5 items-center justify-center">
@@ -198,49 +175,43 @@ export function FeatureBanner({
               <span>{eyebrow}</span>
             </div>
 
-            <h1 className={titleVariants({ variant })}>{title}</h1>
-
-            <p
-              className={`text-sm leading-relaxed sm:text-base ${isMinimal
-                  ? "text-muted-foreground/90 font-medium"
-                  : isBrutalist
-                    ? "text-foreground font-mono"
-                    : "text-primary-foreground/90 font-normal"
-                }`}
+            {/* Main Headline */}
+            <h1
+              className={cn(
+                "text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] text-foreground",
+                isGlow &&
+                "bg-gradient-to-b from-foreground via-foreground/90 to-foreground/60 bg-clip-text text-transparent",
+                isBrutalist && "font-mono uppercase text-3xl sm:text-4xl"
+              )}
             >
+              {title}
+            </h1>
+
+            {/* Lead Description */}
+            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
               {description}
             </p>
 
-            {supportingCopy ? (
-              <p
-                className={`text-xs leading-relaxed sm:text-sm ${isMinimal
-                    ? "text-muted-foreground/80 font-medium"
-                    : isBrutalist
-                      ? "text-foreground font-mono"
-                      : "text-primary-foreground/80"
-                  }`}
-              >
+            {supportingCopy && (
+              <p className="text-xs sm:text-sm text-muted-foreground/80 max-w-xl leading-relaxed">
                 {supportingCopy}
               </p>
-            ) : null}
+            )}
 
+            {/* Stats Row */}
             {stats.length > 0 && !isMinimal && (
               <div
-                className={`flex flex-wrap gap-x-8 gap-y-3 pt-3 ${isBrutalist || isGlass ? "justify-start" : "justify-center"
-                  }`}
+                className={cn(
+                  "flex flex-wrap gap-x-8 gap-y-3 pt-4 border-t border-border/60 mt-2 w-full max-w-xl",
+                  isBrutalist || isGlass ? "justify-start" : "justify-center"
+                )}
               >
                 {stats.slice(0, 4).map((stat) => (
                   <div key={`${stat.label}-${stat.value}`} className="flex flex-col">
-                    <span
-                      className={`text-xl font-black tracking-tight sm:text-2xl ${isBrutalist ? "text-foreground font-mono" : "text-primary-foreground"
-                        }`}
-                    >
+                    <span className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                       {stat.value}
                     </span>
-                    <span
-                      className={`text-xs font-semibold tracking-[0.18em] uppercase ${isBrutalist ? "text-foreground" : "text-primary-foreground/70"
-                        }`}
-                    >
+                    <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                       {stat.label}
                     </span>
                   </div>
@@ -248,30 +219,33 @@ export function FeatureBanner({
               </div>
             )}
 
+            {/* Chips & Tags */}
             {chips.length > 0 && !isMinimal && (
               <div
-                className={`flex flex-wrap gap-2 pt-2 ${isBrutalist || isGlass ? "justify-start" : "justify-center"
-                  }`}
+                className={cn(
+                  "flex flex-wrap gap-1.5 pt-2",
+                  isBrutalist || isGlass ? "justify-start" : "justify-center"
+                )}
               >
                 {chips.slice(0, 5).map((chip) => (
                   <Badge
                     key={chip}
-                    variant={isBrutalist ? "default" : "outline"}
-                    className={`px-4 py-0.5 text-xs font-medium transition-all duration-200 hover:cursor-pointer ${isBrutalist
-                        ? "bg-card text-foreground hover:bg-muted border-border-strong rounded-none border-2 shadow-md"
-                        : "bg-card/5 text-foreground hover:bg-card/15 border-border/20 rounded-full backdrop-blur-xs"
-                      }`}
+                    variant="outline"
+                    className="px-3 py-0.5 text-[11px] font-semibold rounded-full border-border/80 bg-muted/30 text-muted-foreground hover:text-foreground transition-all cursor-default"
                   >
-                    {chip}
+                    #{chip}
                   </Badge>
                 ))}
               </div>
             )}
 
+            {/* Action Buttons Toolbar */}
             {actions.length > 0 && (
               <div
-                className={`flex w-full flex-wrap gap-3 pt-3 ${isBrutalist || isGlass ? "justify-start" : "justify-center"
-                  }`}
+                className={cn(
+                  "flex w-full flex-wrap gap-3 pt-4",
+                  isBrutalist || isGlass ? "justify-start" : "justify-center"
+                )}
               >
                 {actions.slice(0, 2).map((action) => {
                   const isPrimary = action.variant !== "secondary";
@@ -279,18 +253,18 @@ export function FeatureBanner({
                     <Button
                       key={`${action.label}-${action.href}`}
                       onClick={() => handleNavigation(action.href)}
-                      className={`h-11 rounded-md px-6 text-xs font-bold tracking-wider uppercase transition-all duration-200 hover:-translate-y-0.5 hover:cursor-pointer ${isBrutalist
-                          ? "shadow-brand border-border-strong bg-info hover:bg-info/80 text-foreground rounded-none border-2 font-mono"
-                          : isPrimary
-                            ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
-                            : "bg-card/5 text-primary-foreground hover:bg-card/15 border-border"
-                        }`}
+                      className={cn(
+                        "h-10 rounded-full px-5 text-xs font-semibold tracking-wide transition-all duration-200 hover:-translate-y-0.5 cursor-pointer",
+                        isPrimary
+                          ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs"
+                          : "border border-border/80 bg-background text-foreground hover:bg-muted/60"
+                      )}
                     >
                       <span>{action.label}</span>
                       {action.icon ? (
                         <span className="ml-2">{action.icon}</span>
                       ) : (
-                        <span className="ml-1.5">→</span>
+                        <span className="ml-1.5 opacity-70">→</span>
                       )}
                     </Button>
                   );

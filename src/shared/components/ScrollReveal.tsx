@@ -12,22 +12,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const scrollRevealVariants = cva(
-  "motion-safe:transition-all motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[transform,opacity,filter] motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:blur-none",
+  "transform-gpu backface-hidden motion-safe:transition-all motion-safe:ease-[cubic-bezier(0.21,0.47,0.32,0.98)] will-change-[transform,opacity,filter] motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:blur-none",
   {
     variants: {
       variant: {
         "fade-up":
-          "translate-y-6 opacity-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
+          "translate-y-4 opacity-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
         "fade-down":
-          "-translate-y-6 opacity-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
+          "-translate-y-4 opacity-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
         "fade-left":
-          "translate-x-6 opacity-0 data-[visible=true]:translate-x-0 data-[visible=true]:opacity-100",
+          "translate-x-4 opacity-0 data-[visible=true]:translate-x-0 data-[visible=true]:opacity-100",
         "fade-right":
-          "-translate-x-6 opacity-0 data-[visible=true]:translate-x-0 data-[visible=true]:opacity-100",
+          "-translate-x-4 opacity-0 data-[visible=true]:translate-x-0 data-[visible=true]:opacity-100",
         "zoom-in":
-          "scale-[0.96] opacity-0 data-[visible=true]:scale-100 data-[visible=true]:opacity-100",
+          "scale-[0.97] opacity-0 data-[visible=true]:scale-100 data-[visible=true]:opacity-100",
         "blur-reveal":
-          "blur-md translate-y-4 opacity-0 data-[visible=true]:blur-none data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
+          "blur-[6px] translate-y-3 opacity-0 data-[visible=true]:blur-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
+        "glass-reveal":
+          "scale-[0.98] blur-[4px] translate-y-2 opacity-0 data-[visible=true]:scale-100 data-[visible=true]:blur-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
       },
     },
     defaultVariants: {
@@ -37,7 +39,8 @@ const scrollRevealVariants = cva(
 );
 
 interface ScrollRevealProps
-  extends HTMLAttributes<HTMLElement>, VariantProps<typeof scrollRevealVariants> {
+  extends HTMLAttributes<HTMLElement>,
+  VariantProps<typeof scrollRevealVariants> {
   as?: ElementType;
   children: ReactNode;
   delay?: number;
@@ -52,8 +55,8 @@ export function ScrollReveal({
   className,
   variant,
   delay = 0,
-  duration = 600,
-  threshold = 0.12,
+  duration = 500,
+  threshold = 0.1,
   once = true,
   style,
   ...rest
@@ -77,7 +80,7 @@ export function ScrollReveal({
       },
       {
         threshold,
-        rootMargin: "0px 0px -4% 0px",
+        rootMargin: "0px 0px -50px 0px", // Fast trigger point for high frame rates
       }
     );
 

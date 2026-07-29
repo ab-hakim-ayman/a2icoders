@@ -1,26 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
-// 🎛️ CVA diye button-er variant styling (base class e cursor-default add kora hoyeche)
 const scrollButtonVariants = cva(
-  "z-10 h-11 w-11 cursor-default p-0 transition-all duration-200 hover:-translate-y-0.5",
+  "relative z-10 h-10 w-10 p-0 cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center",
   {
     variants: {
       variant: {
         classic:
-          "bg-card border border-border text-foreground hover:bg-muted hover:border-primary/30 shadow-md rounded-full",
+          "bg-card/90 border border-border/80 text-foreground hover:bg-card shadow-md rounded-full backdrop-blur-md",
         glassmorphic:
-          "bg-background/40 border border-border text-foreground backdrop-blur-md hover:bg-card/10 shadow-lg rounded-full",
+          "bg-background/60 border border-border/50 text-foreground backdrop-blur-xl hover:bg-background/80 shadow-lg rounded-full",
         brutalist:
-          "bg-card border-3 border-border-strong text-foreground rounded-none shadow-brand hover:bg-muted",
+          "bg-card border-2 border-border-strong text-foreground rounded-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-muted",
         "gradient-glow":
-          "bg-foreground border border-border text-background shadow-brand hover:border-primary/50 rounded-full",
+          "bg-foreground border border-border/60 text-background shadow-md hover:opacity-90 rounded-full",
         minimal:
-          "bg-transparent border-transparent text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl shadow-none",
+          "bg-muted/40 border border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/80 rounded-xl shadow-2xs",
       },
     },
     defaultVariants: {
@@ -51,12 +51,13 @@ export function FloatingScrollButton({
   className = "",
 }: FloatingScrollButtonProps) {
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [canScroll, setCanScroll] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const sync = () => {
-      const { maxScroll, progress } = getScrollMetrics();
-      setCanScroll(maxScroll > 160);
+      const { scrollTop, progress } = getScrollMetrics();
+      // Show button after user scrolls 200px down
+      setIsVisible(scrollTop > 200);
       setScrollProgress(progress);
     };
 
@@ -71,14 +72,9 @@ export function FloatingScrollButton({
     };
   }, []);
 
-  if (!canScroll) return null;
-
-  const shouldGoTop = scrollProgress > 0.52;
-
   const handleClick = () => {
-    const { documentHeight } = getScrollMetrics();
     window.scrollTo({
-      top: shouldGoTop ? 0 : documentHeight,
+      top: 0,
       behavior: "smooth",
     });
   };
@@ -87,32 +83,39 @@ export function FloatingScrollButton({
   const isBrutalist = variant === "brutalist";
   const isGlow = variant === "gradient-glow";
 
-  const radius = 20;
+  const radius = 18;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - scrollProgress * circumference;
 
   return (
     <div
-      className={`group fixed right-5 bottom-5 z-40 flex items-center justify-center sm:right-6 sm:bottom-6 ${className}`}
+      className={cn(
+        "group fixed right-5 bottom-5 z-40 flex items-center justify-center transition-all duration-300 sm:right-6 sm:bottom-6",
+        isVisible
+          ? "opacity-100 scale-100 pointer-events-auto"
+          : "opacity-0 scale-90 pointer-events-none translate-y-2",
+        className
+      )}
     >
-      {/* 🔄 SVG Progress Circle */}
+      {/* 🔄 Vercel Style SVG Radial Progress Ring */}
       {!isMinimal && !isBrutalist && (
-        <svg className="pointer-events-none absolute z-0 h-13 w-13 -rotate-90" aria-hidden="true">
+        <svg className="pointer-events-none absolute z-0 h-12 w-12 -rotate-90" aria-hidden="true">
           <circle
-            cx="26"
-            cy="26"
+            cx="24"
+            cy="24"
             r={radius}
-            className="stroke-muted/20 fill-none"
-            strokeWidth="2.5"
+            className="stroke-border/40 fill-none"
+            strokeWidth="2"
           />
           <circle
-            cx="26"
-            cy="26"
+            cx="24"
+            cy="24"
             r={radius}
-            className={`fill-none transition-all duration-700 ease-out ${
-              isGlow ? "stroke-primary" : "stroke-primary/70"
-            }`}
-            strokeWidth="2.5"
+            className={cn(
+              "fill-none transition-all duration-300 ease-out",
+              isGlow ? "stroke-primary-foreground" : "stroke-primary"
+            )}
+            strokeWidth="2"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             strokeLinecap="round"
@@ -120,19 +123,15 @@ export function FloatingScrollButton({
         </svg>
       )}
 
-      {/* 🔘 Scroll Button trigger via CVA (with cursor-default) */}
+      {/* 🔘 Clean Action Button */}
       <Button
         type="button"
         variant="ghost"
         onClick={handleClick}
-        aria-label={shouldGoTop ? "Scroll to top" : "Scroll to bottom"}
-        className={scrollButtonVariants({ variant })}
+        aria-label="Scroll to top"
+        className={cn(scrollButtonVariants({ variant }))}
       >
-        {shouldGoTop ? (
-          <ArrowUp className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
-        ) : (
-          <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
-        )}
+        <ArrowUp className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
       </Button>
     </div>
   );

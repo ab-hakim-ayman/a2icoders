@@ -2,11 +2,16 @@
 
 import type { ReactNode } from "react";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
-import { AlertTriangle, Search, Loader2 } from "lucide-react";
+import { AlertCircle, FileSearch, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export type StateScreenType = "loading" | "notFound" | "error";
 export type StateScreenVariant =
-  "classic" | "glassmorphic" | "brutalist" | "gradient-glow" | "minimal";
+  | "classic"
+  | "glassmorphic"
+  | "brutalist"
+  | "gradient-glow"
+  | "minimal";
 
 interface StateScreenProps {
   state?: StateScreenType;
@@ -17,30 +22,32 @@ interface StateScreenProps {
   code?: string;
   actions?: ReactNode;
   compact?: boolean;
+  className?: string;
 }
 
-const typeStyles = {
+const typeConfig = {
   error: {
-    badge: "text-destructive border-destructive/20 bg-destructive/5",
-    dot: "bg-destructive shadow-brand shadow-destructive/50",
+    badge: "text-destructive border-destructive/20 bg-destructive/10",
+    dot: "bg-destructive shadow-xs",
+    icon: AlertCircle,
+    defaultTitle: "System Error Occurred",
+    defaultDesc: "We encountered an unexpected issue while processing this request.",
   },
   loading: {
-    badge: "text-primary border-primary/20 bg-primary/5",
-    dot: "bg-primary shadow-brand",
+    badge: "text-primary border-primary/20 bg-primary/10",
+    dot: "bg-primary shadow-xs",
+    icon: Loader2,
+    defaultTitle: "Loading Workspace...",
+    defaultDesc: "Fetching operational records and context details.",
   },
   notFound: {
-    badge: "text-muted-foreground border-border bg-muted/40",
-    dot: "bg-muted-foreground",
+    badge: "text-muted-foreground border-border bg-muted/50",
+    dot: "bg-muted-foreground/60",
+    icon: FileSearch,
+    defaultTitle: "Resource Not Found",
+    defaultDesc: "The requested entity or record does not exist or has been relocated.",
   },
 } as const;
-
-function normalizeTitle(title: string) {
-  const trimmed = title.trim();
-  if (/^loading\s+/i.test(trimmed)) return "titles.loading";
-  if (/^unable to load\s+/i.test(trimmed)) return "titles.unableToLoad";
-  if (/not found\.?$/i.test(trimmed)) return "titles.notFound";
-  return null;
-}
 
 export function StateScreen({
   state = "loading",
@@ -51,131 +58,90 @@ export function StateScreen({
   code,
   actions,
   compact = false,
+  className,
 }: StateScreenProps) {
-  const tStyle = typeStyles[state];
+  const config = typeConfig[state];
+  const IconComponent = config.icon;
 
-  const isMinimal = variant === "minimal";
-  const isBrutalist = variant === "brutalist";
-  const isGlass = variant === "glassmorphic";
-  const isGlow = variant === "gradient-glow";
-
-  const containerStyle = isMinimal
-    ? "bg-transparent border-0 shadow-none p-4"
-    : isBrutalist
-      ? "border-4 border-border-strong bg-card rounded-none shadow-brand p-6 md:p-8"
-      : isGlass
-        ? "border border-border/20 bg-card/5 backdrop-blur-md rounded-xl p-6 md:p-10 shadow-xl"
-        : isGlow
-          ? "border border-border bg-background rounded-xl p-6 md:p-10 shadow-brand"
-          : "border border-border bg-card rounded-xl p-6 md:p-10 shadow-2xs";
-
-  const titleKey = title ? normalizeTitle(title) : null;
-  const finalTitle = titleKey ? titleKey : (title ?? `${state}Title`);
-  const finalDescription = description ?? `${state}Description`;
-  const finalBadge = `${state}Badge`;
+  const finalTitle = title || config.defaultTitle;
+  const finalDescription = description || config.defaultDesc;
 
   return (
     <section
-      className={`flex w-full items-center justify-center ${compact ? "py-6" : "min-h-[75vh] px-4 py-12"}`}
+      className={cn(
+        "flex w-full items-center justify-center transition-all",
+        compact ? "py-8" : "min-h-[60vh] px-4 py-16",
+        className
+      )}
     >
-      <ScrollReveal variant="blur-reveal" className="w-full max-w-5xl">
-        <div className={`relative z-10 w-full overflow-hidden ${containerStyle}`}>
-          {}
-          {isGlow && (
+      <ScrollReveal variant="blur-reveal" className="w-full max-w-2xl">
+        <div
+          className={cn(
+            "relative w-full overflow-hidden text-center sm:text-left rounded-2xl border border-border/80 bg-card/60 p-6 sm:p-8 md:p-10 shadow-xs backdrop-blur-md",
+            variant === "glassmorphic" && "border-border/40 bg-card/30 backdrop-blur-xl shadow-lg",
+            variant === "minimal" && "border-0 bg-transparent shadow-none p-0",
+            variant === "brutalist" && "border-2 border-border bg-background shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none"
+          )}
+        >
+          {/* Vercel Glow Radial Gradient */}
+          {variant === "gradient-glow" && (
             <div
-              className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(var(--primary),0.08),transparent_100%)]"
+              className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
               aria-hidden="true"
             />
           )}
 
-          <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12 3xl:grid-cols-5 5xl:grid-cols-8">
-            {}
-            <div
-              className={`flex flex-col items-start space-y-6 rounded-xl p-6 ${
-                isBrutalist
-                  ? "bg-muted border-border-strong rounded-none border-2"
-                  : "border-border bg-muted/30 border"
-              }`}
-            >
-              {}
+          <div className="flex flex-col items-center sm:flex-row sm:items-start gap-6 sm:gap-8">
+            {/* Status Icon Container */}
+            <div className="flex shrink-0 flex-col items-center gap-3">
               <div
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-xs font-black tracking-[0.2em] uppercase select-none ${
-                  isBrutalist
-                    ? "text-foreground border-border-strong bg-warning rounded-none border-2 shadow-md"
-                    : tStyle.badge
-                }`}
+                className={cn(
+                  "flex h-12 w-12 items-center justify-center rounded-2xl border border-border/80 bg-muted/40 shadow-2xs",
+                  state === "error" && "border-destructive/20 bg-destructive/10 text-destructive",
+                  state === "loading" && "border-primary/20 bg-primary/10 text-primary"
+                )}
               >
-                <span
-                  className={`h-2 w-2 rounded-full ${isBrutalist ? "bg-foreground" : tStyle.dot}`}
-                />
-                <span>{finalBadge}</span>
-              </div>
-
-              {}
-              <div className="pt-1">
                 {code ? (
-                  <h1
-                    className={`text-5xl font-black tracking-tighter sm:text-6xl ${isBrutalist ? "text-foreground font-mono" : "text-foreground"}`}
-                  >
-                    {code}
-                  </h1>
-                ) : state === "loading" ? (
-                  <div className="text-primary relative flex h-10 w-10 items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin" />
-                  </div>
-                ) : state === "error" ? (
-                  <div className="bg-destructive/10 text-destructive border-destructive/20 flex h-11 w-11 items-center justify-center rounded-none sm:rounded-xl border">
-                    <AlertTriangle className="h-5 w-5" />
-                  </div>
+                  <span className="font-mono text-base font-black tracking-tight">{code}</span>
                 ) : (
-                  <div className="bg-muted text-muted-foreground border-border flex h-11 w-11 items-center justify-center rounded-none sm:rounded-xl border">
-                    <Search className="h-5 w-5" />
-                  </div>
+                  <IconComponent className={cn("h-6 w-6", state === "loading" && "animate-spin")} />
                 )}
               </div>
 
-              {}
-              <div className="w-full space-y-2.5 pt-1 opacity-75">
-                <div className="bg-border/80 h-1.5 w-full rounded-full" />
-                <div className="bg-border/50 h-1.5 w-4/5 rounded-full" />
-                <div className="bg-border/30 h-1.5 w-3/5 rounded-full" />
+              {/* Status Badge */}
+              <div
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-widest uppercase select-none",
+                  config.badge
+                )}
+              >
+                <span className={cn("h-1.5 w-1.5 rounded-full", config.dot)} />
+                <span>{state}</span>
               </div>
             </div>
 
-            {}
-            <div className="space-y-4 text-left">
-              <h2
-                className={`leading-[1.12] tracking-tight ${
-                  isMinimal
-                    ? "text-2xl font-bold"
-                    : isBrutalist
-                      ? "font-mono text-3xl font-black uppercase"
-                      : "text-foreground text-3xl font-extrabold sm:text-4xl"
-                }`}
-              >
+            {/* Content Body */}
+            <div className="flex-1 space-y-2 min-w-0">
+              <h2 className="text-foreground text-lg sm:text-xl font-bold tracking-tight">
                 {finalTitle}
               </h2>
 
-              <p
-                className={`text-sm leading-relaxed sm:text-base ${isBrutalist ? "text-foreground font-mono" : "text-muted-foreground"}`}
-              >
+              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed max-w-lg">
                 {finalDescription}
               </p>
 
+              {/* Extra Debug / Detail Info Box */}
               {detail && (
-                <div
-                  className={`border px-4 py-3 text-xs leading-relaxed font-medium sm:text-sm ${
-                    isBrutalist
-                      ? "bg-card text-foreground border-border-strong rounded-none border-2 font-mono"
-                      : "border-border bg-muted/40 text-muted-foreground rounded-xl"
-                  }`}
-                >
+                <div className="mt-3 rounded-xl border border-border/60 bg-muted/30 p-3 text-left font-mono text-xs text-muted-foreground break-all">
                   {detail}
                 </div>
               )}
 
+              {/* Action Buttons */}
               {actions && (
-                <div className="animate-fade-in flex flex-wrap gap-2.5 pt-2">{actions}</div>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-4">
+                  {actions}
+                </div>
               )}
             </div>
           </div>

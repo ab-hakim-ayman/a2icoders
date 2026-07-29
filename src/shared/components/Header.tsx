@@ -25,6 +25,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
+import { cn } from "@/lib/utils";
 
 const navigation = [
   { key: "home", label: "Home", href: "/" },
@@ -57,7 +58,7 @@ function ProfileAvatar({
 }) {
   const initials = getInitials(name, email);
   return (
-    <div className="border-border bg-muted/80 text-foreground relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border shadow-2xs select-none">
+    <div className="border-border/80 bg-muted/50 text-foreground relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border shadow-2xs select-none transition-transform hover:scale-105">
       {src ? (
         <Image
           src={src}
@@ -68,7 +69,7 @@ function ProfileAvatar({
           className="object-cover"
         />
       ) : (
-        <span className="text-muted-foreground text-xs font-bold tracking-tight">{initials}</span>
+        <span className="text-muted-foreground text-[11px] font-bold tracking-tight">{initials}</span>
       )}
     </div>
   );
@@ -112,7 +113,7 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
   );
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 12);
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -130,27 +131,32 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
 
   const variantStyles = {
     classic: isScrolled
-      ? "bg-background/95 border-b border-border shadow-xs backdrop-blur-md"
-      : "bg-transparent border-transparent",
-    // 🟢 টাইপো ফিক্স করা হলো (`/40` রিমুভড)
-    glassmorphic: "bg-background/70 backdrop-blur-md border-b border-border shadow-xs",
+      ? "bg-background/80 border-b border-border/60 shadow-2xs backdrop-blur-md"
+      : "bg-transparent border-b border-transparent",
+    glassmorphic: "bg-background/60 backdrop-blur-xl border-b border-border/50 shadow-2xs",
     brutalist: "bg-card border-b-4 border-border-strong shadow-md",
     "gradient-glow":
-      "bg-background/80 backdrop-blur-md border-b border-border after:absolute after:bottom-0 after:left-1/4 after:w-1/2 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-primary/50 after:to-transparent",
-    minimal: "bg-background border-b border-border",
+      "bg-background/80 backdrop-blur-md border-b border-border/60 after:absolute after:bottom-0 after:left-1/4 after:w-1/2 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-primary/50 after:to-transparent",
+    minimal: "bg-background border-b border-border/50",
   };
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 w-full transition-all duration-300 ${variantStyles[variant]}`}
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 w-full transition-all duration-300 select-none",
+        variantStyles[variant]
+      )}
     >
-      <nav className="container-custom mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <nav className="container-custom mx-auto flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Brand Logo & Name */}
         <Link href="/" className="group inline-flex min-w-0 shrink-0 items-center gap-2.5">
           <span
-            className={`relative inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden transition-all duration-300 ${variant === "brutalist"
+            className={cn(
+              "relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden transition-all duration-300",
+              variant === "brutalist"
                 ? "text-foreground border-border-strong bg-warning rounded-none border-2 shadow-md"
-                : "border-primary/20 bg-primary/10 text-primary rounded-lg border text-xs font-bold"
-              }`}
+                : "border-border/80 bg-muted/30 group-hover:border-primary/50 text-primary rounded-xl border text-xs font-bold shadow-2xs"
+            )}
           >
             {activeSiteInfo?.logo || activeSiteInfo?.darkLogo ? (
               <>
@@ -179,30 +185,37 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
               <I18n>A2I</I18n>
             )}
           </span>
+
           <span className="flex min-w-0 flex-col">
             <span
-              className={`text-xs leading-none font-black tracking-[0.25em] uppercase ${variant === "brutalist" ? "text-foreground" : "text-primary"
-                }`}
+              className={cn(
+                "text-[10px] leading-none font-bold tracking-widest uppercase",
+                variant === "brutalist" ? "text-foreground" : "text-primary"
+              )}
             >
               {brandKicker}
             </span>
             <span
-              className={`mt-0.5 truncate text-sm leading-none font-bold tracking-tight transition-colors ${variant === "brutalist"
+              className={cn(
+                "mt-0.5 truncate text-xs sm:text-sm leading-none font-bold tracking-tight transition-colors",
+                variant === "brutalist"
                   ? "text-foreground font-mono"
                   : "text-foreground group-hover:text-primary"
-                }`}
+              )}
             >
               {brandTitle}
             </span>
           </span>
         </Link>
 
-        {/* Navigation Bar */}
+        {/* 🚀 Navigation Links - High Contrast Vercel Hover Style */}
         <div
-          className={`hidden items-center gap-0.5 p-0.5 lg:flex xl:gap-1 ${variant === "brutalist"
+          className={cn(
+            "hidden items-center gap-1 p-1 lg:flex",
+            variant === "brutalist"
               ? "bg-card shadow-brand border-border-strong rounded-none border-2"
-              : "bg-muted/40 border-border rounded-full border"
-            }`}
+              : "bg-muted/30 border-border/80 rounded-full border shadow-2xs backdrop-blur-md"
+          )}
         >
           {navigation.map((item) => {
             const active = isActiveLink(item.href);
@@ -210,14 +223,16 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
               <Link
                 key={item.key}
                 href={item.href}
-                className={`px-4 py-2 text-xs font-bold whitespace-nowrap transition-all duration-200 ${active
+                className={cn(
+                  "px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 rounded-full",
+                  active
                     ? variant === "brutalist"
                       ? "text-background rounded-none bg-foreground font-mono"
-                      : "bg-background text-primary border-border rounded-full border shadow-2xs"
+                      : "bg-background text-primary border-border border shadow-xs font-bold"
                     : variant === "brutalist"
                       ? "text-foreground hover:bg-muted font-mono"
-                      : "text-foreground/85 hover:text-primary hover:bg-background/40 rounded-full"
-                  }`}
+                      : "text-muted-foreground/90 hover:text-foreground hover:bg-muted/80 hover:shadow-2xs"
+                )}
               >
                 <I18n>{item.label}</I18n>
               </Link>
@@ -225,22 +240,25 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
           })}
         </div>
 
-        {/* Right Actions */}
+        {/* Right Actions Toolbar */}
         <div className="relative z-50 flex shrink-0 items-center gap-2">
           <div className="hidden md:block">
-            <Suspense fallback={<div className="w-12 h-11 bg-card rounded-full border border-border animate-pulse" />}>
+            <Suspense
+              fallback={<div className="w-10 h-8 bg-card rounded-full border border-border/60 animate-pulse" />}
+            >
               <LanguageSwitcher />
             </Suspense>
           </div>
 
           <ThemeToggle />
 
+          {/* Profile Dropdown */}
           {isAuthenticated ? (
             <div className="hidden lg:block">
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <button className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 transition-opacity hover:opacity-90 focus:outline-hidden" />
+                    <button className="flex items-center gap-1.5 rounded-full border-0 bg-transparent p-0 transition-opacity hover:opacity-80 focus:outline-none cursor-pointer" />
                   }
                 >
                   <ProfileAvatar
@@ -252,28 +270,28 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
 
                 <DropdownMenuContent
                   align="end"
-                  className="border-border bg-popover/95 z-50 w-64 rounded-lg border p-1.5 shadow-md backdrop-blur-md"
+                  className="border-border/80 bg-popover/95 z-50 w-60 rounded-2xl border p-1.5 shadow-xl backdrop-blur-xl animate-in fade-in-80 zoom-in-95"
                 >
                   <DropdownMenuGroup>
-                    <DropdownMenuLabel className="p-2 font-normal">
-                      <div className="bg-muted/40 border-border flex items-center gap-2.5 rounded-none sm:rounded-lg border p-2">
+                    <DropdownMenuLabel className="p-1.5 font-normal">
+                      <div className="bg-muted/50 border-border/60 flex items-center gap-2.5 rounded-xl border p-2">
                         <ProfileAvatar
                           src={profileAvatar}
                           name={profileName}
                           email={currentUser?.email}
                         />
                         <div className="flex min-w-0 flex-col">
-                          <span className="text-foreground truncate text-xs leading-tight font-bold">
+                          <span className="text-foreground truncate text-xs font-bold leading-tight">
                             {profileName}
                           </span>
-                          <span className="text-primary mt-0.5 text-xs leading-none font-black tracking-wider uppercase">
+                          <span className="text-primary mt-0.5 text-[10px] leading-none font-bold tracking-wider uppercase">
                             {profileLabel}
                           </span>
                         </div>
                       </div>
                     </DropdownMenuLabel>
 
-                    <DropdownMenuSeparator />
+                    <DropdownMenuSeparator className="my-1 bg-border/60" />
 
                     {profileActions.map((item) => {
                       const Icon = item.icon;
@@ -283,30 +301,30 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
                           render={
                             <Link
                               href={item.href}
-                              className="text-foreground/90 flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-xs font-semibold focus:outline-hidden"
+                              className="text-foreground/90 flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold hover:bg-muted/80 hover:text-foreground transition-all focus:outline-none"
                             />
                           }
                         >
                           <span className="inline-flex items-center gap-2">
-                            <Icon className="text-muted-foreground h-4 w-4" />
+                            <Icon className="text-muted-foreground h-3.5 w-3.5" />
                             <I18n>{item.label}</I18n>
                           </span>
-                          <ArrowRight className="text-muted-foreground/60 h-3.5 w-3.5" />
+                          <ArrowRight className="text-muted-foreground/50 h-3 w-3" />
                         </DropdownMenuItem>
                       );
                     })}
 
-                    <DropdownMenuSeparator />
+                    <DropdownMenuSeparator className="my-1 bg-border/60" />
 
                     <DropdownMenuItem
                       onClick={handleLogout}
-                      className="text-destructive hover:bg-destructive/10 focus:bg-destructive/10 focus:text-destructive flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-xs font-bold focus:outline-hidden"
+                      className="text-destructive hover:bg-destructive/10 focus:bg-destructive/10 flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-xs font-bold transition-colors focus:outline-none"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <LogOut className="h-4 w-4" />
+                        <LogOut className="h-3.5 w-3.5" />
                         <I18n>Logout</I18n>
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3 w-3 opacity-70" />
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
                 </DropdownMenuContent>
@@ -317,25 +335,27 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
               href="/login"
               className={buttonVariants({
                 variant: "outline",
-                className: `hidden h-8 cursor-pointer px-4 text-xs font-bold shadow-2xs lg:inline-flex ${variant === "brutalist"
-                    ? "bg-card text-foreground hover:bg-muted border-border-strong rounded-none border-2 font-mono shadow-md"
-                    : "border-border hover:bg-muted/80 rounded-full"
-                  }`,
+                className: cn(
+                  "hidden h-8 cursor-pointer px-3.5 text-xs font-bold shadow-2xs lg:inline-flex rounded-full border-border/80 hover:bg-muted/80 hover:border-border transition-all",
+                  variant === "brutalist" &&
+                  "bg-card text-foreground hover:bg-muted border-border-strong rounded-none border-2 font-mono shadow-md"
+                ),
               })}
             >
               <I18n>Login</I18n>
             </Link>
           )}
 
-          {/* Mobile Drawer */}
+          {/* Mobile Sheet Drawer Trigger */}
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger
               render={
                 <button
-                  className={`border-border hover:bg-muted/80 inline-flex h-11 w-11 cursor-pointer items-center justify-center border bg-transparent p-0 shadow-2xs outline-hidden lg:hidden ${variant === "brutalist"
-                      ? "bg-card text-foreground border-border-strong rounded-none border-2 shadow-md"
-                      : "rounded-full"
-                    }`}
+                  className={cn(
+                    "border-border/80 hover:bg-muted/80 inline-flex h-9 w-9 cursor-pointer items-center justify-center border bg-transparent p-0 shadow-2xs outline-none lg:hidden rounded-full transition-colors",
+                    variant === "brutalist" &&
+                    "bg-card text-foreground border-border-strong rounded-none border-2 shadow-md"
+                  )}
                 />
               }
             >
@@ -344,18 +364,20 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
 
             <SheetContent
               side="right"
-              className="border-border bg-background z-max flex w-[min(22rem,calc(100vw-1rem))] flex-col gap-4 rounded-l-xl border-l p-4 shadow-xl"
+              className="border-border/80 bg-background/95 z-max flex w-[min(22rem,calc(100vw-1rem))] flex-col gap-4 rounded-l-2xl border-l p-4 shadow-2xl backdrop-blur-xl"
             >
               <SheetTitle className="sr-only">
-                <I18n>Mobile Device Navigation Drawer</I18n>
+                <I18n>Mobile Navigation Drawer</I18n>
               </SheetTitle>
 
-              <div className="border-border flex items-center justify-between border-b pb-3">
-                <span className="text-muted-foreground text-xs font-black tracking-wider uppercase">
+              <div className="border-border/60 flex items-center justify-between border-b pb-3">
+                <span className="text-muted-foreground text-[10px] font-bold tracking-widest uppercase">
                   <I18n>Main Navigation</I18n>
                 </span>
                 <div className="md:hidden">
-                  <Suspense fallback={<div className="w-12 h-11 bg-card rounded-full border border-border animate-pulse" />}>
+                  <Suspense
+                    fallback={<div className="w-10 h-8 bg-card rounded-full border border-border/60 animate-pulse" />}
+                  >
                     <LanguageSwitcher />
                   </Suspense>
                 </div>
@@ -363,8 +385,8 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
 
               <div className="flex-1 space-y-4 overflow-y-auto pr-0.5">
                 {isAuthenticated ? (
-                  <Card className="border-border bg-muted/20 overflow-hidden rounded-lg shadow-2xs">
-                    <CardContent className="flex items-center gap-3 p-4">
+                  <Card className="border-border/60 bg-muted/30 overflow-hidden rounded-xl shadow-2xs">
+                    <CardContent className="flex items-center gap-3 p-3">
                       <ProfileAvatar
                         src={profileAvatar}
                         name={profileName}
@@ -374,23 +396,23 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
                         <span className="text-foreground truncate text-xs font-bold">
                           {profileName}
                         </span>
-                        <span className="text-primary mt-0.5 text-xs font-black tracking-wider uppercase">
+                        <span className="text-primary mt-0.5 text-[10px] font-bold tracking-wider uppercase">
                           {profileLabel}
                         </span>
                       </div>
                     </CardContent>
                   </Card>
                 ) : (
-                  <Card className="border-border bg-card rounded-lg shadow-2xs">
-                    <CardContent className="space-y-1 p-4">
-                      <h3 className="text-foreground pt-1 text-sm font-bold">
-                        <I18n>Engineering peace of mind</I18n>
+                  <Card className="border-border/60 bg-card/60 rounded-xl shadow-2xs">
+                    <CardContent className="space-y-1 p-3">
+                      <h3 className="text-foreground text-xs font-bold">
+                        <I18n>Engineering Peace of Mind</I18n>
                       </h3>
                     </CardContent>
                   </Card>
                 )}
 
-                <div className="border-border bg-card grid gap-1 rounded-none sm:rounded-md border p-1.5 shadow-2xs">
+                <div className="border-border/60 bg-card/40 grid gap-1 rounded-xl border p-1.5 shadow-2xs">
                   {navigation.map((item) => {
                     const active = isActiveLink(item.href);
                     return (
@@ -398,10 +420,12 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
                         key={item.key}
                         href={item.href}
                         onClick={() => setIsMenuOpen(false)}
-                        className={`flex items-center justify-between rounded-md px-4 py-3 text-xs font-bold transition-all ${active
-                            ? "bg-primary text-primary-foreground font-bold shadow-xs"
-                            : "text-foreground/80 hover:bg-muted"
-                          }`}
+                        className={cn(
+                          "flex items-center justify-between rounded-lg px-3.5 py-2.5 text-xs font-semibold transition-all",
+                          active
+                            ? "bg-primary text-primary-foreground font-bold shadow-2xs"
+                            : "text-foreground/80 hover:bg-muted/80 hover:text-foreground"
+                        )}
                       >
                         <I18n>{item.label}</I18n>
                         <ArrowRight className="h-3.5 w-3.5 opacity-60" />
@@ -411,7 +435,7 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
                 </div>
 
                 {isAuthenticated ? (
-                  <div className="border-border bg-card grid gap-1 rounded-none sm:rounded-md border p-1.5 shadow-2xs">
+                  <div className="border-border/60 bg-card/40 grid gap-1 rounded-xl border p-1.5 shadow-2xs">
                     {profileActions.map((item) => {
                       const Icon = item.icon;
                       return (
@@ -419,10 +443,10 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
                           key={item.href}
                           href={item.href}
                           onClick={() => setIsMenuOpen(false)}
-                          className="text-foreground/80 hover:bg-muted flex items-center justify-between rounded-md px-3 py-3 text-xs font-semibold"
+                          className="text-foreground/80 hover:bg-muted/80 hover:text-foreground flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold"
                         >
                           <span className="inline-flex items-center gap-2">
-                            <Icon className="text-muted-foreground h-4 w-4" />
+                            <Icon className="text-muted-foreground h-3.5 w-3.5" />
                             <I18n>{item.label}</I18n>
                           </span>
                           <ArrowRight className="h-3.5 w-3.5 opacity-60" />
@@ -431,10 +455,10 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
                     })}
                     <button
                       onClick={handleLogout}
-                      className="text-destructive hover:bg-destructive/10 flex w-full cursor-pointer items-center justify-between rounded-md border-0 bg-transparent px-3 py-3 text-left text-xs font-bold"
+                      className="text-destructive hover:bg-destructive/10 flex w-full cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2.5 text-left text-xs font-bold transition-colors"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <LogOut className="h-4 w-4" />
+                        <LogOut className="h-3.5 w-3.5" />
                         <I18n>Logout</I18n>
                       </span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -447,7 +471,7 @@ export function Header({ siteInfo, variant = "classic" }: HeaderProps) {
                       onClick={() => setIsMenuOpen(false)}
                       className={buttonVariants({
                         className:
-                          "inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg text-xs font-bold tracking-wider uppercase",
+                          "inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-xl text-xs font-bold tracking-wider uppercase shadow-xs",
                       })}
                     >
                       <I18n>Contact Us</I18n>

@@ -11,7 +11,6 @@ export { AdminSidebar } from "./AdminSidebar";
 export { AdminHeader } from "./AdminHeader";
 export { Pagination } from "./Pagination";
 export { PreviewSectionHeader } from "./PreviewSectionHeader";
-export { RecordMetadataCard } from "./RecordMetadataCard";
 export * from "./FormattedDate";
 
 export * from "./CustomIntlProvider";

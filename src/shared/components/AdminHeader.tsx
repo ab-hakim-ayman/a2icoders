@@ -2,7 +2,15 @@
 
 import * as React from "react";
 import { useSidebar } from "@/components/ui/sidebar";
-import { Globe, UserCheck, LogOut, ExternalLink, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+    Globe,
+    UserCheck,
+    LogOut,
+    ExternalLink,
+    PanelLeftClose,
+    PanelLeftOpen,
+    ChevronDown,
+} from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { ThemeToggle } from "@/shared/theme";
 import LanguageSwitcher from "@/shared/i18n/components/LanguageSwitcher";
@@ -59,15 +67,14 @@ export function AdminHeader() {
     const isMyProfileActive = pathname?.includes("/admin/profiles/me");
 
     return (
-        <header className="border-border bg-card/40 z-20 flex h-14 shrink-0 items-center justify-between border-b px-4 backdrop-blur-md md:px-6">
-            {/* Left: Sidebar Trigger & Workspace Label */}
-            <div className="flex items-center gap-3">
-                {/* 🎯 Custom Sidebar Trigger with Dynamic Icon */}
+        <header className="border-border/60 bg-background/80 z-20 flex h-13 sm:h-14 shrink-0 items-center justify-between border-b px-3.5 sm:px-5 backdrop-blur-xl select-none">
+            {/* Left: Sidebar Trigger & Workspace Quick Actions */}
+            <div className="flex items-center gap-2.5">
                 <Button
                     variant="ghost"
                     size="icon"
                     onClick={toggleSidebar}
-                    className="border-border hover:bg-muted/80 text-foreground/80 hover:text-foreground h-8 w-8 cursor-pointer rounded-md border shadow-2xs transition-colors"
+                    className="border-border/80 bg-muted/30 hover:bg-muted/80 text-muted-foreground hover:text-foreground h-8 w-8 cursor-pointer rounded-xl border shadow-2xs transition-all"
                 >
                     {open ? (
                         <PanelLeftClose className="h-4 w-4" />
@@ -79,38 +86,42 @@ export function AdminHeader() {
             </div>
 
             {/* Right Actions: Go to Site, Language, Theme & Profile Dropdown */}
-            <div className="flex items-center gap-3">
-                {/* 🎯 Go to Site Button */}
+            <div className="flex items-center gap-2.5 sm:gap-3">
+                {/* Go to Site Button - Vercel Pill Style */}
                 <Link
                     href="/"
                     target="_blank"
-                    className="border-border text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-all shadow-2xs"
+                    className="border-border/80 bg-muted/20 text-muted-foreground hover:border-primary/40 hover:bg-muted/60 hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-all shadow-2xs"
                 >
                     <Globe className="h-3.5 w-3.5 text-primary" />
-                    <span className="hidden sm:inline"><I18n>Go to site</I18n></span>
+                    <span className="hidden sm:inline">
+                        <I18n>Go to site</I18n>
+                    </span>
                     <ExternalLink className="h-3 w-3 opacity-60" />
                 </Link>
 
-                <div className="bg-border/50 h-4 w-[1px]" />
+                <div className="bg-border/60 h-4 w-[1px]" />
 
                 {/* Language Switcher & Theme Toggle */}
                 <div className="flex items-center gap-1">
-                    <React.Suspense fallback={<div className="w-12 h-11 bg-card rounded-full border border-border animate-pulse" />}>
+                    <React.Suspense
+                        fallback={<div className="w-10 h-8 bg-card rounded-full border border-border/60 animate-pulse" />}
+                    >
                         <LanguageSwitcher side="bottom" />
                     </React.Suspense>
                     <ThemeToggle />
                 </div>
 
-                <div className="bg-border/50 h-4 w-[1px]" />
+                <div className="bg-border/60 h-4 w-[1px]" />
 
-                {/* 🎯 Profile Avatar Dropdown */}
+                {/* Profile Avatar Dropdown */}
                 <div className="relative" ref={dropdownRef}>
                     <button
                         type="button"
                         onClick={() => setIsProfileOpen((prev) => !prev)}
-                        className="focus:outline-none flex items-center gap-2 cursor-pointer group"
+                        className="focus:outline-none flex items-center gap-1.5 cursor-pointer group"
                     >
-                        <div className="border-border bg-muted relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border text-xs font-bold transition-transform group-hover:scale-105">
+                        <div className="border-border/80 bg-muted/50 relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border text-xs font-bold transition-transform group-hover:scale-105 shadow-2xs">
                             {profileAvatar ? (
                                 <Image
                                     src={profileAvatar}
@@ -121,17 +132,23 @@ export function AdminHeader() {
                                     className="object-cover"
                                 />
                             ) : (
-                                <span className="text-muted-foreground">{initials}</span>
+                                <span className="text-muted-foreground text-[11px]">{initials}</span>
                             )}
                         </div>
+                        <ChevronDown
+                            className={cn(
+                                "h-3 w-3 text-muted-foreground/80 transition-transform duration-200 hidden sm:block",
+                                isProfileOpen && "rotate-180"
+                            )}
+                        />
                     </button>
 
-                    {/* Profile Dropdown Menu */}
+                    {/* Floating Profile Menu Box */}
                     {isProfileOpen && (
-                        <div className="border-border bg-card shadow-xl animate-in fade-in-50 slide-in-from-top-2 absolute right-0 mt-2 w-56 rounded-xl border p-2 backdrop-blur-md z-50">
-                            <div className="px-3 py-2 border-b border-border mb-1">
-                                <p className="text-foreground truncate text-xs font-bold">{profileName}</p>
-                                <p className="text-primary mt-0.5 text-xs font-black tracking-wider uppercase truncate">
+                        <div className="border-border/80 bg-popover/90 shadow-xl animate-in fade-in-80 zoom-in-95 absolute right-0 mt-2 w-56 rounded-xl border p-1.5 backdrop-blur-xl z-50">
+                            <div className="px-3 py-2 border-b border-border/60 mb-1">
+                                <p className="text-foreground truncate text-xs font-bold leading-tight">{profileName}</p>
+                                <p className="text-primary mt-0.5 text-[10px] font-bold tracking-wider uppercase truncate">
                                     {profileLabel}
                                 </p>
                             </div>
@@ -140,22 +157,22 @@ export function AdminHeader() {
                                 href="/admin/profiles/me"
                                 onClick={() => setIsProfileOpen(false)}
                                 className={cn(
-                                    "group flex h-9 w-full items-center gap-2.5 rounded-md px-3 text-xs font-semibold transition-all cursor-pointer",
+                                    "group flex h-8.5 w-full items-center gap-2.5 rounded-lg px-2.5 text-xs font-semibold transition-all cursor-pointer",
                                     isMyProfileActive
-                                        ? "bg-primary/15 text-primary font-bold"
-                                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                                        ? "bg-primary/10 text-primary font-bold"
+                                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                                 )}
                             >
-                                <UserCheck className={cn("h-4 w-4 shrink-0", isMyProfileActive ? "text-primary" : "text-muted-foreground")} />
+                                <UserCheck className={cn("h-3.5 w-3.5 shrink-0", isMyProfileActive ? "text-primary" : "text-muted-foreground")} />
                                 <span><I18n>My Profile</I18n></span>
                             </Link>
 
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="group flex h-9 w-full items-center gap-2.5 rounded-md px-3 text-xs font-bold text-destructive hover:bg-destructive/10 transition-all cursor-pointer mt-1"
+                                className="group flex h-8.5 w-full items-center gap-2.5 rounded-lg px-2.5 text-xs font-bold text-destructive hover:bg-destructive/10 transition-all cursor-pointer mt-1"
                             >
-                                <LogOut className="h-4 w-4 shrink-0 text-destructive/80 group-hover:text-destructive" />
+                                <LogOut className="h-3.5 w-3.5 shrink-0 text-destructive/80 group-hover:text-destructive" />
                                 <span><I18n>Logout</I18n></span>
                             </button>
                         </div>

@@ -1,137 +1,95 @@
 "use client";
 
-import { useCurrentUser } from "@/features/auth";
-import { useMyProfile, ProfileDetail } from "@/features/profile";
-import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
-import { StatusBadge } from "@/shared/components/StatusBadge";
-import { Link } from "@/shared/i18n";
-import { ArrowRight, PencilLine, UserCog, Users, History, Calendar, IdCard } from "lucide-react";
-import I18n from "@/shared/components/I18n";
+import { useParams } from "next/navigation";
+import { UserCog } from "lucide-react";
+import { useProfile } from "@/features/profile";
+import { StateScreen } from "@/shared/components";
+import { DetailEngine } from "@/shared/components/details/DetailEngine";
+import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
 
-function formatDate(value: Date | string | null | undefined) {
-  if (!value) return "N/A";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
-}
+export default function AdminProfileDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const { data, isLoading, isPending, error } = useProfile(id);
 
-export default function AdminMyProfilePage() {
-  const currentUserQuery = useCurrentUser();
-  const myProfileQuery = useMyProfile();
+  if (isLoading || isPending)
+    return <StateScreen compact state="loading" title="Loading profile details" />;
+  if (error) return <StateScreen compact state="error" title="Failed to load profile" />;
+  if (!data?.data) return <StateScreen compact state="notFound" title="Profile not found" />;
 
-  const account = currentUserQuery.data?.data?.user;
-  const profile = myProfileQuery.data?.data;
+  const originalProfile = data.data;
+  const profile = {
+    ...originalProfile,
+    status: originalProfile.isPublic ? "PUBLISHED" : "DRAFT",
+  };
 
-  if (
-    currentUserQuery.isLoading ||
-    myProfileQuery.isLoading ||
-    currentUserQuery.isPending ||
-    myProfileQuery.isPending
-  )
-    return <StateScreen state="loading" title="Loading profile workspace" compact />;
+  const config: DetailEngineConfig<typeof profile> = {
+    titleKey: "fullName",
+    subtitleKey: "headline",
+    statusKey: "status",
+    headerIcon: UserCog,
+    eyebrow: "Profile Details",
+    actions: {
+      editHref: `/admin/profiles/${profile.id}/edit`,
+      backHref: "/admin/profiles",
+    },
+    mainSections: [
+      {
+        title: "Overview",
+        fields: [
+          { label: "User ID", key: "userId", type: "text", gridSpan: 6 },
+          {
+            label: "Experience",
+            key: "experienceYears",
+            type: "text",
+            gridSpan: 6,
+            render: (p) => (
+              <span className="text-foreground text-sm font-medium">
+                {p.experienceYears != null ? `${p.experienceYears} Years` : "—"}
+              </span>
+            ),
+          },
+          { label: "Designation", key: "designation", type: "text", gridSpan: 6 },
+          { label: "Is Public", key: "isPublic", type: "boolean", gridSpan: 6 },
+          {
+            label: "Biography",
+            key: "bio",
+            type: "text",
+            gridSpan: 12,
+            render: (p) => (
+              <p className="text-foreground text-sm leading-relaxed whitespace-pre-line">
+                {p.bio || <span className="text-muted-foreground/40 italic">No biography available</span>}
+              </p>
+            ),
+          },
+        ],
+      },
+      {
+        title: "Social & Portfolio Links",
+        fields: [
+          { label: "GitHub URL", key: "githubUrl", type: "link", gridSpan: 6 },
+          { label: "LinkedIn URL", key: "linkedinUrl", type: "link", gridSpan: 6 },
+          { label: "Portfolio URL", key: "portfolioUrl", type: "link", gridSpan: 12 },
+        ],
+      },
+      {
+        title: "Media Assets",
+        fields: [
+          { label: "Avatar", key: "avatar", type: "media", gridSpan: 6 },
+          { label: "Cover Image", key: "coverImage", type: "media", gridSpan: 6 },
+        ],
+      },
+    ],
+    sidebarSections: [
+      {
+        title: "Audit Information",
+        fields: [
+          { label: "Profile ID", key: "id", type: "text" },
+          { label: "Created At", key: "createdAt", type: "datetime" },
+          { label: "Updated At", key: "updatedAt", type: "datetime" },
+        ],
+      },
+    ],
+  };
 
-  if (!account || !profile)
-    return <StateScreen state="notFound" title="Profile not found" compact />;
-
-  return (
-    <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageBanner
-        icon={UserCog}
-        eyebrow={<I18n>People</I18n>}
-        title={<I18n>My Profile</I18n>}
-        description={
-          <I18n>
-            Review the profile record that powers your public team presence and internal account
-            identity.
-          </I18n>
-        }
-        badges={
-          <>
-            <StatusBadge status={account.status} />
-            <span className="bg-muted text-muted-foreground inline-flex items-center rounded-full px-3 py-1 text-xs font-medium">
-              {account.role}
-            </span>
-            <span className="bg-muted text-muted-foreground inline-flex items-center rounded-full px-3 py-1 text-xs font-medium">
-              {account.isVerified ? "Verified" : "Unverified"}
-            </span>
-          </>
-        }
-        actions={
-          <>
-            <Link
-              href="/admin/profiles"
-              className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium shadow-sm sm:w-auto"
-            >
-              <Users className="text-muted-foreground h-4 w-4" />
-              <I18n>Profile directory</I18n>
-            </Link>
-            <Link
-              href="/admin/profiles/me/edit"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-xs transition-all hover:-translate-y-0.5 sm:w-auto"
-            >
-              <PencilLine className="h-4 w-4" />
-              <I18n>Edit</I18n>
-            </Link>
-            <Link
-              href="/admin"
-              className="border-border bg-surface-elevated text-foreground ui-card-hover inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium shadow-sm sm:w-auto"
-            >
-              <ArrowRight className="text-muted-foreground h-4 w-4 rotate-180" />
-              <I18n>Dashboard</I18n>
-            </Link>
-          </>
-        }
-      />
-
-      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="w-full space-y-6 lg:col-span-2">
-          <ProfileDetail profile={profile} />
-
-          <RecordMetadataCard
-            title="Account Information"
-            cols={2}
-            items={[
-              { label: "Email", value: account.email },
-              { label: "Name", value: account.name || "N/A" },
-              { label: "Phone", value: account.phone || "N/A" },
-              { label: "Role", value: account.role },
-              { label: "Status", value: account.status },
-              { label: "Verified", value: account.isVerified ? "Yes" : "No" },
-              { label: "Last Login", value: formatDate(account.lastLoginAt) },
-            ]}
-          />
-        </div>
-
-        <div className="w-full space-y-6">
-          <RecordMetadataCard
-            title="Profile Metadata"
-            cols={1}
-            items={[
-              { label: "Profile ID", value: profile.id },
-              { label: "User ID", value: profile.userId },
-              { label: "Full Name", value: profile.fullName || "N/A" },
-              { label: "Headline", value: profile.headline || "N/A" },
-              { label: "Designation", value: profile.designation || "N/A" },
-              {
-                label: "Experience Years",
-                value: profile.experienceYears != null ? String(profile.experienceYears) : "N/A",
-              },
-              { label: "Public Profile", value: profile.isPublic ? "Yes" : "No" },
-            ]}
-          />
-
-          <RecordMetadataCard
-            title="Activity"
-            cols={1}
-            items={[
-              { label: "Profile Created At", value: formatDate(profile.createdAt) },
-              { label: "Profile Updated At", value: formatDate(profile.updatedAt) },
-              { label: "Account Created At", value: formatDate(account.createdAt) },
-              { label: "Account Updated At", value: formatDate(account.updatedAt) },
-            ]}
-          />
-        </div>
-      </div>
-    </div>
-  );
+  return <DetailEngine data={profile} config={config as any} />;
 }
