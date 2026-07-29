@@ -92,7 +92,7 @@ export default function AdminJobApplicationsPage() {
   ];
 
   return (
-    <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 select-none">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       {/* Top Banner */}
       <AdminPageBanner
         icon={Inbox}
@@ -104,56 +104,54 @@ export default function AdminJobApplicationsPage() {
       />
 
       {/* 🟢 Reusable DataTableEngine Section */}
-      <div className="border border-border/80 bg-card/60 backdrop-blur-md rounded-2xl p-5 shadow-2xs space-y-4">
-        <DataTableEngine
-          data={applications}
-          columns={columns}
-          searchKey="name"
-          searchPlaceholder="Search by applicant name or email..."
-          isLoading={isLoading}
-          pageCount={pagination?.totalPages || 1}
-          currentPage={pagination?.page || 1}
-          onPageChange={(p) => setPage(p)}
-          onView={(item) => router.push(`/admin/job-applications/${item.id}`)}
-          onEdit={(item) => router.push(`/admin/job-applications/${item.id}`)}
-          onDelete={(item) => {
-            if (confirm("Are you sure you want to delete this application?")) {
-              console.log("Delete application:", item.id);
-            }
-          }}
-          filters={[
-            {
-              key: "status",
-              placeholder: "Status",
-              options: [
-                { label: "PENDING", value: "PENDING" },
-                { label: "REVIEWED", value: "REVIEWED" },
-                { label: "SHORTLISTED", value: "SHORTLISTED" },
-                { label: "REJECTED", value: "REJECTED" },
-                { label: "HIRED", value: "HIRED" },
-              ],
+      <DataTableEngine
+        data={applications}
+        columns={columns}
+        searchKey="name"
+        searchPlaceholder="Search by applicant name or email..."
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={pagination?.page || 1}
+        onPageChange={(p) => setPage(p)}
+        onView={(item) => router.push(`/admin/job-applications/${item.id}`)}
+        onEdit={(item) => router.push(`/admin/job-applications/${item.id}`)}
+        onDelete={(item) => {
+          if (confirm("Are you sure you want to delete this application?")) {
+            console.log("Delete application:", item.id);
+          }
+        }}
+        filters={[
+          {
+            key: "status",
+            placeholder: "Status",
+            options: [
+              { label: "PENDING", value: "PENDING" },
+              { label: "REVIEWED", value: "REVIEWED" },
+              { label: "SHORTLISTED", value: "SHORTLISTED" },
+              { label: "REJECTED", value: "REJECTED" },
+              { label: "HIRED", value: "HIRED" },
+            ],
+          },
+          {
+            key: "careerId",
+            placeholder: "Career Position",
+            options: careers.map((career: any) => ({
+              label: career.title,
+              value: career.id,
+            })),
+          },
+        ]}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: (selected) => {
+              console.log("Bulk delete selected applications:", selected);
             },
-            {
-              key: "careerId",
-              placeholder: "Career Position",
-              options: careers.map((career: any) => ({
-                label: career.title,
-                value: career.id,
-              })),
-            },
-          ]}
-          bulkActions={[
-            {
-              label: "Delete Selected",
-              variant: "destructive",
-              icon: <Trash2 className="h-3.5 w-3.5" />,
-              onClick: (selected) => {
-                console.log("Bulk delete selected applications:", selected);
-              },
-            },
-          ]}
-        />
-      </div>
+          },
+        ]}
+      />
     </div>
   );
 }

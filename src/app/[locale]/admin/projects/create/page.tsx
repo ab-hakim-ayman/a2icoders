@@ -21,7 +21,7 @@ export default function CreateProjectPage() {
   };
 
   return (
-    <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       <AdminPageBanner
         icon={FolderKanban}
         eyebrow={<I18n>Create Record</I18n>}

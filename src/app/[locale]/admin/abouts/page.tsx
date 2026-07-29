@@ -39,7 +39,7 @@ export default function AdminAboutsPage() {
   const pagination = data?.data?.pagination;
 
   return (
-    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       <AdminPageBanner
         icon={FileText}
         title={<I18n>About Us</I18n>}

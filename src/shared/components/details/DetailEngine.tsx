@@ -19,7 +19,7 @@ import I18n from "@/shared/components/I18n";
 import { ContentRenderer } from "@/components/content/ContentRenderer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { DetailEngineProps, DetailFieldConfig, DetailSectionConfig, RelatedSectionConfig } from "./detail-engine.types";
 
 export function DetailEngine<T extends Record<string, any>>({
@@ -41,7 +41,7 @@ export function DetailEngine<T extends Record<string, any>>({
         switch (field.type) {
             case "text":
                 return (
-                    <span className="text-foreground text-sm font-medium break-words">
+                    <span className="text-foreground text-xs font-semibold break-words">
                         {val ?? <span className="text-muted-foreground/40">—</span>}
                     </span>
                 );
@@ -50,7 +50,7 @@ export function DetailEngine<T extends Record<string, any>>({
                 return (
                     <div className="flex items-center gap-1.5">
                         {val ? (
-                            <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[10px] font-bold uppercase tracking-wider">
+                            <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] font-bold uppercase tracking-wider">
                                 <Check className="w-3 h-3 mr-1" />
                                 Yes
                             </Badge>
@@ -113,7 +113,7 @@ export function DetailEngine<T extends Record<string, any>>({
                         <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
                             <UserIcon className="w-3 h-3" />
                         </div>
-                        <span className="text-foreground text-xs font-medium">{String(val)}</span>
+                        <span className="text-foreground text-xs font-semibold">{String(val)}</span>
                     </div>
                 ) : (
                     <span className="text-muted-foreground/40">—</span>
@@ -121,7 +121,7 @@ export function DetailEngine<T extends Record<string, any>>({
 
             case "media":
                 return val ? (
-                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-muted/20 group">
+                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border/80 bg-muted/20 group">
                         <Image
                             src={String(val)}
                             alt=""
@@ -131,7 +131,7 @@ export function DetailEngine<T extends Record<string, any>>({
                         />
                     </div>
                 ) : (
-                    <div className="flex h-20 w-full items-center justify-center rounded-xl border border-dashed border-border bg-muted/10 text-xs text-muted-foreground">
+                    <div className="flex h-20 w-full items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/10 text-xs text-muted-foreground">
                         <I18n>No Media</I18n>
                     </div>
                 );
@@ -141,7 +141,7 @@ export function DetailEngine<T extends Record<string, any>>({
                 return gallery.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         {gallery.map((imgUrl: string, idx: number) => (
-                            <div key={idx} className="relative aspect-square overflow-hidden rounded-xl border border-border bg-muted/20 group">
+                            <div key={idx} className="relative aspect-square overflow-hidden rounded-xl border border-border/80 bg-muted/20 group">
                                 <Image
                                     src={imgUrl}
                                     alt=""
@@ -159,7 +159,7 @@ export function DetailEngine<T extends Record<string, any>>({
 
             case "editor":
                 return val ? (
-                    <div className="mt-2 rounded-xl border border-border bg-background/30 p-4">
+                    <div className="mt-1 rounded-xl border border-border/80 bg-background/30 p-3">
                         <ContentRenderer content={val} variant={(field.editorVariant as any) || "blog"} />
                     </div>
                 ) : (
@@ -171,34 +171,33 @@ export function DetailEngine<T extends Record<string, any>>({
         }
     };
 
+    // 🎯 Clean Flat Layout (No nested field borders)
     const renderSection = (section: DetailSectionConfig<T>, index: number) => (
-        <Card key={index} className="border-border bg-card/60 rounded-xl shadow-xs backdrop-blur-xs">
-            <CardContent className="p-6 space-y-4">
-                {section.title && (
-                    <div className="border-b border-border pb-3">
-                        <h3 className="text-foreground text-xs font-bold uppercase tracking-wider">
-                            <I18n>{section.title}</I18n>
-                        </h3>
-                        {section.description && (
-                            <p className="text-muted-foreground text-xs mt-0.5">{section.description}</p>
-                        )}
-                    </div>
-                )}
-                <div className="grid grid-cols-12 gap-4">
-                    {section.fields.map((field, fIdx) => (
-                        <div
-                            key={fIdx}
-                            className={`col-span-12 ${field.gridSpan ? `md:col-span-${field.gridSpan}` : "md:col-span-12"
-                                } space-y-1.5 bg-muted/20 p-3 rounded-lg border border-border/50`}
-                        >
-                            <span className="text-muted-foreground text-[11px] font-bold uppercase tracking-wider block">
-                                <I18n>{field.label}</I18n>
-                            </span>
-                            <div>{renderFieldValue(field)}</div>
-                        </div>
-                    ))}
+        <Card key={index} className="border-border/80 bg-card/60 backdrop-blur-md rounded-2xl p-5 shadow-2xs space-y-4">
+            {section.title && (
+                <div className="border-b border-border/60 pb-3">
+                    <h3 className="text-foreground text-xs font-bold tracking-widest uppercase">
+                        <I18n>{section.title}</I18n>
+                    </h3>
+                    {section.description && (
+                        <p className="text-muted-foreground text-xs mt-0.5">{section.description}</p>
+                    )}
                 </div>
-            </CardContent>
+            )}
+            <dl className="grid grid-cols-12 gap-x-6 gap-y-4">
+                {section.fields.map((field, fIdx) => (
+                    <div
+                        key={fIdx}
+                        className={`col-span-12 ${field.gridSpan ? `md:col-span-${field.gridSpan}` : "md:col-span-12"
+                            } space-y-1`}
+                    >
+                        <dt className="text-muted-foreground text-[10px] font-bold tracking-widest uppercase block">
+                            <I18n>{field.label}</I18n>
+                        </dt>
+                        <dd className="mt-0.5">{renderFieldValue(field)}</dd>
+                    </div>
+                ))}
+            </dl>
         </Card>
     );
 
@@ -207,49 +206,47 @@ export function DetailEngine<T extends Record<string, any>>({
         if (!records || records.length === 0) return null;
 
         return (
-            <Card key={index} className="border-border bg-card/60 rounded-xl shadow-xs backdrop-blur-xs">
-                <CardContent className="p-6 space-y-3">
-                    <div className="border-b border-border pb-3 flex items-center justify-between">
-                        <h3 className="text-foreground text-xs font-bold uppercase tracking-wider">
-                            <I18n>{rel.title}</I18n>
-                        </h3>
-                        <Badge variant="secondary" className="text-[10px]">
-                            {records.length}
-                        </Badge>
-                    </div>
+            <Card key={index} className="border-border/80 bg-card/60 backdrop-blur-md rounded-2xl p-5 shadow-2xs space-y-3">
+                <div className="border-b border-border/60 pb-3 flex items-center justify-between">
+                    <h3 className="text-foreground text-xs font-bold tracking-widest uppercase">
+                        <I18n>{rel.title}</I18n>
+                    </h3>
+                    <Badge variant="secondary" className="text-[10px] font-bold">
+                        {records.length}
+                    </Badge>
+                </div>
 
-                    {rel.variant === "badges" ? (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                            {records.map((rec) => (
-                                <Link key={rec.id} href={`/admin/${rel.hrefPrefix}/${rec.id}`}>
-                                    <Badge
-                                        variant="outline"
-                                        className="hover:border-primary/50 transition-colors cursor-pointer text-xs py-1 px-2.5 rounded-lg flex items-center gap-1"
-                                    >
-                                        {rec.title}
-                                        <ArrowUpRight className="w-3 h-3 text-muted-foreground" />
-                                    </Badge>
-                                </Link>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="space-y-1.5 pt-1">
-                            {records.map((rec) => (
-                                <Link
-                                    key={rec.id}
-                                    href={`/admin/${rel.hrefPrefix}/${rec.id}`}
-                                    className="flex items-center justify-between p-2.5 rounded-lg hover:bg-muted/50 border border-transparent hover:border-border transition-all"
+                {rel.variant === "badges" ? (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                        {records.map((rec) => (
+                            <Link key={rec.id} href={`/admin/${rel.hrefPrefix}/${rec.id}`}>
+                                <Badge
+                                    variant="outline"
+                                    className="hover:border-primary/50 transition-colors cursor-pointer text-xs py-1 px-2.5 rounded-lg flex items-center gap-1"
                                 >
-                                    <div className="min-w-0">
-                                        <p className="text-xs font-semibold text-foreground truncate">{rec.title}</p>
-                                        {rec.subtitle && <p className="text-[11px] text-muted-foreground truncate">{rec.subtitle}</p>}
-                                    </div>
-                                    <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                                </Link>
-                            ))}
-                        </div>
-                    )}
-                </CardContent>
+                                    {rec.title}
+                                    <ArrowUpRight className="w-3 h-3 text-muted-foreground" />
+                                </Badge>
+                            </Link>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="space-y-1.5 pt-1">
+                        {records.map((rec) => (
+                            <Link
+                                key={rec.id}
+                                href={`/admin/${rel.hrefPrefix}/${rec.id}`}
+                                className="flex items-center justify-between p-2.5 rounded-xl border border-border/40 bg-muted/20 hover:bg-muted/40 transition-all"
+                            >
+                                <div className="min-w-0">
+                                    <p className="text-xs font-bold text-foreground truncate">{rec.title}</p>
+                                    {rec.subtitle && <p className="text-[11px] text-muted-foreground truncate">{rec.subtitle}</p>}
+                                </div>
+                                <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                            </Link>
+                        ))}
+                    </div>
+                )}
             </Card>
         );
     };
@@ -261,27 +258,27 @@ export function DetailEngine<T extends Record<string, any>>({
     const HeaderIcon = config.headerIcon;
 
     return (
-        <div className="container-custom space-y-6 pb-12">
-            {/* Vercel Header Section */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-b border-border pb-6">
-                <div className="flex items-start gap-4">
+        <div className="w-full space-y-6 select-none">
+            {/* Header Banner */}
+            <div className="border border-border/80 bg-card/60 backdrop-blur-md rounded-2xl p-5 md:p-6 shadow-2xs flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex items-start gap-3.5">
                     {HeaderIcon && (
-                        <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
-                            <HeaderIcon className="w-6 h-6" />
+                        <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
+                            <HeaderIcon className="w-5 h-5" />
                         </div>
                     )}
                     <div className="space-y-1">
                         {config.eyebrow && (
-                            <p className="text-primary text-[11px] font-bold tracking-widest uppercase">
+                            <p className="text-primary text-[10px] font-bold tracking-widest uppercase">
                                 <I18n>{config.eyebrow}</I18n>
                             </p>
                         )}
-                        <div className="flex items-center gap-3 flex-wrap">
-                            <h1 className="text-2xl font-bold tracking-tight text-foreground">{titleVal}</h1>
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{titleVal}</h1>
                             {statusVal && (
                                 <Badge
                                     variant={statusVal === "PUBLISHED" || statusVal === "ACTIVE" ? "default" : "secondary"}
-                                    className="uppercase text-[10px] tracking-wider rounded-md font-bold"
+                                    className="uppercase text-[10px] tracking-widest rounded-md font-bold"
                                 >
                                     {statusVal}
                                 </Badge>
@@ -298,10 +295,10 @@ export function DetailEngine<T extends Record<string, any>>({
                 </div>
 
                 {/* Action Controls */}
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                     {config.actions?.backHref && (
                         <Link href={config.actions.backHref}>
-                            <Button variant="outline" size="sm" className="h-9 rounded-xl border-border px-3 text-xs">
+                            <Button variant="outline" size="sm" className="h-9 rounded-xl border-border/80 px-3 text-xs font-semibold">
                                 <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
                                 <I18n>Back</I18n>
                             </Button>
@@ -310,7 +307,7 @@ export function DetailEngine<T extends Record<string, any>>({
 
                     {config.actions?.editHref && (
                         <Link href={config.actions.editHref}>
-                            <Button size="sm" className="bg-primary text-primary-foreground h-9 rounded-xl px-4 text-xs font-semibold">
+                            <Button size="sm" className="bg-primary text-primary-foreground h-9 rounded-xl px-4 text-xs font-bold shadow-2xs">
                                 <Pencil className="w-3.5 h-3.5 mr-1.5" />
                                 <I18n>Edit</I18n>
                             </Button>
@@ -323,7 +320,7 @@ export function DetailEngine<T extends Record<string, any>>({
                             size="sm"
                             onClick={config.actions.onDelete}
                             disabled={config.actions.isDeleting}
-                            className="h-9 rounded-xl px-3 text-xs"
+                            className="h-9 rounded-xl px-3 text-xs font-bold"
                         >
                             <Trash2 className="w-3.5 h-3.5" />
                         </Button>

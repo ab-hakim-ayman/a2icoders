@@ -26,7 +26,7 @@ export default function EditMyProfilePage() {
     return <StateScreen state={error ? "error" : "notFound"} title="Profile not found" compact />;
 
   return (
-    <div className=" ui-reveal-up">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       <div className="ui-admin-container">
         <AdminPageBanner
           icon={PencilLine}

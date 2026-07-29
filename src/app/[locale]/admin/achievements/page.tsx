@@ -47,7 +47,7 @@ export default function AdminAchievementsPage() {
   ];
 
   return (
-    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       <AdminPageBanner
         icon={Award}
         title={<I18n>Achievements</I18n>}

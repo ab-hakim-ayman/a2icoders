@@ -80,7 +80,7 @@ export default function AdminAuditLogsPage() {
   const pagination = query.data?.data?.pagination;
 
   return (
-    <div className="ui-reveal-up box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       <AdminPageBanner
         icon={ShieldAlert}
         title={<I18n>Security Audit Logs</I18n>}

@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { type ChangeEvent, useMemo, useState } from "react";
-import { Library, Loader2, UploadCloud, X } from "lucide-react";
+import { Library, Loader2, UploadCloud, X, ImageIcon } from "lucide-react";
 import { mediaApi } from "@/features/media";
 import { MediaPicker } from "./MediaPicker";
 import { cn } from "@/lib/utils";
 import I18n from "@/shared/components/I18n";
 
 interface MediaUploaderProps {
-  label: string;
+  label?: string;
   value: string | string[] | null | undefined;
   onChange: (value: string | string[] | null) => void;
   folder: string;
@@ -99,100 +99,122 @@ export function MediaUploader({
   };
 
   return (
-    <div className="border-border bg-card 3xl:p-7 5xl:p-8 rounded-none border p-4 shadow-xs transition-all duration-200 sm:rounded-lg md:p-6 lg:p-6">
-      {}
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <div className="text-foreground text-sm font-semibold tracking-tight">{label}</div>
+    // 🎯 FIX: Added clean outer border & card background for structured layout
+    <div className="w-full space-y-3 rounded-2xl border border-border/70 bg-card/40 p-4 backdrop-blur-md shadow-2xs select-none">
+      {/* Label & Helper Text (Only if explicitly passed & non-empty) */}
+      {label && (
+        <div className="space-y-0.5 border-b border-border/40 pb-2">
+          <div className="text-foreground/80 text-[11px] font-bold tracking-widest uppercase">
+            <I18n>{label}</I18n>
+          </div>
           {helperText && (
-            <div className="text-muted-foreground/80 mt-1 text-xs leading-relaxed">
+            <div className="text-muted-foreground text-xs leading-relaxed">
               {helperText}
             </div>
           )}
         </div>
-        {isUploading && <Loader2 className="text-primary h-4 w-4 animate-spin" />}
+      )}
+
+      {/* Action Buttons Toolbar */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="border-border/80 bg-background/80 hover:bg-card text-foreground inline-flex h-8 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs font-semibold shadow-2xs transition-all">
+            {isUploading ? (
+              <Loader2 className="text-primary h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <UploadCloud className="text-primary h-3.5 w-3.5" />
+            )}
+            <span>
+              {isUploading ? (
+                <I18n>Uploading...</I18n>
+              ) : multiple ? (
+                <I18n>Upload Files</I18n>
+              ) : (
+                <I18n>Upload File</I18n>
+              )}
+            </span>
+            <input
+              type="file"
+              accept={accept}
+              multiple={multiple}
+              onChange={handleUpload}
+              className="hidden"
+              disabled={isUploading}
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            className="border-border/80 bg-background/80 hover:bg-card text-muted-foreground hover:text-foreground inline-flex h-8 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs font-semibold shadow-2xs transition-all"
+          >
+            <Library className="h-3.5 w-3.5" />
+            <span>
+              <I18n>Browse Library</I18n>
+            </span>
+          </button>
+        </div>
+
+        {isUploading && (
+          <span className="text-muted-foreground text-xs font-medium animate-pulse hidden sm:inline-block">
+            <I18n>Processing asset...</I18n>
+          </span>
+        )}
       </div>
 
-      {}
-      <div className="3xl:gap-5 5xl:gap-6 mt-3 flex flex-wrap items-center gap-2 md:gap-3 lg:gap-4">
-        <label className="border-border bg-background text-foreground hover:bg-muted inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-4 text-xs font-medium shadow-xs outline-hidden transition-colors select-none md:text-sm">
-          <UploadCloud className="text-muted-foreground group-hover:text-foreground h-4 w-4" />
-          {isUploading ? "Uploading" : multiple ? "Upload Files" : "Upload File"}
-          <input
-            type="file"
-            accept={accept}
-            multiple={multiple}
-            onChange={handleUpload}
-            className="hidden"
-            disabled={isUploading}
-          />
-        </label>
-
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          className="border-border bg-background text-foreground hover:bg-muted inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-4 text-xs font-medium shadow-xs outline-hidden transition-colors select-none md:text-sm"
-        >
-          <Library className="text-muted-foreground h-4 w-4" />
-          <>
-            <I18n>Browse Library</I18n>
-          </>
-        </button>
-      </div>
-
-      {}
-      {!multiple && showAltText !== false && (!values[0] || !isVideoUrl(values[0])) && (
+      {/* Alt Text Input */}
+      {!multiple && showAltText !== false && values.length > 0 && !isVideoUrl(values[0]) && (
         <input
           type="text"
-          placeholder="Alt Text"
+          placeholder="Alt text for image accessibility..."
           value={altText || ""}
           onChange={(e) => onAltTextChange?.(e.target.value)}
           maxLength={255}
-          className="border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-primary/20 mt-3 block w-full rounded-lg border px-4 py-2 text-xs outline-hidden transition-all focus:ring-1 md:py-3 md:text-sm"
+          className="bg-background/60 border-border/80 focus-visible:ring-primary/20 h-9 w-full rounded-xl border px-3 text-xs text-foreground placeholder:text-muted-foreground/60 transition-all focus-visible:ring-2 outline-none"
         />
       )}
 
       {name && !multiple && <input type="hidden" name={name} value={values[0] || ""} readOnly />}
 
-      {}
+      {/* Error Alert */}
       {uploadError && (
-        <div className="border-destructive/20 bg-destructive/10 text-destructive animate-in fade-in mt-3 rounded-none border px-4 py-3 text-xs font-medium duration-200 sm:rounded-xl md:text-sm">
+        <div className="border-rose-500/20 bg-rose-500/10 text-rose-500 animate-in fade-in rounded-xl border px-3.5 py-2 text-xs font-semibold">
           {uploadError}
         </div>
       )}
 
-      {}
+      {/* Media Preview Area */}
       {values.length > 0 ? (
         <div
           className={cn(
-            "mt-4",
+            "pt-1",
             multiple
-              ? "5xl:grid-cols-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
-              : "max-w-2xl"
+              ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+              : "max-w-xl"
           )}
         >
           {values.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="border-border bg-muted/20 group relative overflow-hidden rounded-none border sm:rounded-xl"
+              className="border-border/80 bg-background/80 group relative overflow-hidden rounded-xl border shadow-2xs transition-all"
             >
               {isImageUrl(url) ? (
                 <div
                   className={cn(
-                    "bg-muted/40 relative w-full overflow-hidden",
-                    multiple ? "h-32" : "aspect-video"
+                    "relative w-full overflow-hidden bg-black/5 dark:bg-black/20",
+                    multiple ? "h-28 sm:h-32" : "aspect-video"
                   )}
                 >
                   <Image
                     src={url}
                     alt={
                       multiple
-                        ? altTexts?.[index] || `${label} ${index + 1}`
-                        : `${label} ${index + 1}`
+                        ? altTexts?.[index] || `${label || "Media"} ${index + 1}`
+                        : `${label || "Media"} ${index + 1}`
                     }
                     fill
                     unoptimized
-                    className="object-contain p-2 transition-transform duration-300 group-hover:scale-101"
+                    className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
               ) : isVideoUrl(url) ? (
@@ -200,59 +222,57 @@ export function MediaUploader({
                   src={url}
                   controls
                   className={cn(
-                    "bg-muted w-full",
-                    multiple ? "h-32 object-cover" : "aspect-video object-contain"
+                    "w-full bg-black/80",
+                    multiple ? "h-28 sm:h-32 object-cover" : "aspect-video object-contain"
                   )}
                 />
               ) : (
                 <div
                   className={cn(
-                    "text-muted-foreground flex items-center justify-center p-4 text-xs font-medium break-all",
-                    multiple ? "h-32" : "h-48"
+                    "text-muted-foreground flex items-center justify-center p-3 text-xs font-mono break-all",
+                    multiple ? "h-28 sm:h-32" : "h-40"
                   )}
                 >
                   {url}
                 </div>
               )}
 
-              {}
+              {/* Remove Button Badge */}
               <button
                 type="button"
                 onClick={() => removeItem(index)}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute top-2 right-2 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full shadow-sm outline-hidden transition-all hover:scale-105"
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90 absolute top-2 right-2 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full shadow-md transition-transform hover:scale-110"
                 title="Remove Media"
               >
-                <X className="h-4 w-4 stroke-[2.5]" />
+                <X className="h-3.5 w-3.5 stroke-[2.5]" />
               </button>
 
-              {}
+              {/* Alt Text for Multiple Media */}
               {multiple && showAltText !== false && !isVideoUrl(url) && (
-                <div className="border-border bg-card border-t p-2">
+                <div className="border-border/60 bg-background/50 border-t p-2">
                   <input
                     type="text"
-                    placeholder={`Alt text for image ${index + 1}`}
+                    placeholder={`Alt text #${index + 1}`}
                     value={altTexts?.[index] || ""}
                     onChange={(e) => updateAltText(index, e.target.value)}
                     maxLength={255}
-                    className="border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 block w-full rounded-lg border px-3 py-2 text-xs outline-hidden transition-all"
+                    className="bg-transparent border-border/40 focus:border-primary block w-full rounded-lg border px-2 py-1 text-[11px] text-foreground placeholder:text-muted-foreground/50 transition-all outline-none"
                   />
                 </div>
               )}
             </div>
           ))}
         </div>
-      ) : null}
-
-      {}
-      {!multiple && !values.length && (
-        <div className="border-border bg-muted/10 text-muted-foreground/60 mt-4 flex h-40 items-center justify-center rounded-none border border-dashed text-xs font-medium select-none sm:rounded-xl md:text-sm">
-          <I18n>No media selected</I18n>
-        </div>
-      )}
-
-      {multiple && !values.length && (
-        <div className="border-border bg-muted/10 text-muted-foreground/60 mt-4 flex h-32 items-center justify-center rounded-none border border-dashed text-xs font-medium select-none sm:rounded-xl md:text-sm">
-          <I18n>No files selected</I18n>
+      ) : (
+        /* Empty State Dashed Dropzone Box */
+        <div className="border-border/60 bg-background/40 flex min-h-[110px] w-full flex-col items-center justify-center rounded-xl border border-dashed p-3.5 text-center transition-all hover:bg-muted/20">
+          <ImageIcon className="h-6 w-6 text-muted-foreground/40 mb-1" />
+          <p className="text-xs font-semibold text-foreground">
+            <I18n>{multiple ? "No files selected" : "No media selected"}</I18n>
+          </p>
+          <p className="text-[10px] text-muted-foreground mt-0.5">
+            <I18n>Upload or select assets from media library</I18n>
+          </p>
         </div>
       )}
 
@@ -262,7 +282,7 @@ export function MediaUploader({
           <input key={`${name}-${index}`} type="hidden" name={name} value={item} readOnly />
         ))}
 
-      {}
+      {/* Media Picker Modal */}
       <MediaPicker
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}

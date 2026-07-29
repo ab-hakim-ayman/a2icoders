@@ -17,7 +17,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 import { Select, MultiSelect } from "@/shared/components";
@@ -58,17 +57,29 @@ export function FormEngine<TFieldValues extends FieldValues>({
         }
     }, [defaultValues, reset]);
 
-    const renderField = (field: FieldSchemaConfig<TFieldValues>) => {
+    const renderField = (
+        field: FieldSchemaConfig<TFieldValues>,
+        sectionTitle?: string
+    ) => {
         const errorMsg = errors[field.name]?.message as string | undefined;
+
+        // 🎯 Fix Duplicate Label Issue
+        const fieldLabelClean = (field.label || "").trim().toLowerCase();
+        const sectionTitleClean = (sectionTitle || "").trim().toLowerCase();
+
+        // Check if duplicate OR if label is broken like "p*"
+        const isDuplicateLabel =
+            fieldLabelClean === sectionTitleClean || fieldLabelClean === "p*";
 
         return (
             <div
                 key={field.name as string}
                 className={`col-span-12 ${field.gridSpan ? `md:col-span-${field.gridSpan}` : "md:col-span-12"
-                    } space-y-2`}
+                    } space-y-1.5`}
             >
-                {field.type !== "switch" && (
-                    <label className="text-foreground/90 block text-xs font-semibold uppercase tracking-wider">
+                {/* Render label ONLY if it's NOT a switch and NOT duplicate/broken */}
+                {field.type !== "switch" && field.label && !isDuplicateLabel && (
+                    <label className="text-foreground/80 block text-[11px] font-bold tracking-widest uppercase">
                         <I18n>{field.label}</I18n>{" "}
                         {field.required && <span className="text-destructive ml-0.5">*</span>}
                     </label>
@@ -89,7 +100,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                         type={field.type}
                                         placeholder={field.placeholder}
                                         value={controllerField.value ?? ""}
-                                        className="bg-background/50 border-border focus-visible:ring-ring/20 h-11 rounded-xl text-sm transition-all focus-visible:ring-2"
+                                        className="bg-background/60 border-border/80 focus-visible:ring-primary/20 h-9 rounded-xl text-xs backdrop-blur-md transition-all focus-visible:ring-2"
                                     />
                                 );
 
@@ -104,7 +115,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                                 e.target.value === "" ? null : Number(e.target.value)
                                             )
                                         }
-                                        className="bg-background/50 border-border focus-visible:ring-ring/20 h-11 rounded-xl text-sm transition-all focus-visible:ring-2"
+                                        className="bg-background/60 border-border/80 focus-visible:ring-primary/20 h-9 rounded-xl text-xs backdrop-blur-md transition-all focus-visible:ring-2"
                                     />
                                 );
 
@@ -115,7 +126,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                         rows={3}
                                         placeholder={field.placeholder}
                                         value={controllerField.value ?? ""}
-                                        className="bg-background/50 border-border focus-visible:ring-ring/20 resize-none rounded-xl text-sm transition-all focus-visible:ring-2"
+                                        className="bg-background/60 border-border/80 focus-visible:ring-primary/20 resize-none rounded-xl text-xs backdrop-blur-md transition-all focus-visible:ring-2"
                                     />
                                 );
 
@@ -124,7 +135,11 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                     <Input
                                         {...controllerField}
                                         placeholder={field.placeholder}
-                                        value={Array.isArray(controllerField.value) ? controllerField.value.join(", ") : ""}
+                                        value={
+                                            Array.isArray(controllerField.value)
+                                                ? controllerField.value.join(", ")
+                                                : ""
+                                        }
                                         onChange={(e) =>
                                             controllerField.onChange(
                                                 e.target.value
@@ -133,15 +148,13 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                                     .filter(Boolean)
                                             )
                                         }
-                                        className="bg-background/50 border-border focus-visible:ring-ring/20 h-11 rounded-xl text-sm transition-all focus-visible:ring-2"
+                                        className="bg-background/60 border-border/80 focus-visible:ring-primary/20 h-9 rounded-xl text-xs backdrop-blur-md transition-all focus-visible:ring-2"
                                     />
                                 );
 
                             case "custom":
                                 return (
-                                    <>
-                                        {field.renderCustom ? field.renderCustom(methods) : null}
-                                    </>
+                                    <>{field.renderCustom ? field.renderCustom(methods) : null}</>
                                 );
 
                             case "select":
@@ -171,7 +184,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
 
                             case "switch":
                                 return (
-                                    <div className="border-border bg-background/30 flex items-center gap-3 rounded-xl border p-3">
+                                    <div className="border border-border/60 bg-muted/20 flex items-center gap-3 rounded-xl p-2.5">
                                         <Switch
                                             id={field.name as string}
                                             checked={!!controllerField.value}
@@ -179,7 +192,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                         />
                                         <label
                                             htmlFor={field.name as string}
-                                            className="text-foreground cursor-pointer text-sm font-medium select-none"
+                                            className="text-foreground cursor-pointer text-xs font-semibold select-none"
                                         >
                                             <I18n>{field.label}</I18n>
                                         </label>
@@ -192,7 +205,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                     : "";
                                 return (
                                     <MediaUploader
-                                        label={field.label}
+                                        label="" // Pass empty to prevent nested component from rendering duplicate header
                                         value={
                                             typeof controllerField.value === "string"
                                                 ? controllerField.value
@@ -203,7 +216,8 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                                 typeof val === "string" ? val : null
                                             )
                                         }
-                                        folder={`${folderPrefix}/${field.mediaFolder || "general"}`}
+                                        folder={`${folderPrefix}/${field.mediaFolder || "general"
+                                            }`}
                                         accept={field.acceptMedia}
                                         multiple={false}
                                         showAltText={field.showAltText}
@@ -223,18 +237,17 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                     : undefined;
                                 return (
                                     <MediaUploader
-                                        label={field.label}
+                                        label="" // Pass empty to prevent nested component from rendering duplicate header
                                         value={
                                             Array.isArray(controllerField.value)
                                                 ? controllerField.value
                                                 : []
                                         }
                                         onChange={(val) =>
-                                            controllerField.onChange(
-                                                Array.isArray(val) ? val : []
-                                            )
+                                            controllerField.onChange(Array.isArray(val) ? val : [])
                                         }
-                                        folder={`${folderPrefix}/${field.mediaFolder || "gallery"}`}
+                                        folder={`${folderPrefix}/${field.mediaFolder || "gallery"
+                                            }`}
                                         multiple={true}
                                         showAltText={field.showAltText}
                                         altTexts={
@@ -251,19 +264,17 @@ export function FormEngine<TFieldValues extends FieldValues>({
 
                             case "editor":
                                 return (
-                                    <div className="border-border bg-background/20 overflow-hidden rounded-xl border p-1">
-                                        <ContentEditor
-                                            {...field.editorProps}
-                                            variant={field.editorProps?.variant || "blog"}
-                                            value={controllerField.value as any}
-                                            onChange={(doc: any) => {
-                                                controllerField.onChange(doc);
-                                                if (field.onEditorChangeExtra) {
-                                                    field.onEditorChangeExtra(doc, methods);
-                                                }
-                                            }}
-                                        />
-                                    </div>
+                                    <ContentEditor
+                                        {...field.editorProps}
+                                        variant={field.editorProps?.variant || "blog"}
+                                        value={controllerField.value as any}
+                                        onChange={(doc: any) => {
+                                            controllerField.onChange(doc);
+                                            if (field.onEditorChangeExtra) {
+                                                field.onEditorChangeExtra(doc, methods);
+                                            }
+                                        }}
+                                    />
                                 );
 
                             case "slug":
@@ -283,10 +294,12 @@ export function FormEngine<TFieldValues extends FieldValues>({
                 />
 
                 {field.description && (
-                    <p className="text-muted-foreground text-[11px]">{field.description}</p>
+                    <p className="text-muted-foreground text-[11px] leading-tight">
+                        {field.description}
+                    </p>
                 )}
                 {errorMsg && (
-                    <p className="text-destructive text-xs font-medium animate-in fade-in-50">
+                    <p className="text-destructive text-xs font-semibold animate-in fade-in-50">
                         {errorMsg}
                     </p>
                 )}
@@ -296,41 +309,39 @@ export function FormEngine<TFieldValues extends FieldValues>({
 
     return (
         <FormProvider {...methods}>
-            <form
-                onSubmit={handleSubmit(onSubmit)}
-                className="container-custom space-y-6"
-            >
+            <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-6 select-none">
+                {/* Vercel Style Card Sections */}
                 {config.sections.map((section, idx) => (
-                    <Card
+                    <div
                         key={idx}
-                        className="border-border bg-card/60 rounded-xl shadow-xs backdrop-blur-xs transition-all"
+                        className="border border-border/70 bg-card/40 backdrop-blur-md rounded-2xl p-4 md:p-5 shadow-2xs space-y-4"
                     >
-                        <CardContent className="space-y-6 p-6">
-                            {section.title && (
-                                <div className="border-border border-b pb-3">
-                                    <h3 className="text-foreground text-sm font-bold tracking-tight">
-                                        <I18n>{section.title}</I18n>
-                                    </h3>
-                                    {section.description && (
-                                        <p className="text-muted-foreground text-xs mt-0.5">
-                                            {section.description}
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-                             <div className="grid grid-cols-12 gap-6">
-                                {section.fields
-                                    .filter((field) => !field.condition || field.condition(formValues))
-                                    .map((field) => renderField(field))}
+                        {section.title && (
+                            <div className="border-b border-border/50 pb-2.5">
+                                <h3 className="text-foreground text-xs font-bold tracking-widest uppercase">
+                                    <I18n>{section.title}</I18n>
+                                </h3>
+                                {section.description && (
+                                    <p className="text-muted-foreground text-xs mt-0.5">
+                                        {section.description}
+                                    </p>
+                                )}
                             </div>
-                        </CardContent>
-                    </Card>
+                        )}
+                        <div className="grid grid-cols-12 gap-4">
+                            {section.fields
+                                .filter(
+                                    (field) => !field.condition || field.condition(formValues)
+                                )
+                                .map((field) => renderField(field, section.title))}
+                        </div>
+                    </div>
                 ))}
 
                 {Object.keys(errors).length > 0 && (
                     <Alert
                         variant="destructive"
-                        className="border-destructive/20 bg-destructive/10 rounded-xl"
+                        className="border-destructive/30 bg-destructive/10 rounded-2xl p-3.5"
                     >
                         <AlertCircle className="h-4 w-4" />
                         <AlertDescription className="text-xs font-semibold">
@@ -340,13 +351,14 @@ export function FormEngine<TFieldValues extends FieldValues>({
                     </Alert>
                 )}
 
-                <div className="border-border bg-card/80 sticky bottom-4 z-20 flex flex-col-reverse sm:flex-row items-center justify-between rounded-xl border p-4 shadow-lg backdrop-blur-md gap-3">
-                    <div className="flex items-center gap-2 w-full sm:w-auto justify-start">
+                {/* Floating Bottom Bar */}
+                <div className="border border-border/80 bg-card/80 backdrop-blur-md sticky bottom-4 z-20 flex flex-col-reverse sm:flex-row items-center justify-between rounded-2xl p-3 shadow-xl gap-3">
+                    <div className="flex items-center gap-2 w-full sm:w-auto justify-start px-1">
                         <span
                             className={`h-2 w-2 rounded-full ${isDirty ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
                                 }`}
                         />
-                        <span className="text-muted-foreground text-xs font-medium">
+                        <span className="text-muted-foreground text-xs font-semibold">
                             {isDirty ? (
                                 <I18n>Unsaved Changes</I18n>
                             ) : (
@@ -355,7 +367,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end flex-wrap">
+                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
                         {extraActions.map((action, i) => (
                             <Button
                                 key={i}
@@ -363,7 +375,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                 variant={action.variant || "outline"}
                                 onClick={action.onClick}
                                 disabled={action.disabled || action.isLoading || isSubmitting}
-                                className="h-9 rounded-xl px-4 text-xs font-medium shadow-xs"
+                                className="h-8 rounded-xl px-3 text-xs font-bold shadow-2xs"
                             >
                                 {action.isLoading ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
@@ -379,7 +391,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                                 type="button"
                                 variant="outline"
                                 onClick={onCancel || (() => window.history.back())}
-                                className="border-border h-9 rounded-xl px-4 text-xs font-medium shadow-xs"
+                                className="border-border/80 h-8 rounded-xl px-3.5 text-xs font-bold shadow-2xs"
                             >
                                 <I18n>{cancelText}</I18n>
                             </Button>
@@ -388,7 +400,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
                         <Button
                             type="submit"
                             disabled={isSubmitting}
-                            className="bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-xl px-5 text-xs font-semibold shadow-xs transition-all"
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 h-8 rounded-xl px-4 text-xs font-bold shadow-2xs transition-all"
                         >
                             {isSubmitting ? (
                                 <span className="flex items-center gap-2">
@@ -428,7 +440,7 @@ function SlugAutoInput({ field, controllerField, control, setValue }: any) {
         <Input
             {...controllerField}
             value={controllerField.value ?? ""}
-            className="bg-background/50 border-border focus-visible:ring-ring/20 h-11 font-mono text-xs rounded-xl transition-all focus-visible:ring-2"
+            className="bg-background/60 border-border/80 focus-visible:ring-primary/20 h-9 font-mono text-xs rounded-xl transition-all focus-visible:ring-2"
         />
     );
 }

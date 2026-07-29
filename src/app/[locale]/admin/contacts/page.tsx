@@ -21,7 +21,7 @@ export default function AdminContactsPage() {
   const contacts = data?.data?.data || [];
 
   return (
-    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       <AdminPageBanner
         icon={MessageSquare}
         title={<I18n>Contacts</I18n>}

@@ -50,7 +50,7 @@ export default function TagsPage() {
   ];
 
   return (
-    <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       <AdminPageBanner
         icon={Tags}
         title={<I18n>Tags</I18n>}

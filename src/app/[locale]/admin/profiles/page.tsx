@@ -52,7 +52,7 @@ export default function AdminProfilesPage() {
   ];
 
   return (
-    <div className="ui-reveal-up space-y-6">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       <div className="-header">
         <AdminPageBanner
           icon={UserCog}

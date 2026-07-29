@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,7 +26,7 @@ export function AdminPageBanner({
   return (
     <div
       className={cn(
-        "border-border/60 border-b pb-5 md:pb-6 space-y-4",
+        "w-full space-y-4 border-b border-border/60 pb-5 select-none",
         className
       )}
     >
@@ -32,15 +34,15 @@ export function AdminPageBanner({
         {/* Left Side: Icon & Titles */}
         <div className="flex items-start gap-3.5 min-w-0">
           {Icon && (
-            <div className="bg-primary/10 text-primary border-primary/20 shrink-0 flex h-10 w-10 items-center justify-center rounded-xl border shadow-2xs">
-              <Icon className="h-5 w-5" />
+            <div className="bg-primary/10 text-primary border-primary/20 shrink-0 flex h-9 w-9 items-center justify-center rounded-xl border shadow-2xs">
+              <Icon className="h-4.5 w-4.5" />
             </div>
           )}
 
-          <div className="space-y-1 min-w-0">
+          <div className="space-y-0.5 min-w-0">
             {/* Eyebrow Label */}
             {eyebrow && (
-              <p className="text-primary text-[11px] font-bold tracking-widest uppercase">
+              <p className="text-primary text-[10px] font-bold tracking-widest uppercase">
                 {eyebrow}
               </p>
             )}
@@ -59,7 +61,7 @@ export function AdminPageBanner({
 
             {/* Description */}
             {description && (
-              <p className="text-muted-foreground max-w-3xl text-xs sm:text-sm leading-relaxed">
+              <p className="text-muted-foreground max-w-3xl text-xs leading-relaxed pt-0.5">
                 {description}
               </p>
             )}

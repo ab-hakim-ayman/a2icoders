@@ -104,7 +104,7 @@ export default function AdminMediaPage() {
   ];
 
   return (
-    <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 select-none">
+    <div className="ui-reveal-up w-full space-y-6 select-none">
       {/* 🚀 Vercel Grade Admin Header Banner */}
       <AdminPageBanner
         icon={ImageIcon}
