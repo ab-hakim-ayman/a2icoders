@@ -93,10 +93,9 @@ export function CareerPreviewSection({
               >
                 <CareerCard
                   career={career}
-                  variant={variant}
+                  variant={(variant && variant !== "minimal" ? variant : "classic") as any}
                   layout="vertical"
-                  size="default"
-                  showStatus={false}
+                  size="md"
                   className="h-full w-full"
                 />
               </div>

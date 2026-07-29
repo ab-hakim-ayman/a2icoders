@@ -11,7 +11,7 @@ import { useMediaItem, useUpdateMedia } from "@/features/media";
 import type { MediaRecord } from "@/features/media";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import I18n from "@/shared/components/I18n";
 
 function MediaEditForm({ media }: { media: MediaRecord }) {
@@ -98,7 +98,7 @@ export default function EditMediaPage() {
 
   return (
     <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={ImageIcon}
         eyebrow={<I18n>Edit Record</I18n>}
         title={<I18n>Edit Media File</I18n>}

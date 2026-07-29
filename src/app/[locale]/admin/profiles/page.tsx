@@ -10,7 +10,7 @@ import { useProfiles, useProfileStore, profileTableColumns } from "@/features/pr
 import { Link, useRouter } from "@/shared/i18n";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import {
   Select,
   SelectContent,
@@ -54,7 +54,7 @@ export default function AdminProfilesPage() {
   return (
     <div className="ui-reveal-up space-y-6">
       <div className="-header">
-        <AdminPageHeader
+        <AdminPageBanner
           icon={UserCog}
           title={<I18n>Profiles</I18n>}
           description={

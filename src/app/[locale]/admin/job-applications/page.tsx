@@ -8,7 +8,7 @@ import { TableSearch } from "@/shared/components/tables/TableSearch";
 import { Link } from "@/shared/i18n";
 import { Eye, Filter, Inbox, PencilLine, Trash2 } from "lucide-react";
 import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminJobApplicationsPage() {
   const page = useJobApplicationStore((state) => state.page);
@@ -42,7 +42,7 @@ export default function AdminJobApplicationsPage() {
   return (
     <div className=" ui-reveal-up">
       <div className="ui-admin-container">
-        <AdminPageHeader
+        <AdminPageBanner
           icon={Inbox}
           eyebrow={<I18n>Recruitment</I18n>}
           title={<I18n>Job Applications</I18n>}

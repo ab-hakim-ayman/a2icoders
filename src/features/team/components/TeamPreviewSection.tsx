@@ -69,9 +69,11 @@ export function TeamPreviewSection({
   // 🎯 যদি বাইর থেকে items/teams না আসে, কেবল তখনই API ফেচ হবে
   const shouldFetch = !initialItems;
 
-  const { data, isLoading: isApiLoading, error } = usePublishedTeams(
-    shouldFetch ? { limit: requestedLimit } : undefined
-  );
+  const {
+    data,
+    isLoading: isApiLoading,
+    error,
+  } = usePublishedTeams(shouldFetch ? { limit: requestedLimit } : undefined);
 
   const teams = useMemo<Team[]>(() => {
     if (initialItems) {
@@ -145,7 +147,12 @@ export function TeamPreviewSection({
               key={team.id ? String(team.id) : index}
               className="flex w-full shrink-0 flex-col sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
             >
-              <TeamCard team={team} variant={variant} size="default" className="h-full w-full" />
+              <TeamCard
+                team={team}
+                variant={(variant && variant !== "minimal" ? variant : "classic") as any}
+                size="md"
+                className="h-full w-full"
+              />
             </div>
           ))}
         </div>

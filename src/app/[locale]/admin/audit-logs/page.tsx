@@ -14,7 +14,7 @@ import { ShieldAlert, RotateCcw } from "lucide-react";
 import { useRouter } from "@/shared/i18n";
 import { useLocale } from "next-intl";
 import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import {
   Select,
   SelectContent,
@@ -81,7 +81,7 @@ export default function AdminAuditLogsPage() {
 
   return (
     <div className="ui-reveal-up box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={ShieldAlert}
         title={<I18n>Security Audit Logs</I18n>}
         description={

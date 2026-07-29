@@ -11,7 +11,7 @@ import { useCreateQuote, QuoteForm } from "@/features/quote";
 import type { QuotePayload } from "@/features/quote";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import I18n from "@/shared/components/I18n";
 
 export default function CreateQuotePage() {
@@ -47,7 +47,7 @@ export default function CreateQuotePage() {
 
   return (
     <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={Plus}
         eyebrow={<I18n>Create Record</I18n>}
         title={<I18n>Create Quote</I18n>}

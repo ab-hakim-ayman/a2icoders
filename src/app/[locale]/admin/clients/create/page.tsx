@@ -7,7 +7,7 @@ import { ArrowLeft, ImageIcon } from "lucide-react";
 
 import { useCreateClient, ClientForm } from "@/features/client";
 import { Button } from "@/components/ui/button";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import I18n from "@/shared/components/I18n";
 
 export default function CreateClientPage() {
@@ -22,7 +22,7 @@ export default function CreateClientPage() {
 
   return (
     <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={ImageIcon}
         eyebrow={<I18n>Create Record</I18n>}
         title={<I18n>Create Client</I18n>}

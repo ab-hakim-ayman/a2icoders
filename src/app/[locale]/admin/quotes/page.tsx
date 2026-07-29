@@ -11,7 +11,7 @@ import { Link, useRouter } from "@/shared/i18n";
 import { Plus, Quote } from "lucide-react";
 import { useCallback } from "react";
 import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminQuotesPage() {
   const router = useRouter();
@@ -60,7 +60,7 @@ export default function AdminQuotesPage() {
 
   return (
     <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={Quote}
         eyebrow={<I18n>Leadership</I18n>}
         title={<I18n>Quotes</I18n>}

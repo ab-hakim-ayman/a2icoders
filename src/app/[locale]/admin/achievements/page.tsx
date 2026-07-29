@@ -11,7 +11,7 @@ import { Award, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminAchievementsPage() {
   const [page, setPage] = useState(1);
@@ -48,7 +48,7 @@ export default function AdminAchievementsPage() {
 
   return (
     <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={Award}
         title={<I18n>Achievements</I18n>}
         description={

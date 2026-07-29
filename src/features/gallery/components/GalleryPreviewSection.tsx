@@ -53,7 +53,7 @@ const containerVariants = cva(
 interface GalleryPreviewSectionProps
   extends VariantProps<typeof sectionVariants>, VariantProps<typeof containerVariants> {
   limit?: number;
-  
+
   // 🟢 ১. কাস্টম গ্যালারি ডাটা পাস করার প্রপস
   items?: Gallery[];
   galleries?: Gallery[]; // Legacy prop alias
@@ -65,8 +65,8 @@ interface GalleryPreviewSectionProps
   href?: string;
   ctaLabel?: string;
   hideHeader?: boolean;
-  
-  cardVariant?: "default" | "glass" | "minimal" | "gradient";
+
+  cardVariant?: "classic" | "glassmorphic" | "brutalist" | "gradient-glow" | "banner";
 }
 
 export function GalleryPreviewSection({
@@ -81,7 +81,7 @@ export function GalleryPreviewSection({
   variant = "classic",
   size,
   hideHeader = false,
-  cardVariant = "default",
+  cardVariant = "classic",
 }: GalleryPreviewSectionProps) {
   const requestedLimit = Math.max(limit, 1);
   const initialItems = externalItems || legacyGalleries;
@@ -89,9 +89,11 @@ export function GalleryPreviewSection({
   // 🎯 বাইর থেকে items পাস করা হলে API ফেচ স্কিপ হবে
   const shouldFetch = !initialItems;
 
-  const { data, isLoading: isApiLoading, error } = usePublishedGalleries(
-    shouldFetch ? { limit: requestedLimit } : undefined
-  );
+  const {
+    data,
+    isLoading: isApiLoading,
+    error,
+  } = usePublishedGalleries(shouldFetch ? { limit: requestedLimit } : undefined);
 
   const galleries = useMemo<Gallery[]>(() => {
     if (initialItems) {
@@ -101,9 +103,7 @@ export function GalleryPreviewSection({
     }
 
     const rawList = (data?.data || (Array.isArray(data) ? data : [])) as Gallery[];
-    return [...rawList]
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .slice(0, requestedLimit);
+    return [...rawList].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, requestedLimit);
   }, [initialItems, data, requestedLimit]);
 
   const isLoading = shouldFetch && isApiLoading;
@@ -119,11 +119,11 @@ export function GalleryPreviewSection({
             </div>
           )}
 
-          <div className="flex flex-wrap justify-center gap-6 items-stretch w-full">
+          <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
             {Array.from({ length: Math.min(requestedLimit, 4) }).map((_, index) => (
               <Skeleton
                 key={index}
-                className="h-[360px] w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)] shrink-0 rounded-xl"
+                className="h-[360px] w-full shrink-0 rounded-xl sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
               />
             ))}
           </div>
@@ -167,18 +167,18 @@ export function GalleryPreviewSection({
 
         <div className="mt-6 w-full">
           {/* 🎯 Centered + Fluid Responsive Matrix Grid */}
-          <div className="flex flex-wrap justify-center gap-6 items-stretch w-full">
+          <div className="flex w-full flex-wrap items-stretch justify-center gap-6">
             {galleries.map((gallery, index) => (
               <ScrollReveal
                 key={gallery.id ? String(gallery.id) : index}
                 delay={(index % 4) * 60}
-                className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)] flex flex-col shrink-0"
+                className="flex w-full shrink-0 flex-col sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]"
               >
                 <GalleryCard
                   gallery={gallery}
-                  variant={cardVariant}
+                  variant={cardVariant || "classic"}
                   size="md"
-                  className="w-full h-full"
+                  className="h-full w-full"
                 />
               </ScrollReveal>
             ))}

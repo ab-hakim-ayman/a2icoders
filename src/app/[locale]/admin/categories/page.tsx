@@ -11,7 +11,7 @@ import { FolderTree, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import { Button } from "@/components/ui/button";
 import React from "react";
 
@@ -72,7 +72,7 @@ export default function CategoriesPage() {
 
   return (
     <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={FolderTree}
         title={<I18n>Categories</I18n>}
         description={<I18n>Manage taxonomy and organize your content logically.</I18n>}

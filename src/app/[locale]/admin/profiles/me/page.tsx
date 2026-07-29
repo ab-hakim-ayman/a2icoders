@@ -3,7 +3,7 @@
 import { useCurrentUser } from "@/features/auth";
 import { useMyProfile, ProfileDetail } from "@/features/profile";
 import { RecordMetadataCard, StateScreen } from "@/shared/components";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import { StatusBadge } from "@/shared/components/StatusBadge";
 import { Link } from "@/shared/i18n";
 import { ArrowRight, PencilLine, UserCog, Users, History, Calendar, IdCard } from "lucide-react";
@@ -35,7 +35,7 @@ export default function AdminMyProfilePage() {
 
   return (
     <div className=" ui-reveal-up  box-border w-full space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={UserCog}
         eyebrow={<I18n>People</I18n>}
         title={<I18n>My Profile</I18n>}

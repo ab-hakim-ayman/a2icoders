@@ -8,7 +8,7 @@ import { ArrowLeft, Cpu } from "lucide-react";
 import { useCreateTechnology } from "@/features/technology";
 import { TechnologyForm } from "@/features/technology/components/TechnologyForm";
 import { Button } from "@/components/ui/button";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import I18n from "@/shared/components/I18n";
 
 export default function CreateTechnologyPage() {
@@ -23,7 +23,7 @@ export default function CreateTechnologyPage() {
 
   return (
     <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={Cpu}
         eyebrow={<I18n>Create Record</I18n>}
         title={<I18n>Create Technology</I18n>}

@@ -10,7 +10,7 @@ import { Globe, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminSiteInfoPage() {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function AdminSiteInfoPage() {
 
   return (
     <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={Globe}
         title={<I18n>Site Info</I18n>}
         description={<I18n>Manage site branding, contact info, and SEO metadata.</I18n>}

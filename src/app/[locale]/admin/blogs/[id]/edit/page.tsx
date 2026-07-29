@@ -8,7 +8,7 @@ import { ArrowLeft, Newspaper, PencilLine } from "lucide-react";
 import { useBlog, useUpdateBlog, BlogForm } from "@/features/blog";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import I18n from "@/shared/components/I18n";
 
 export default function EditBlogPage() {
@@ -35,7 +35,7 @@ export default function EditBlogPage() {
   return (
     <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
       {/* Admin Page Header */}
-      <AdminPageHeader
+      <AdminPageBanner
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}
         title={<I18n>Edit Blog Post</I18n>}

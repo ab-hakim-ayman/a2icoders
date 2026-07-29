@@ -210,15 +210,7 @@ export function PublicQuotePreviewSection({
                                 <QuoteCard
                                     key={quote?.id ? String(quote.id) : index}
                                     quote={quote}
-                                    variant={
-                                        variant === "glassmorphic"
-                                            ? "glass"
-                                            : variant === "gradient-glow"
-                                                ? "gradient"
-                                                : variant === "minimal"
-                                                    ? "minimal"
-                                                    : "default"
-                                    }
+                                    variant={variant === "glassmorphic" ? "glassmorphic" : variant === "gradient-glow" ? "gradient-glow" : "classic"}
                                     size={size === "lg" ? "lg" : size === "sm" ? "sm" : "md"}
                                     className="h-full w-full"
                                 />

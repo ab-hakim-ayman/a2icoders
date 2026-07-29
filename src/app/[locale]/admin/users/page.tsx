@@ -12,7 +12,7 @@ import { Filter, Plus, UserCog } from "lucide-react";
 import { useRouter } from "next/navigation";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import { enumLabel } from "@/shared/utils/enum-label";
 
 export default function AdminUsersPage() {
@@ -58,7 +58,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={UserCog}
         title={<I18n>Users</I18n>}
         description={<I18n>Manage access, account status, invitations, and user profiles.</I18n>}

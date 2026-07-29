@@ -8,7 +8,7 @@ import { ArrowLeft, PencilLine } from "lucide-react";
 import { usePartner, useUpdatePartner, PartnerForm } from "@/features/partner";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import I18n from "@/shared/components/I18n";
 
 export default function EditPartnerPage() {
@@ -34,7 +34,7 @@ export default function EditPartnerPage() {
 
   return (
     <div className="ui-reveal-up space-y-6 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={PencilLine}
         eyebrow={<I18n>Edit Record</I18n>}
         title={<I18n>Edit Partner</I18n>}

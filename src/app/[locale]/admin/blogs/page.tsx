@@ -9,7 +9,7 @@ import { Newspaper, Plus, Trash2 } from "lucide-react";
 import { useBlogs, useDeleteBlog, useBlogStore } from "@/features/blog";
 import { blogTableColumns } from "@/features/blog/components/BlogTableColumns";
 import { StateScreen } from "@/shared/components/StateScreen";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
 import { Button } from "@/components/ui/button";
@@ -73,7 +73,7 @@ export default function AdminBlogsPage() {
   return (
     <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
       {/* Vercel-Style Page Header */}
-      <AdminPageHeader
+      <AdminPageBanner
         icon={Newspaper}
         title={<I18n>Blog Posts</I18n>}
         description={

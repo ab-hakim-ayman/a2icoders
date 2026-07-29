@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import I18n from "@/shared/components/I18n";
 import { useLocale } from "next-intl";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminEventsPage() {
   const router = useRouter();
@@ -70,7 +70,7 @@ export default function AdminEventsPage() {
 
   return (
     <div className="ui-reveal-up space-y-8 p-4 md:p-6 lg:p-8">
-      <AdminPageHeader
+      <AdminPageBanner
         icon={CalendarDays}
         title={<I18n>Events</I18n>}
         description={

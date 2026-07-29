@@ -6,7 +6,7 @@ import { StateScreen } from "@/shared/components/StateScreen";
 import { Link, useRouter } from "@/shared/i18n";
 import { ArrowRight, PencilLine, Users } from "lucide-react";
 import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function EditMyProfilePage() {
   const router = useRouter();
@@ -28,7 +28,7 @@ export default function EditMyProfilePage() {
   return (
     <div className=" ui-reveal-up">
       <div className="ui-admin-container">
-        <AdminPageHeader
+        <AdminPageBanner
           icon={PencilLine}
           eyebrow={<I18n>Edit Profile</I18n>}
           title={

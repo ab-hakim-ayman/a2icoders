@@ -8,7 +8,7 @@ import { TableSearch } from "@/shared/components/tables/TableSearch";
 import { MediaList, useMedia, useMediaStore, useUploadMedia } from "@/features/media";
 import { MediaUploadForm } from "@/components/media/MediaUploadForm";
 import I18n from "@/shared/components/I18n";
-import { AdminPageHeader } from "@/shared/components/admin/AdminPageHeader";
+import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import { enumLabel } from "@/shared/utils/enum-label";
 
 export default function AdminMediaPage() {
@@ -60,7 +60,7 @@ export default function AdminMediaPage() {
   return (
     <div className=" ui-reveal-up">
       <div className="ui-admin-container">
-        <AdminPageHeader
+        <AdminPageBanner
           icon={ImageIcon}
           eyebrow={<I18n>Eyebrow</I18n>}
           title={<I18n>Title</I18n>}
