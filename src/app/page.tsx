@@ -2,8 +2,8 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <div className="bg-muted flex flex-1 flex-col items-center justify-center font-sans dark:bg-black">
-      <main className="bg-card flex w-full max-w-3xl flex-1 flex-col items-center justify-between px-16 py-32 sm:items-start dark:bg-black">
+    <div className="bg-muted dark:bg-background flex flex-1 flex-col items-center justify-center font-sans">
+      <main className="bg-card dark:bg-background flex w-full max-w-3xl flex-1 flex-col items-center justify-between px-16 py-32 sm:items-start">
         <Image
           className="dark:invert"
           src="/next.svg"
@@ -13,21 +13,21 @@ export default function Home() {
           priority
         />
         <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="text-foreground max-w-xs text-3xl leading-10 font-semibold tracking-tight dark:text-zinc-50">
+          <h1 className="text-foreground dark:text-foreground max-w-xs text-3xl leading-10 font-semibold tracking-tight">
             To get started, edit the page.tsx file.
           </h1>
           <p className="text-muted-foreground max-w-md text-lg leading-8">
             Looking for a starting point or more instructions? Head over to{" "}
             <a
               href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="text-foreground font-medium dark:text-zinc-50"
+              className="text-foreground dark:text-foreground font-medium"
             >
               Templates
             </a>{" "}
             or the{" "}
             <a
               href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="text-foreground font-medium dark:text-zinc-50"
+              className="text-foreground dark:text-foreground font-medium"
             >
               Learning
             </a>{" "}

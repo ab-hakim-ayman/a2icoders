@@ -13,8 +13,7 @@ const sectionVariants = cva("w-full transition-all duration-300 border overflow-
     variant: {
       classic: "bg-background border-border shadow-2xs",
       glassmorphic: "bg-card/40 backdrop-blur-md border-border shadow-xs",
-      brutalist:
-        "bg-background border-3 border-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] rounded-none",
+      brutalist: "bg-background border-3 border-foreground shadow-brutal rounded-none",
       "gradient-glow":
         "bg-background border-border shadow-brand relative after:absolute after:bottom-0 after:left-1/4 after:w-1/2 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-primary/30 after:to-transparent",
       minimal: "bg-transparent border-0 shadow-none p-0",
@@ -46,7 +45,7 @@ export function SiteInfoPreviewSection({ variant, size }: SiteInfoPreviewSection
       >
         <div className="container-custom">
           <Skeleton className="mb-6 h-10 w-64 rounded" />
-          <div className="grid gap-6 lg:grid-cols-2 3xl:grid-cols-4 5xl:grid-cols-8">
+          <div className="3xl:grid-cols-4 5xl:grid-cols-8 grid gap-6 lg:grid-cols-2">
             <Skeleton className="border-border bg-surface-elevated/50 h-56 rounded-xl border" />
             <Skeleton className="border-border bg-surface-elevated/50 h-56 rounded-xl border" />
           </div>
@@ -75,8 +74,8 @@ export function SiteInfoPreviewSection({ variant, size }: SiteInfoPreviewSection
           href="/site-info"
           ctaLabel="Full profile"
         />
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] 3xl:grid-cols-5 5xl:grid-cols-8">
-          <div className="border-border bg-card rounded-none sm:rounded-lg border p-8 sm:p-10">
+        <div className="3xl:grid-cols-5 5xl:grid-cols-8 mt-10 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="border-border bg-card rounded-none border p-8 sm:rounded-lg sm:p-10">
             <div className="flex flex-wrap items-center gap-4">
               {siteInfo.logo ? (
                 <div className="relative h-14 w-14">
@@ -106,7 +105,7 @@ export function SiteInfoPreviewSection({ variant, size }: SiteInfoPreviewSection
               </div>
             </div>
           </div>
-          <div className="border-border bg-background hover:border-primary/30 rounded-none sm:rounded-xl border p-6 transition-all duration-300 hover:translate-y-[-2px] hover:shadow-md sm:p-7">
+          <div className="border-border bg-background hover:border-primary/30 rounded-none border p-6 transition-all duration-300 hover:translate-y-[-2px] hover:shadow-md sm:rounded-xl sm:p-7">
             <h2 className="text-foreground text-lg font-semibold">
               <I18n>Contact snapshot</I18n>
             </h2>

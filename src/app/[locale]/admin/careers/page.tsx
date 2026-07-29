@@ -1,16 +1,16 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useCareers, useDeleteCareer } from "@/features/career";
-import { careerTableColumns } from "@/features/career";
-import { useCareerStore } from "@/features/career";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import { BriefcaseBusiness, Plus, Trash2 } from "lucide-react";
+
+import { useCareers, useDeleteCareer, useCareerStore, careerTableColumns } from "@/features/career";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { BriefcaseBusiness, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
-import { useLocale } from "next-intl";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminCareersPage() {
@@ -23,15 +23,12 @@ export default function AdminCareersPage() {
 
   const deleteCareer = useDeleteCareer();
 
-  const handleDelete = async (item: { id: string }) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Are you sure? This will permanently delete this career.")) {
-      await deleteCareer.mutateAsync(item.id);
+      await deleteCareer.mutateAsync(id);
     }
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading careers" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load careers" compact />;
   }
@@ -44,8 +41,9 @@ export default function AdminCareersPage() {
       key: "status",
       placeholder: "Status",
       options: [
-        { label: "Active", value: "PUBLISHED" },
-        { label: "Inactive", value: "DRAFT" },
+        { label: "Draft", value: "DRAFT" },
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
       ],
     },
     {
@@ -59,6 +57,14 @@ export default function AdminCareersPage() {
         { label: "Internship", value: "INTERNSHIP" },
       ],
     },
+    {
+      key: "isOpen",
+      placeholder: "Status",
+      options: [
+        { label: "Open", value: "true" },
+        { label: "Closed", value: "false" },
+      ],
+    },
   ];
 
   return (
@@ -68,15 +74,15 @@ export default function AdminCareersPage() {
         title={<I18n>Careers</I18n>}
         description={<I18n>Manage job openings, hiring pipeline, and application tracking.</I18n>}
         actions={
-          <Button
-            onClick={() => router.push(`/${locale}/admin/careers/create`)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <I18n>Create New</I18n>
-          </Button>
+          <Link href={`/${locale}/admin/careers/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
+          </Link>
         }
       />
+
       <DataTableEngine
         columns={careerTableColumns}
         data={careers}
@@ -89,7 +95,19 @@ export default function AdminCareersPage() {
         onPageChange={setPage}
         onView={(item) => router.push(`/${locale}/admin/careers/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/careers/${item.id}/edit`)}
-        onDelete={(item) => handleDelete(item)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected careers?`)) {
+                await Promise.all(selected.map((item) => deleteCareer.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

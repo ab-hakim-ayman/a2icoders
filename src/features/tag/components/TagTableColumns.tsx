@@ -7,6 +7,7 @@ export const tagTableColumns: ColumnConfig<Tag>[] = [
     key: "title",
     header: "Name",
     type: "text",
+    sortable: true,
   },
   {
     key: "slug",
@@ -63,6 +64,7 @@ export const tagTableColumns: ColumnConfig<Tag>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -73,11 +75,13 @@ export const tagTableColumns: ColumnConfig<Tag>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "createdBy",

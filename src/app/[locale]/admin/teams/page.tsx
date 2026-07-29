@@ -1,16 +1,16 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useDeleteTeam, useTeams } from "@/features/team";
-import { teamTableColumns } from "@/features/team";
-import { useTeamStore } from "@/features/team";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import { FolderKanban, Plus, Trash2 } from "lucide-react";
+
+import { useDeleteTeam, useTeams, useTeamStore, teamTableColumns } from "@/features/team";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { FolderKanban, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
-import { useLocale } from "next-intl";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminTeamsPage() {
@@ -23,15 +23,12 @@ export default function AdminTeamsPage() {
 
   const deleteTeam = useDeleteTeam();
 
-  const handleDelete = async (item: { id: string }) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Are you sure? This will permanently delete this team.")) {
-      await deleteTeam.mutateAsync(item.id);
+      await deleteTeam.mutateAsync(id);
     }
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading teams" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load teams" compact />;
   }
@@ -44,8 +41,19 @@ export default function AdminTeamsPage() {
       key: "status",
       placeholder: "Status",
       options: [
-        { label: "Published", value: "PUBLISHED" },
         { label: "Draft", value: "DRAFT" },
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+    {
+      key: "type",
+      placeholder: "Type",
+      options: [
+        { label: "Leadership", value: "LEADERSHIP" },
+        { label: "Department", value: "DEPARTMENT" },
+        { label: "Project", value: "PROJECT" },
+        { label: "Public Group", value: "PUBLIC_GROUP" },
       ],
     },
   ];
@@ -57,15 +65,15 @@ export default function AdminTeamsPage() {
         title={<I18n>Teams</I18n>}
         description={<I18n>Manage teams, departments, and leadership groups.</I18n>}
         actions={
-          <Button
-            onClick={() => router.push(`/${locale}/admin/teams/create`)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <I18n>Create New</I18n>
-          </Button>
+          <Link href={`/${locale}/admin/teams/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
+          </Link>
         }
       />
+
       <DataTableEngine
         columns={teamTableColumns}
         data={teams}
@@ -78,7 +86,19 @@ export default function AdminTeamsPage() {
         onPageChange={setPage}
         onView={(item) => router.push(`/${locale}/admin/teams/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/teams/${item.id}/edit`)}
-        onDelete={(item) => handleDelete(item)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected teams?`)) {
+                await Promise.all(selected.map((item) => deleteTeam.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

@@ -99,18 +99,15 @@ export function MediaUploader({
   };
 
   return (
-    // 🎯 FIX: Added clean outer border & card background for structured layout
-    <div className="w-full space-y-3 rounded-2xl border border-border/70 bg-card/40 p-4 backdrop-blur-md shadow-2xs select-none">
-      {/* Label & Helper Text (Only if explicitly passed & non-empty) */}
+    <div className="border-border/70 bg-card/40 w-full space-y-3 rounded-2xl border p-4 shadow-2xs backdrop-blur-md select-none">
+      {/* Label & Helper Text */}
       {label && (
-        <div className="space-y-0.5 border-b border-border/40 pb-2">
+        <div className="border-border/40 space-y-0.5 border-b pb-2">
           <div className="text-foreground/80 text-[11px] font-bold tracking-widest uppercase">
             <I18n>{label}</I18n>
           </div>
           {helperText && (
-            <div className="text-muted-foreground text-xs leading-relaxed">
-              {helperText}
-            </div>
+            <div className="text-muted-foreground text-xs leading-relaxed">{helperText}</div>
           )}
         </div>
       )}
@@ -156,7 +153,7 @@ export function MediaUploader({
         </div>
 
         {isUploading && (
-          <span className="text-muted-foreground text-xs font-medium animate-pulse hidden sm:inline-block">
+          <span className="text-muted-foreground hidden animate-pulse text-xs font-medium sm:inline-block">
             <I18n>Processing asset...</I18n>
           </span>
         )}
@@ -170,7 +167,7 @@ export function MediaUploader({
           value={altText || ""}
           onChange={(e) => onAltTextChange?.(e.target.value)}
           maxLength={255}
-          className="bg-background/60 border-border/80 focus-visible:ring-primary/20 h-9 w-full rounded-xl border px-3 text-xs text-foreground placeholder:text-muted-foreground/60 transition-all focus-visible:ring-2 outline-none"
+          className="bg-background/60 border-border/80 focus-visible:ring-primary/20 text-foreground placeholder:text-muted-foreground/60 h-9 w-full rounded-xl border px-3 text-xs transition-all outline-none focus-visible:ring-2"
         />
       )}
 
@@ -178,25 +175,28 @@ export function MediaUploader({
 
       {/* Error Alert */}
       {uploadError && (
-        <div className="border-rose-500/20 bg-rose-500/10 text-rose-500 animate-in fade-in rounded-xl border px-3.5 py-2 text-xs font-semibold">
+        <div className="border-destructive/20 bg-destructive/10 text-destructive animate-in fade-in rounded-xl border px-3.5 py-2 text-xs font-semibold">
           {uploadError}
         </div>
       )}
 
-      {/* Media Preview Area */}
+      {/* 🟢 Media Preview Area (Centered properly using mx-auto and flex-col) */}
       {values.length > 0 ? (
         <div
           className={cn(
-            "pt-1",
+            "pt-1 flex flex-col items-center justify-center w-full",
             multiple
               ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
-              : "max-w-xl"
+              : "flex"
           )}
         >
           {values.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="border-border/80 bg-background/80 group relative overflow-hidden rounded-xl border shadow-2xs transition-all"
+              className={cn(
+                "border-border/80 bg-background/80 group relative overflow-hidden rounded-xl border shadow-2xs transition-all",
+                !multiple && "w-full max-w-sm mx-auto"
+              )}
             >
               {isImageUrl(url) ? (
                 <div
@@ -223,13 +223,13 @@ export function MediaUploader({
                   controls
                   className={cn(
                     "w-full bg-black/80",
-                    multiple ? "h-28 sm:h-32 object-cover" : "aspect-video object-contain"
+                    multiple ? "h-28 object-cover sm:h-32" : "aspect-video object-contain"
                   )}
                 />
               ) : (
                 <div
                   className={cn(
-                    "text-muted-foreground flex items-center justify-center p-3 text-xs font-mono break-all",
+                    "text-muted-foreground flex items-center justify-center p-3 font-mono text-xs break-all",
                     multiple ? "h-28 sm:h-32" : "h-40"
                   )}
                 >
@@ -256,7 +256,7 @@ export function MediaUploader({
                     value={altTexts?.[index] || ""}
                     onChange={(e) => updateAltText(index, e.target.value)}
                     maxLength={255}
-                    className="bg-transparent border-border/40 focus:border-primary block w-full rounded-lg border px-2 py-1 text-[11px] text-foreground placeholder:text-muted-foreground/50 transition-all outline-none"
+                    className="border-border/40 focus:border-primary text-foreground placeholder:text-muted-foreground/50 block w-full rounded-lg border bg-transparent px-2 py-1 text-[11px] transition-all outline-none"
                   />
                 </div>
               )}
@@ -264,15 +264,17 @@ export function MediaUploader({
           ))}
         </div>
       ) : (
-        /* Empty State Dashed Dropzone Box */
-        <div className="border-border/60 bg-background/40 flex min-h-[110px] w-full flex-col items-center justify-center rounded-xl border border-dashed p-3.5 text-center transition-all hover:bg-muted/20">
-          <ImageIcon className="h-6 w-6 text-muted-foreground/40 mb-1" />
-          <p className="text-xs font-semibold text-foreground">
-            <I18n>{multiple ? "No files selected" : "No media selected"}</I18n>
-          </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">
-            <I18n>Upload or select assets from media library</I18n>
-          </p>
+        /* 🟢 Empty State Dashed Dropzone Box (Centered properly) */
+        <div className="mx-auto flex max-w-sm flex-col items-center justify-center">
+          <div className="border-border/60 bg-background/40 hover:bg-muted/20 flex min-h-[110px] w-full flex-col items-center justify-center rounded-xl border border-dashed p-3.5 text-center transition-all">
+            <ImageIcon className="text-muted-foreground/40 mb-1 h-6 w-6" />
+            <p className="text-foreground text-xs font-semibold">
+              <I18n>{multiple ? "No files selected" : "No media selected"}</I18n>
+            </p>
+            <p className="text-muted-foreground mt-0.5 text-[10px]">
+              <I18n>Upload or select assets from media library</I18n>
+            </p>
+          </div>
         </div>
       )}
 

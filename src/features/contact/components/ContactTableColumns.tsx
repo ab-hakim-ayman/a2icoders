@@ -7,11 +7,13 @@ export const contactTableColumns: ColumnConfig<Contact>[] = [
     key: "name",
     header: "Name",
     type: "text",
+    sortable: true,
   },
   {
     key: "email",
     header: "Email",
     type: "text",
+    sortable: true,
   },
   {
     key: "phone",
@@ -78,10 +80,12 @@ export const contactTableColumns: ColumnConfig<Contact>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
 ];

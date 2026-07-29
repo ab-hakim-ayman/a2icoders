@@ -54,8 +54,7 @@ const BENTO_LAYOUTS = [
 ] as const;
 
 interface PublicQuotePreviewSectionProps
-  extends VariantProps<typeof sectionVariants>,
-  VariantProps<typeof containerVariants> {
+  extends VariantProps<typeof sectionVariants>, VariantProps<typeof containerVariants> {
   limit?: number;
 
   items?: QuoteRecord[];
@@ -116,7 +115,7 @@ function BentoSkeletonCard({ className }: { className?: string }) {
       </div>
       <div className="mt-8 flex items-center gap-3">
         <div className="bg-muted/80 h-10 w-10 shrink-0 rounded-full" />
-        <div className="space-y-1.5 w-full">
+        <div className="w-full space-y-1.5">
           <div className="bg-muted/80 h-3.5 w-28 rounded-md" />
           <div className="bg-muted/80 h-3 w-20 rounded-md" />
         </div>
@@ -156,7 +155,7 @@ export function QuotePreviewSection({
     return getUniqueQuotes(featuredQuotes, publishedQuotes, safeLimit);
   }, [initialItems, featuredQuery.data, publishedQuery.data, safeLimit]);
 
-  const isLoading = shouldFetch && (featuredQuery.isLoading && publishedQuery.isLoading);
+  const isLoading = shouldFetch && featuredQuery.isLoading && publishedQuery.isLoading;
 
   if (isLoading) {
     return (
@@ -168,7 +167,7 @@ export function QuotePreviewSection({
               <Skeleton className="h-9 w-72 rounded-lg" />
             </div>
           )}
-          <BentoGrid className="grid w-full items-stretch justify-center gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 max-w-none">
+          <BentoGrid className="grid w-full max-w-none grid-cols-1 items-stretch justify-center gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {BENTO_LAYOUTS.map((layout, index) => (
               <BentoSkeletonCard key={index} className={layout} />
             ))}
@@ -181,26 +180,30 @@ export function QuotePreviewSection({
   if (!quotes.length) return null;
 
   return (
-    <section className={cn("relative isolate mx-auto w-full justify-center overflow-hidden", sectionVariants({ variant }))}>
+    <section
+      className={cn(
+        "relative isolate mx-auto w-full justify-center overflow-hidden",
+        sectionVariants({ variant })
+      )}
+    >
       <div className={containerVariants({ size })}>
-
         {/* GLOW DECORATIONS */}
         {variant !== "minimal" && variant !== "brutalist" && (
           <>
             <div
               aria-hidden="true"
-              className="bg-primary/5 pointer-events-none absolute top-16 -left-36 h-80 w-80 rounded-full blur-[130px]"
+              className="bg-primary/5 pointer-events-none absolute top-16 -left-36 h-80 w-80 rounded-full blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="bg-primary/5 pointer-events-none absolute -right-36 bottom-8 h-96 w-96 rounded-full blur-[155px]"
+              className="bg-primary/5 pointer-events-none absolute -right-36 bottom-8 h-96 w-96 rounded-full blur-3xl"
             />
           </>
         )}
 
         {/* HEADER */}
         {!hideHeader && (
-          <div className="mb-8 sm:mb-12 flex w-full flex-col items-center justify-center text-center">
+          <div className="mb-8 flex w-full flex-col items-center justify-center text-center sm:mb-12">
             <ScrollReveal className="w-full">
               <PreviewSectionHeader
                 variant="center"
@@ -217,23 +220,25 @@ export function QuotePreviewSection({
         {/* BENTO GRID */}
         <div className="w-full">
           <ScrollReveal className="w-full">
-            <BentoGrid className="mx-auto box-border grid w-full items-stretch justify-center gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 max-w-none">
+            <BentoGrid className="mx-auto box-border grid w-full max-w-none grid-cols-1 items-stretch justify-center gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
               {quotes.map((quote, index) => (
                 <QuoteCard
                   key={quote.id ? String(quote.id) : index}
                   quote={quote}
-                  variant={variant === "glassmorphic" ? "glassmorphic" : variant === "gradient-glow" ? "gradient-glow" : "classic"}
+                  variant={
+                    variant === "glassmorphic"
+                      ? "glassmorphic"
+                      : variant === "gradient-glow"
+                        ? "gradient-glow"
+                        : "classic"
+                  }
                   size={size === "lg" ? "lg" : size === "sm" ? "sm" : "md"}
-                  className={cn(
-                    BENTO_LAYOUTS[index] || "md:col-span-1 min-h-[180px]",
-                    "w-full"
-                  )}
+                  className={cn(BENTO_LAYOUTS[index] || "min-h-[180px] md:col-span-1", "w-full")}
                 />
               ))}
             </BentoGrid>
           </ScrollReveal>
         </div>
-
       </div>
     </section>
   );

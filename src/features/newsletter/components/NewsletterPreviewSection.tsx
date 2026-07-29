@@ -73,7 +73,7 @@ const topicTagVariants = cva(
         glassmorphic:
           "rounded-full border border-border bg-surface-elevated/40 backdrop-blur-xs text-foreground/80 shadow-3xs",
         brutalist:
-          "rounded-none border-2 border-border-strong text-zinc-950 bg-warning hover:bg-warning font-mono shadow-md",
+          "rounded-none border-2 border-border-strong text-foreground bg-warning hover:bg-warning font-mono shadow-md",
         "gradient-glow": "rounded-lg border border-primary/20 bg-primary-subtle text-primary",
         minimal:
           "rounded-md border border-transparent bg-surface-elevated/50 text-muted-foreground",
@@ -119,7 +119,7 @@ export function NewsletterPreviewSection({
   return (
     <section className={cn(containerVariants({ variant, size }), className)}>
       <div className="container-custom relative">
-        <div className="grid gap-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-20 3xl:grid-cols-5 5xl:grid-cols-8">
+        <div className="3xl:grid-cols-5 5xl:grid-cols-8 grid gap-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-20">
           <div className="space-y-8">
             <div className="space-y-5">
               <Badge variant="outline" className={previewBadgeVariants({ variant })}>

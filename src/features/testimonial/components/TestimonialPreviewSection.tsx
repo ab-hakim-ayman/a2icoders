@@ -135,7 +135,7 @@ function QuoteTestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
     <Link
       href={`/testimonials/${testimonial.id}`}
-      className="group border-border bg-card/50 text-foreground shadow-3xs hover:border-primary/30 hover:bg-card focus-visible:ring-primary/20 block w-full rounded-none sm:rounded-lg border p-4 xl:p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:ring-2 focus-visible:outline-hidden"
+      className="group border-border bg-card/50 text-foreground shadow-3xs hover:border-primary/30 hover:bg-card focus-visible:ring-primary/20 block w-full rounded-none border p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:ring-2 focus-visible:outline-hidden sm:rounded-lg xl:p-6"
     >
       <div className="flex h-full flex-col justify-between">
         <div>
@@ -159,7 +159,7 @@ function QuoteTestimonialCard({ testimonial }: { testimonial: Testimonial }) {
           </div>
         </div>
 
-        <div className="border-border mt-4 xl:mt-6 flex items-center gap-3 border-t pt-3 xl:pt-4">
+        <div className="border-border mt-4 flex items-center gap-3 border-t pt-3 xl:mt-6 xl:pt-4">
           <AuthorAvatar testimonial={testimonial} />
           <div className="min-w-0 flex-1">
             <p className="text-foreground truncate text-xs font-bold">{testimonial.authorName}</p>
@@ -192,13 +192,16 @@ function TestimonialMarqueeColumn({
     <div className={cn("group/marquee relative h-full overflow-hidden", className)}>
       <div
         className={cn(
-          "animate-marquee-vertical flex min-h-full transform-gpu flex-col gap-3 xl:gap-4 will-change-transform [--duration:45s] backface-hidden",
+          "animate-marquee-vertical flex min-h-full transform-gpu flex-col gap-3 will-change-transform [--duration:45s] backface-hidden xl:gap-4",
           reverse && "[animation-direction:reverse]",
           "group-hover/marquee:[animation-play-state:paused]"
         )}
       >
         {marqueeItems.map((testimonial, index) => (
-          <QuoteTestimonialCard key={`${testimonial.id ? String(testimonial.id) : index}-${index}`} testimonial={testimonial} />
+          <QuoteTestimonialCard
+            key={`${testimonial.id ? String(testimonial.id) : index}-${index}`}
+            testimonial={testimonial}
+          />
         ))}
       </div>
     </div>
@@ -223,7 +226,11 @@ export function TestimonialPreviewSection({
   // 🎯 বাইর থেকে items/testimonials পাস করা থাকলে API ফেচ স্কিপ হবে
   const shouldFetch = !initialItems;
 
-  const { data, isLoading: isApiLoading, error } = usePublishedTestimonials(
+  const {
+    data,
+    isLoading: isApiLoading,
+    error,
+  } = usePublishedTestimonials(
     shouldFetch ? featured : undefined,
     shouldFetch ? requestedLimit : undefined
   );
@@ -249,8 +256,8 @@ export function TestimonialPreviewSection({
 
   if (isLoading) {
     return (
-      <section className="bg-background/50 relative isolate overflow-hidden py-12 md:py-16 xl:py-20 3xl:py-24 5xl:py-28">
-        <div className="container-custom grid items-center gap-8 xl:gap-10 3xl:gap-12 lg:grid-cols-[0.38fr_0.62fr] 3xl:grid-cols-5 5xl:grid-cols-8">
+      <section className="bg-background/50 3xl:py-24 5xl:py-28 relative isolate overflow-hidden py-12 md:py-16 xl:py-20">
+        <div className="container-custom 3xl:gap-12 3xl:grid-cols-5 5xl:grid-cols-8 grid items-center gap-8 lg:grid-cols-[0.38fr_0.62fr] xl:gap-10">
           <div className="animate-pulse space-y-4">
             {!hideHeader && (
               <>
@@ -260,7 +267,7 @@ export function TestimonialPreviewSection({
               </>
             )}
           </div>
-          <div className="grid h-128 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
+          <div className="3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6 grid h-128 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div className="bg-surface-elevated/40 h-full w-full animate-pulse rounded-none sm:rounded-lg" />
             <div className="bg-surface-elevated/40 hidden h-full w-full animate-pulse rounded-md sm:block" />
             <div className="bg-surface-elevated/40 hidden h-full w-full animate-pulse rounded-md lg:block" />
@@ -274,17 +281,17 @@ export function TestimonialPreviewSection({
   if ((shouldFetch && error) || testimonials.length === 0) return null;
 
   return (
-    <section className="text-foreground bg-background relative isolate overflow-hidden py-12 md:py-16 xl:py-20 3xl:py-24 5xl:py-28">
+    <section className="text-foreground bg-background 3xl:py-24 5xl:py-28 relative isolate overflow-hidden py-12 md:py-16 xl:py-20">
       <div
         aria-hidden="true"
-        className="bg-primary/5 pointer-events-none absolute top-1/4 -right-40 h-96 w-96 rounded-full blur-[145px]"
+        className="bg-primary/5 pointer-events-none absolute top-1/4 -right-40 h-96 w-96 rounded-full blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="bg-primary/5 pointer-events-none absolute bottom-1/4 -left-40 h-80 w-80 rounded-full blur-[120px]"
+        className="bg-primary/5 pointer-events-none absolute bottom-1/4 -left-40 h-80 w-80 rounded-full blur-3xl"
       />
 
-      <div className="container-custom relative z-10 grid gap-8 xl:gap-10 3xl:gap-12 lg:grid-cols-[0.38fr_0.62fr] lg:items-center 3xl:grid-cols-5 5xl:grid-cols-8">
+      <div className="container-custom 3xl:gap-12 3xl:grid-cols-5 5xl:grid-cols-8 relative z-10 grid gap-8 lg:grid-cols-[0.38fr_0.62fr] lg:items-center xl:gap-10">
         {!hideHeader && (
           <div className="flex items-center">
             <PreviewSectionHeader
@@ -302,7 +309,7 @@ export function TestimonialPreviewSection({
           <div className="from-background via-background/60 pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b to-transparent" />
           <div className="from-background via-background/60 pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t to-transparent" />
 
-          <div className="box-border grid h-full grid-cols-1 items-start gap-3 xl:gap-4 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6">
+          <div className="3xl:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6 box-border grid h-full grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:gap-4">
             <TestimonialMarqueeColumn testimonials={columns[0]} />
             <TestimonialMarqueeColumn
               testimonials={columns[1]}

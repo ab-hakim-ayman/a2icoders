@@ -7,6 +7,7 @@ export const technologyTableColumns: ColumnConfig<Technology>[] = [
   {
     key: "title",
     header: "Title",
+    sortable: true,
     render: (item) => (
       <div className="flex items-center gap-3">
         {item.logo ? (
@@ -55,6 +56,7 @@ export const technologyTableColumns: ColumnConfig<Technology>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -65,10 +67,12 @@ export const technologyTableColumns: ColumnConfig<Technology>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
 ];

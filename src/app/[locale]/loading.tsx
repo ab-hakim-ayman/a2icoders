@@ -1,11 +1,12 @@
-import { Loader } from "@/shared/components";
+import { StateScreen } from "@/shared/components/StateScreen";
 
 export default function LocaleLoading() {
   return (
-    <Loader
-      mode="fullscreen"
-      size="lg"
-      message="Assembling structural modules..."
+    <StateScreen
+      state="loading"
+      variant="gradient-glow"
+      title="Assembling structural modules..."
+      description="Please wait while we set up your localized workspace and preferences."
       className="min-h-[80vh]"
     />
   );

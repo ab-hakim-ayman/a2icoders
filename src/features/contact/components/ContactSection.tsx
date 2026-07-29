@@ -24,8 +24,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         classic: "text-muted-foreground bg-surface-elevated rounded-md",
-        glassmorphic:
-          "text-muted-foreground bg-card/60 /40 border border-border /40 rounded-full",
+        glassmorphic: "text-muted-foreground bg-card/60 /40 border border-border /40 rounded-full",
         brutalist: "text-foreground bg-card border-2 border-border-strong rounded-none font-mono",
       },
     },
@@ -40,7 +39,7 @@ const cardVariants = cva("flex flex-col justify-between p-6 transition-all", {
       glassmorphic:
         "rounded-xl border border-border bg-card/40 backdrop-blur-md hover:bg-card/60 hover:border-border shadow-sm",
       brutalist:
-        "rounded-none border-2 border-border-strong bg-card font-mono shadow-brand hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brand dark:hover:shadow-[6px_6px_0px_0px_#fff]",
+        "rounded-none border-2 border-border-strong bg-card font-mono shadow-brand hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-brand dark:hover:shadow-brand",
     },
   },
 });

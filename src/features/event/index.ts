@@ -8,3 +8,5 @@ export * from './components/EventTableColumns';
 export * from './hooks/useEvent';
 export * from './schemas/event.schema';
 export * from './types/event.types';
+export * from './store/event.store';
+

@@ -7,6 +7,7 @@ export const partnerTableColumns: ColumnConfig<Partner>[] = [
   {
     key: "title",
     header: "Title",
+    sortable: true,
     render: (item) => (
       <Link
         href={`/admin/partners/${item.id}`}
@@ -52,11 +53,13 @@ export const partnerTableColumns: ColumnConfig<Partner>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",

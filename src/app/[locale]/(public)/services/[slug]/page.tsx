@@ -15,7 +15,7 @@ import {
   CheckCircle2,
   Layers,
   Sparkles,
-  Tag as TagIcon
+  Tag as TagIcon,
 } from "lucide-react";
 import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
 import I18n from "@/shared/components/I18n";
@@ -140,7 +140,10 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
         backLabel="All Capabilities"
         eyebrow={service.isFeatured ? "Featured Capability" : "Core Offering"}
         title={service.title}
-        description={service.shortDesc || `Enterprise-grade ${service.title} services designed for mission-critical digital systems.`}
+        description={
+          service.shortDesc ||
+          `Enterprise-grade ${service.title} services designed for mission-critical digital systems.`
+        }
         badges={
           service.categories && service.categories.length > 0
             ? service.categories.map((c: any) => c.title)
@@ -158,7 +161,7 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link
             href={`/contact?service=${service.slug}`}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-xs font-bold tracking-wider uppercase shadow-md transition-all hover:-translate-y-0.5"
           >
             <I18n>Discuss Requirements</I18n>
             <ArrowUpRight className="h-4 w-4" />
@@ -166,70 +169,89 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
           {service.projects && service.projects.length > 0 && (
             <a
               href="#deliveries"
-              className="bg-surface-elevated/80 border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-5 py-3 text-xs font-bold uppercase tracking-wider transition-all"
+              className="bg-surface-elevated/80 border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg border px-5 py-3 text-xs font-bold tracking-wider uppercase transition-all"
             >
               <I18n>Explore Deliveries</I18n>
-              <ArrowRight className="h-3.5 w-3.5 text-primary" />
+              <ArrowRight className="text-primary h-3.5 w-3.5" />
             </a>
           )}
         </div>
       </FeatureDetailsBanner>
 
       {/* 🟢 2. At-A-Glance Corporate Telemetry Strip */}
-      <section className="container-custom mx-auto mb-16 mt-8 px-4 sm:px-6">
+      <section className="container-custom mx-auto mt-8 mb-16 px-4 sm:px-6">
         <ScrollReveal delay={150}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4 bg-card/60 border border-border backdrop-blur-md rounded-xl p-6 shadow-xs">
+          <div className="bg-card/60 border-border grid grid-cols-2 gap-4 rounded-xl border p-6 shadow-xs backdrop-blur-md sm:grid-cols-4 lg:grid-cols-5">
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Layers className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Practice</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{service.title}</p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Practice</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">{service.title}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Sparkles className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Modules</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{service.specializations?.length || 0} <I18n>Capabilities</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Modules</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">
+                  {service.specializations?.length || 0} <I18n>Capabilities</I18n>
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Briefcase className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Projects</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{service._count?.projects || 0} <I18n>Delivered</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Projects</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">
+                  {service._count?.projects || 0} <I18n>Delivered</I18n>
+                </p>
               </div>
             </div>
 
             {service.technologies && service.technologies.length > 0 && (
               <div className="flex items-center gap-3">
-                <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                   <Code2 className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Tech Stack</I18n></p>
-                  <p className="text-foreground text-xs font-bold truncate">
-                    {service.technologies.slice(0, 2).map((t: any) => t.title).join(", ")}
+                  <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                    <I18n>Tech Stack</I18n>
+                  </p>
+                  <p className="text-foreground truncate text-xs font-bold">
+                    {service.technologies
+                      .slice(0, 2)
+                      .map((t: any) => t.title)
+                      .join(", ")}
                   </p>
                 </div>
               </div>
             )}
 
-            <div className="hidden lg:flex items-center gap-3">
-              <div className="bg-emerald-500/10 text-emerald-500 p-2.5 rounded-lg">
+            <div className="hidden items-center gap-3 lg:flex">
+              <div className="bg-success/10 text-success rounded-lg p-2.5">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>SLA</I18n></p>
-                <p className="text-foreground text-xs font-bold"><I18n>Production Ready</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>SLA</I18n>
+                </p>
+                <p className="text-foreground text-xs font-bold">
+                  <I18n>Production Ready</I18n>
+                </p>
               </div>
             </div>
           </div>
@@ -237,13 +259,12 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
       </section>
 
       {/* 🟢 3. Main Reading & Service Specification Area */}
-      <section className="container-custom px-4 sm:px-6 mb-20">
-        <div className="grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16 3xl:grid-cols-[260px_1fr]">
-
+      <section className="container-custom mb-20 px-4 sm:px-6">
+        <div className="3xl:grid-cols-[260px_1fr] grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16">
           {/* Sticky Sidebar */}
-          <aside className="hidden lg:block sticky top-28 self-start space-y-10">
+          <aside className="sticky top-28 hidden space-y-10 self-start lg:block">
             {tocItems.length > 0 && (
-              <div className="border-l-2 border-border pl-4">
+              <div className="border-border border-l-2 pl-4">
                 <p className="text-muted-foreground mb-4 text-xs font-black tracking-widest uppercase select-none">
                   <I18n>On This Page</I18n>
                 </p>
@@ -251,41 +272,50 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
               </div>
             )}
 
-            <div className="border-l-2 border-border pl-4 space-y-4">
+            <div className="border-border space-y-4 border-l-2 pl-4">
               <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
                 <I18n>Share Capability</I18n>
               </p>
               <div className="flex flex-col gap-2.5">
                 <a
                   href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                 >
-                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaTwitter className="w-3.5 h-3.5" /></div>
+                  <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                    <FaTwitter className="h-3.5 w-3.5" />
+                  </div>
                   Twitter
                 </a>
                 <a
                   href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                 >
-                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaLinkedin className="w-3.5 h-3.5" /></div>
+                  <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                    <FaLinkedin className="h-3.5 w-3.5" />
+                  </div>
                   LinkedIn
                 </a>
                 <a
                   href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                 >
-                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaFacebook className="w-3.5 h-3.5" /></div>
+                  <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                    <FaFacebook className="h-3.5 w-3.5" />
+                  </div>
                   Facebook
                 </a>
               </div>
 
-              <div className="pt-4 border-t border-border">
+              <div className="border-border border-t pt-4">
                 <Link
                   href={`/contact?service=${service.slug}`}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold tracking-wider uppercase transition-all shadow-xs"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold tracking-wider uppercase shadow-xs transition-all"
                 >
                   <I18n>Consult Team</I18n>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -297,7 +327,7 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
           {/* Reading Column */}
           <div className="w-full min-w-0">
             {tocItems.length > 0 && (
-              <div className="mb-8 lg:hidden border-l-2 border-border pl-4">
+              <div className="border-border mb-8 border-l-2 pl-4 lg:hidden">
                 <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
                   <I18n>On This Page</I18n>
                 </p>
@@ -306,7 +336,7 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
             )}
 
             {/* Core Rich Text Content */}
-            <div className="prose prose-base sm:prose-lg dark:prose-invert max-w-none font-medium prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-p:leading-relaxed prose-img:rounded-xl">
+            <div className="prose prose-base sm:prose-lg dark:prose-invert prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-p:leading-relaxed prose-img:rounded-xl max-w-none font-medium">
               {json && Object.keys(json).length > 0 ? (
                 <ContentRenderer variant="service" content={json} />
               ) : (
@@ -315,12 +345,13 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
             </div>
 
             {/* Categories & Tags Cloud */}
-            {((service.categories && service.categories.length > 0) || (service.tags && service.tags.length > 0)) && (
-              <div className="mt-12 flex flex-col gap-4 border-t border-border pt-8">
+            {((service.categories && service.categories.length > 0) ||
+              (service.tags && service.tags.length > 0)) && (
+              <div className="border-border mt-12 flex flex-col gap-4 border-t pt-8">
                 {service.categories && service.categories.length > 0 && (
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-bold tracking-wider uppercase select-none mr-2">
-                      <FolderOpen className="h-3.5 w-3.5 text-primary" />
+                    <div className="text-muted-foreground mr-2 flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase select-none">
+                      <FolderOpen className="text-primary h-3.5 w-3.5" />
                       <I18n>Categories:</I18n>
                     </div>
                     <BadgeList items={service.categories} hrefPrefix="/services?category=" />
@@ -329,8 +360,8 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
 
                 {service.tags && service.tags.length > 0 && (
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-bold tracking-wider uppercase select-none mr-2">
-                      <TagIcon className="h-3.5 w-3.5 text-primary" />
+                    <div className="text-muted-foreground mr-2 flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase select-none">
+                      <TagIcon className="text-primary h-3.5 w-3.5" />
                       <I18n>Tags:</I18n>
                     </div>
                     <BadgeList items={service.tags} hrefPrefix="/services?tag=" />
@@ -340,49 +371,83 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
             )}
 
             {/* Mobile Share Bar */}
-            <div className="mt-8 pt-8 border-t border-border flex lg:hidden items-center justify-between">
+            <div className="border-border mt-8 flex items-center justify-between border-t pt-8 lg:hidden">
               <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase select-none">
                 <I18n>Share Capability:</I18n>
               </span>
               <div className="flex items-center gap-2.5">
-                <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaTwitter className="w-3.5 h-3.5" /></a>
-                <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaLinkedin className="w-3.5 h-3.5" /></a>
-                <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaFacebook className="w-3.5 h-3.5" /></a>
+                <a
+                  href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                >
+                  <FaTwitter className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                >
+                  <FaLinkedin className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                >
+                  <FaFacebook className="h-3.5 w-3.5" />
+                </a>
               </div>
             </div>
-
           </div>
         </div>
       </section>
 
       {/* 🟢 4. Specializations & Core Capabilities (Prisma Relation) */}
       {service.specializations && service.specializations.length > 0 && (
-        <section className="bg-card/40 border-y border-border py-16 sm:py-20">
+        <section className="bg-card/40 border-border border-y py-16 sm:py-20">
           <div className="container-custom mx-auto px-4 sm:px-6">
             <ScrollReveal className="mb-10 text-center">
-              <p className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-2"><I18n>Specialization Matrix</I18n></p>
-              <h2 className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight"><I18n>Core Architectural Capabilities</I18n></h2>
+              <p className="text-primary mb-2 text-xs font-bold tracking-[0.2em] uppercase">
+                <I18n>Specialization Matrix</I18n>
+              </p>
+              <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
+                <I18n>Core Architectural Capabilities</I18n>
+              </h2>
             </ScrollReveal>
 
-            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {service.specializations.map((spec: any, idx: number) => (
                 <ScrollReveal key={spec.id} delay={idx * 80}>
-                  <div className="bg-card border border-border shadow-2xs hover:border-primary/30 rounded-xl p-6 h-full flex flex-col justify-between transition-all hover:-translate-y-0.5">
+                  <div className="bg-card border-border hover:border-primary/30 flex h-full flex-col justify-between rounded-xl border p-6 shadow-2xs transition-all hover:-translate-y-0.5">
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         {spec.icon ? (
-                          <div className="bg-primary/10 text-primary w-10 h-10 flex items-center justify-center rounded-lg shrink-0">
-                            <Image src={spec.icon} alt={spec.title} width={20} height={20} className="opacity-90" />
+                          <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+                            <Image
+                              src={spec.icon}
+                              alt={spec.title}
+                              width={20}
+                              height={20}
+                              className="opacity-90"
+                            />
                           </div>
                         ) : (
-                          <div className="bg-primary/10 text-primary w-10 h-10 flex items-center justify-center rounded-lg shrink-0">
-                            <CheckCircle2 className="w-5 h-5" />
+                          <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+                            <CheckCircle2 className="h-5 w-5" />
                           </div>
                         )}
-                        <h3 className="text-foreground text-base font-bold tracking-tight leading-snug">{spec.title}</h3>
+                        <h3 className="text-foreground text-base leading-snug font-bold tracking-tight">
+                          {spec.title}
+                        </h3>
                       </div>
                       {spec.shortDesc && (
-                        <p className="text-muted-foreground text-xs leading-relaxed font-medium">{spec.shortDesc}</p>
+                        <p className="text-muted-foreground text-xs leading-relaxed font-medium">
+                          {spec.shortDesc}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -452,27 +517,33 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
 
       {/* 🟢 9. Relevant Industry Applications (Prisma `industries` Relation) */}
       {service.industries && service.industries.length > 0 && (
-        <section className="bg-card/40 border-t border-border py-16 sm:py-20">
+        <section className="bg-card/40 border-border border-t py-16 sm:py-20">
           <div className="container-custom mx-auto px-4 sm:px-6">
             <ScrollReveal className="mb-10 text-center">
-              <p className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-2"><I18n>Sector Applicability</I18n></p>
-              <h2 className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight"><I18n>Industries Leveraging This Capability</I18n></h2>
+              <p className="text-primary mb-2 text-xs font-bold tracking-[0.2em] uppercase">
+                <I18n>Sector Applicability</I18n>
+              </p>
+              <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
+                <I18n>Industries Leveraging This Capability</I18n>
+              </h2>
             </ScrollReveal>
 
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-4xl mx-auto">
+            <div className="mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {service.industries.map((ind: any) => (
                 <Link
                   key={ind.id}
                   href={`/industries/${ind.slug}`}
-                  className="group bg-card border border-border hover:border-primary/40 rounded-xl p-6 flex items-center justify-between transition-all hover:-translate-y-0.5 shadow-2xs"
+                  className="group bg-card border-border hover:border-primary/40 flex items-center justify-between rounded-xl border p-6 shadow-2xs transition-all hover:-translate-y-0.5"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="bg-primary/10 text-primary p-2 rounded-lg">
+                    <div className="bg-primary/10 text-primary rounded-lg p-2">
                       <Briefcase className="h-4 w-4" />
                     </div>
-                    <span className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{ind.title}</span>
+                    <span className="text-foreground group-hover:text-primary text-sm font-bold transition-colors">
+                      {ind.title}
+                    </span>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <ArrowRight className="text-muted-foreground group-hover:text-primary h-4 w-4 transition-colors" />
                 </Link>
               ))}
             </div>
@@ -482,13 +553,13 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
 
       {/* 🟢 10. Frequently Asked Questions (Prisma `faqs` Relation) */}
       {faqs.length > 0 && (
-        <section className="py-20 sm:py-24 border-t border-border">
-          <div className="container-custom mx-auto px-4 sm:px-6 max-w-4xl">
-            <ScrollReveal className="text-center mb-12">
+        <section className="border-border border-t py-20 sm:py-24">
+          <div className="container-custom mx-auto max-w-4xl px-4 sm:px-6">
+            <ScrollReveal className="mb-12 text-center">
               <span className="text-primary mb-2 inline-block text-xs font-bold tracking-[0.2em] uppercase">
                 <I18n>Need Clarification?</I18n>
               </span>
-              <h2 className="text-foreground text-2xl sm:text-3xl font-bold tracking-tight">
+              <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
                 <I18n>Frequently Asked Questions</I18n>
               </h2>
             </ScrollReveal>
@@ -510,30 +581,31 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
       />
 
       {/* 🟢 12. Final High-Conversion Enterprise CTA */}
-      <section className="container-custom px-4 sm:px-6 mt-16 text-center">
+      <section className="container-custom mt-16 px-4 text-center sm:px-6">
         <ScrollReveal>
-          <div className="bg-card border border-border shadow-xl rounded-2xl p-10 sm:p-14 relative overflow-hidden text-center">
+          <div className="bg-card border-border relative overflow-hidden rounded-2xl border p-10 text-center shadow-xl sm:p-14">
             <div className="bg-primary/5 pointer-events-none absolute -top-10 -right-10 h-64 w-64 rounded-full blur-3xl" />
-            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+            <div className="relative z-10 mx-auto max-w-2xl space-y-5">
+              <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-4xl">
                 <I18n>Ready to leverage this capability?</I18n>
               </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+              <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">
                 <I18n>
-                  Schedule an engineering assessment with our senior architects to discuss your specific infrastructure, software, and deployment goals.
+                  Schedule an engineering assessment with our senior architects to discuss your
+                  specific infrastructure, software, and deployment goals.
                 </I18n>
               </p>
-              <div className="pt-2 flex flex-wrap justify-center gap-4">
+              <div className="flex flex-wrap justify-center gap-4 pt-2">
                 <Link
                   href={`/contact?service=${service.slug}`}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold tracking-wider uppercase shadow-md transition-all hover:-translate-y-0.5"
                 >
                   <I18n>Consult an Architect</I18n>
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/services"
-                  className="bg-surface-elevated border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider transition-all"
+                  className="bg-surface-elevated border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg border px-8 py-3 text-xs font-bold tracking-wider uppercase transition-all"
                 >
                   <I18n>Explore All Services</I18n>
                 </Link>
@@ -542,7 +614,6 @@ export default async function PublicServiceDetailPage({ params }: PageProps) {
           </div>
         </ScrollReveal>
       </section>
-
     </article>
   );
 }

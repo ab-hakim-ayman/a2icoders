@@ -52,7 +52,7 @@ export default function ViewTestimonialPage() {
                   {stars.map((filled, index) => (
                     <Star
                       key={index}
-                      className={`h-4 w-4 ${filled ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`}
+                      className={`h-4 w-4 ${filled ? "fill-warning text-warning" : "text-muted-foreground/30"}`}
                     />
                   ))}
                   <span className="text-muted-foreground ml-2 text-xs font-semibold">

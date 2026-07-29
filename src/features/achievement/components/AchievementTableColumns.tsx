@@ -8,6 +8,7 @@ export const achievementTableColumns: ColumnConfig<Achievement>[] = [
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "slug",
@@ -30,6 +31,7 @@ export const achievementTableColumns: ColumnConfig<Achievement>[] = [
     key: "achievedAt",
     header: "Achieved At",
     type: "date",
+    sortable: true,
   },
   {
     key: "shortDesc",
@@ -55,6 +57,7 @@ export const achievementTableColumns: ColumnConfig<Achievement>[] = [
     key: "publishedAt",
     header: "Published",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "createdBy",
@@ -77,6 +80,7 @@ export const achievementTableColumns: ColumnConfig<Achievement>[] = [
     key: "createdAt",
     header: "Created",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedBy",

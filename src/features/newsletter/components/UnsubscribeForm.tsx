@@ -37,7 +37,7 @@ const inputWrapperVariants = cva(
         brutalist:
           "border-2 border-border-strong px-4 py-2 bg-background shadow-brand focus-within:translate-x-0.5 focus-within:translate-y-0.5 focus-within:shadow-md",
         "gradient-glow":
-          "border-b border-border focus-within:border-primary focus-within:shadow-[0_1px_0_0_rgba(99,102,241,1)] pb-2",
+          "border-b border-border focus-within:border-primary focus-within:shadow-underline pb-2",
         minimal: "border-b border-border/20 focus-within:border-foreground/40 pb-1",
       },
     },

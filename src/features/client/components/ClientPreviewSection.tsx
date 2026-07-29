@@ -13,10 +13,10 @@ import { Client } from "../types/client.types"; // 👈 আপনার প্�
 
 interface ClientPreviewSectionProps {
   limit?: number;
-  
+
   // 🟢 ১. যেকোনো Details Page থেকে ম্যানুয়ালি ক্লায়েন্ট অ্যারে পাস করার ব্যবস্থা
   items?: Client[];
-  
+
   // 🟢 ২. কাস্টম হেডার কনফিগারেশন প্রপস
   eyebrow?: string;
   title?: string;
@@ -54,9 +54,7 @@ export function ClientPreviewSection({
     }
 
     const rawData = data?.data || (Array.isArray(data) ? data : []);
-    return [...rawData]
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .slice(0, requestedLimit);
+    return [...rawData].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, requestedLimit);
   }, [externalItems, data, requestedLimit]);
 
   const isLoading = shouldFetch && isApiLoading;
@@ -95,8 +93,8 @@ export function ClientPreviewSection({
 
   return (
     <section className="bg-background 3xl:py-24 relative isolate w-full overflow-hidden py-12 sm:py-16 lg:py-20">
-      <div className="bg-primary/10 pointer-events-none absolute top-0 left-0 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]" />
-      <div className="bg-primary/5 pointer-events-none absolute right-0 bottom-0 h-80 w-80 translate-x-1/3 translate-y-1/3 rounded-full blur-[130px]" />
+      <div className="bg-primary/10 pointer-events-none absolute top-0 left-0 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" />
+      <div className="bg-primary/5 pointer-events-none absolute right-0 bottom-0 h-80 w-80 translate-x-1/3 translate-y-1/3 rounded-full blur-3xl" />
 
       <div className="container-custom relative">
         {/* 🎯 hideHeader = false হলেই কেবল হেডার দেখাবে */}

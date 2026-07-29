@@ -1,114 +1,79 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { type MediaSort } from "@/features/media";
-import { ImageIcon, UploadCloud, Trash2, ShieldAlert } from "lucide-react";
-import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
-import { ColumnConfig } from "@/shared/components/tables/data-table-engine.types";
-import { useMedia, useMediaStore, useUploadMedia } from "@/features/media";
-import { MediaUploadForm } from "@/components/media/MediaUploadForm";
-import I18n from "@/shared/components/I18n";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import { ImageIcon, Plus, Trash2 } from "lucide-react";
+
+import { useMedia, useDeleteMedia, useMediaStore, mediaTableColumns } from "@/features/media";
+import { StateScreen } from "@/shared/components/StateScreen";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
-import type { MediaRecord } from "@/features/media/types/media.types";
+import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
+import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
+import { Button } from "@/components/ui/button";
+import I18n from "@/shared/components/I18n";
 
 export default function AdminMediaPage() {
   const router = useRouter();
+  const locale = useLocale();
 
-  const {
-    page,
-    limit,
-    search,
-    sort,
-    provider,
-    resourceType,
-    folder,
-    setPage,
-    setLimit,
-    setSearch,
-    setSort,
-    setProvider,
-    setResourceType,
-    setFolder,
-    setSelectedMediaId,
-  } = useMediaStore();
+  const page = useMediaStore((state) => state.page);
+  const search = useMediaStore((state) => state.search);
+  const sort = useMediaStore((state) => state.sort);
+  const providerFilter = useMediaStore((state) => state.provider);
+  const resourceTypeFilter = useMediaStore((state) => state.resourceType);
+  const folderFilter = useMediaStore((state) => state.folder);
+  const setPage = useMediaStore((state) => state.setPage);
 
   const { data, isLoading, error } = useMedia({
     page,
-    limit,
+    limit: 10,
     search: search || undefined,
-    sort,
-    provider: provider || undefined,
-    resourceType: resourceType || undefined,
-    folder: folder || undefined,
+    sort: sort || undefined,
+    provider: providerFilter || undefined,
+    resourceType: resourceTypeFilter || undefined,
+    folder: folderFilter || undefined,
     isArchived: undefined,
   });
 
-  const uploadMedia = useUploadMedia();
+  const deleteMedia = useDeleteMedia();
+
+  const handleDelete = async (id: string) => {
+    if (confirm("Are you sure? This will permanently delete this media.")) {
+      await deleteMedia.mutateAsync(id);
+    }
+  };
+
+  if (error) {
+    return <StateScreen state="error" title="Unable to load media assets" compact />;
+  }
+
   const items = data?.data || [];
   const pagination = data?.pagination;
 
-  const handleUpload = async (input: Parameters<typeof uploadMedia.mutateAsync>[0]) => {
-    await uploadMedia.mutateAsync(input);
-    setSelectedMediaId(null);
-  };
-
-  // 🎯 DataTable Engine Column Definition
-  const columns: ColumnConfig<MediaRecord>[] = [
-    {
-      key: "url",
-      header: "Preview",
-      type: "image",
-    },
-    {
-      key: "originalFilename",
-      header: "Filename",
-      sortable: true,
-      render: (media) => (
-        <div className="flex flex-col min-w-[180px]">
-          <span className="font-semibold text-foreground truncate text-xs">
-            {media.originalFilename || media.providerAssetId}
-          </span>
-          <span className="text-[11px] text-muted-foreground truncate">
-            {media.folder || "root"}
-          </span>
-        </div>
-      ),
-    },
+  const filters: DataTableFilterConfig[] = [
     {
       key: "resourceType",
-      header: "Type",
-      type: "badge",
-      sortable: true,
+      placeholder: "Type",
+      options: [
+        { label: "Image", value: "IMAGE" },
+        { label: "Video", value: "VIDEO" },
+        { label: "Audio", value: "AUDIO" },
+        { label: "Document", value: "DOCUMENT" },
+        { label: "Other", value: "OTHER" },
+      ],
     },
     {
       key: "provider",
-      header: "Provider",
-      type: "badge",
-    },
-    {
-      key: "fileSize",
-      header: "Size",
-      render: (media) => (
-        <span className="font-mono text-xs text-muted-foreground">
-          {media.fileSize ? `${Math.round(media.fileSize / 1024)} KB` : "—"}
-        </span>
-      ),
-    },
-    {
-      key: "createdAt",
-      header: "Uploaded At",
-      type: "datetime",
-      sortable: true,
+      placeholder: "Provider",
+      options: [{ label: "Cloudinary", value: "CLOUDINARY" }],
     },
   ];
 
   return (
     <div className="ui-reveal-up w-full space-y-6 select-none">
-      {/* 🚀 Vercel Grade Admin Header Banner */}
       <AdminPageBanner
         icon={ImageIcon}
-        eyebrow={<I18n>Asset Manager</I18n>}
         title={<I18n>Media Library</I18n>}
         description={
           <I18n>
@@ -116,74 +81,41 @@ export default function AdminMediaPage() {
           </I18n>
         }
         actions={
-          <a
-            href="#upload-section"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-bold shadow-2xs transition-all"
-          >
-            <UploadCloud className="h-4 w-4" />
-            <I18n>Upload Asset</I18n>
-          </a>
+          <Link href={`/${locale}/admin/media/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Upload Asset</I18n>
+            </Button>
+          </Link>
         }
       />
 
-      {/* Main Grid: Upload Form (Top/Side) & DataTable Engine (Main) */}
-      <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] items-start">
-        {/* Upload Form Box */}
-        <div id="upload-section" className="border border-border/80 bg-card/60 backdrop-blur-md rounded-2xl p-5 shadow-2xs">
-          <MediaUploadForm
-            onSubmit={handleUpload}
-            isSubmitting={uploadMedia.isPending}
-            submitLabel="Upload Asset"
-          />
-        </div>
-
-        {/* 🟢 Reusable DataTable Engine Integration */}
-        <div className="border border-border/80 bg-card/60 backdrop-blur-md rounded-2xl p-5 shadow-2xs space-y-4">
-          <DataTableEngine
-            data={items}
-            columns={columns}
-            searchKey="originalFilename"
-            searchPlaceholder="Search media by filename..."
-            isLoading={isLoading}
-            pageCount={pagination?.totalPages || 1}
-            currentPage={pagination?.page || 1}
-            onPageChange={(p) => setPage(p)}
-            onView={(media) => router.push(`/admin/media/${media.id}`)}
-            onDelete={(media) => {
-              if (confirm("Are you sure you want to delete this media?")) {
-                // Delete handler logic
+      <DataTableEngine
+        data={items}
+        columns={mediaTableColumns}
+        searchKey="originalFilename"
+        searchPlaceholder="Search media by filename..."
+        filters={filters}
+        isLoading={isLoading}
+        pageCount={pagination?.totalPages || 1}
+        currentPage={page}
+        onPageChange={setPage}
+        onView={(media) => router.push(`/${locale}/admin/media/${media.id}`)}
+        onEdit={(media) => router.push(`/${locale}/admin/media/${media.id}/edit`)}
+        onDelete={(media) => handleDelete(media.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected media?`)) {
+                await Promise.all(selected.map((item) => deleteMedia.mutateAsync(item.id)));
               }
-            }}
-            filters={[
-              {
-                key: "resourceType",
-                placeholder: "Type",
-                options: [
-                  { label: "IMAGE", value: "IMAGE" },
-                  { label: "VIDEO", value: "VIDEO" },
-                  { label: "AUDIO", value: "AUDIO" },
-                  { label: "DOCUMENT", value: "DOCUMENT" },
-                ],
-              },
-              {
-                key: "provider",
-                placeholder: "Provider",
-                options: [{ label: "CLOUDINARY", value: "CLOUDINARY" }],
-              },
-            ]}
-            bulkActions={[
-              {
-                label: "Delete Selected",
-                variant: "destructive",
-                icon: <Trash2 className="h-3.5 w-3.5" />,
-                onClick: (selected) => {
-                  console.log("Bulk delete selected:", selected);
-                },
-              },
-            ]}
-          />
-        </div>
-      </div>
+            },
+          },
+        ]}
+      />
     </div>
   );
 }

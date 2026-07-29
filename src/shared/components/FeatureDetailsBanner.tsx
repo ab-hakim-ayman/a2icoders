@@ -16,12 +16,10 @@ const bannerVariants = cva(
     variants: {
       variant: {
         classic: "bg-background text-foreground py-12 sm:py-16 lg:py-20",
-        glassmorphic:
-          "bg-background/70 text-foreground backdrop-blur-xl py-12 sm:py-16 lg:py-20",
+        glassmorphic: "bg-background/70 text-foreground backdrop-blur-xl py-12 sm:py-16 lg:py-20",
         brutalist:
           "my-4 border-b-4 border-border-strong bg-card shadow-md text-foreground py-10 sm:py-14",
-        "gradient-glow":
-          "bg-background text-foreground py-14 sm:py-20 relative overflow-hidden",
+        "gradient-glow": "bg-background text-foreground py-14 sm:py-20 relative overflow-hidden",
         minimal: "bg-background py-8 sm:py-12 text-foreground",
       },
     },
@@ -83,8 +81,8 @@ export function FeatureDetailsBanner({
               muted
               playsInline
               className={cn(
-                "absolute inset-0 h-full w-full object-cover transition-all duration-700 select-none opacity-20 dark:opacity-30",
-                isBrutalist && "contrast-125 grayscale opacity-100"
+                "absolute inset-0 h-full w-full object-cover opacity-20 transition-all duration-700 select-none dark:opacity-30",
+                isBrutalist && "opacity-100 contrast-125 grayscale"
               )}
               style={{ objectPosition: imagePosition }}
             />
@@ -97,28 +95,28 @@ export function FeatureDetailsBanner({
                 priority
                 sizes="100vw"
                 className={cn(
-                  "object-cover transition-all duration-700 select-none opacity-20 dark:opacity-30",
-                  isBrutalist && "contrast-125 grayscale opacity-100"
+                  "object-cover opacity-20 transition-all duration-700 select-none dark:opacity-30",
+                  isBrutalist && "opacity-100 contrast-125 grayscale"
                 )}
                 style={{ objectPosition: imagePosition }}
               />
             )
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background pointer-events-none" />
+          <div className="from-background/40 via-background/80 to-background pointer-events-none absolute inset-0 bg-gradient-to-b" />
         </>
       )}
 
       {/* 🟢 2. Vercel Ambient Radial Glow & Grid Mesh Background */}
       {(isGlow || variant === "classic") && !imageSrc && !videoSrc && (
-        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-          <div className="absolute top-0 right-1/4 -translate-y-1/2 w-[550px] h-[300px] bg-primary/10 blur-[130px] rounded-full" />
-          <div className="absolute bottom-0 left-1/4 translate-y-1/2 w-[400px] h-[250px] bg-primary/5 blur-[100px] rounded-full" />
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <div className="bg-primary/10 absolute top-0 right-1/4 h-56 w-96 -translate-y-1/2 rounded-full blur-3xl" />
+          <div className="bg-primary/5 absolute bottom-0 left-1/4 h-48 w-72 translate-y-1/2 rounded-full blur-3xl" />
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]" />
         </div>
       )}
 
       {/* 🟢 3. Main Content Container */}
-      <div className="relative z-10 container-custom w-full">
+      <div className="container-custom relative z-10 w-full">
         <ScrollReveal className="w-full">
           <div
             className={cn(
@@ -133,13 +131,13 @@ export function FeatureDetailsBanner({
                 variant="ghost"
                 onClick={() => router.push(backHref)}
                 className={cn(
-                  "group -ml-2.5 h-8 rounded-full px-3 text-xs font-semibold tracking-wide transition-all hover:bg-muted/60 cursor-pointer text-muted-foreground hover:text-foreground",
+                  "group hover:bg-muted/60 text-muted-foreground hover:text-foreground -ml-2.5 h-8 cursor-pointer rounded-full px-3 text-xs font-semibold tracking-wide transition-all",
                   isBrutalist &&
-                  "bg-card text-foreground hover:bg-muted border-border-strong rounded-none border-2 shadow-md"
+                    "bg-card text-foreground hover:bg-muted border-border-strong rounded-none border-2 shadow-md"
                 )}
               >
                 <span className="inline-flex items-center">
-                  <ArrowLeft className="mr-1.5 h-3.5 w-3.5 text-primary transition-transform group-hover:-translate-x-1" />
+                  <ArrowLeft className="text-primary mr-1.5 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
                   {backLabel}
                 </span>
               </Button>
@@ -153,7 +151,7 @@ export function FeatureDetailsBanner({
                         "px-3 py-0.5 text-[10px] font-bold tracking-widest uppercase shadow-2xs",
                         isBrutalist
                           ? "text-foreground border-border-strong bg-info rounded-none border-2 shadow-md"
-                          : "bg-primary/10 text-primary border border-primary/20"
+                          : "bg-primary/10 text-primary border-primary/20 border"
                       )}
                     >
                       {eyebrow}
@@ -164,9 +162,9 @@ export function FeatureDetailsBanner({
                       key={badge}
                       variant="outline"
                       className={cn(
-                        "rounded-full px-3 py-0.5 text-[11px] font-semibold border-border/80 bg-muted/30 text-muted-foreground",
+                        "border-border/80 bg-muted/30 text-muted-foreground rounded-full px-3 py-0.5 text-[11px] font-semibold",
                         isBrutalist &&
-                        "bg-card text-foreground border-border-strong rounded-none border-2"
+                          "bg-card text-foreground border-border-strong rounded-none border-2"
                       )}
                     >
                       {badge}
@@ -178,10 +176,10 @@ export function FeatureDetailsBanner({
               {/* Main Headline */}
               <h1
                 className={cn(
-                  "text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] text-foreground",
+                  "text-foreground text-2xl leading-[1.15] font-extrabold tracking-tight sm:text-3xl md:text-4xl lg:text-5xl",
                   isGlow &&
-                  "bg-gradient-to-b from-foreground via-foreground/90 to-foreground/60 bg-clip-text text-transparent",
-                  isBrutalist && "font-mono uppercase text-3xl sm:text-4xl"
+                    "from-foreground via-foreground/90 to-foreground/60 bg-gradient-to-b bg-clip-text text-transparent",
+                  isBrutalist && "font-mono text-3xl uppercase sm:text-4xl"
                 )}
               >
                 {title}
@@ -189,7 +187,7 @@ export function FeatureDetailsBanner({
 
               {/* Sub-description */}
               {description && (
-                <p className="text-xs sm:text-sm md:text-base text-muted-foreground leading-relaxed max-w-2xl font-normal">
+                <p className="text-muted-foreground max-w-2xl text-xs leading-relaxed font-normal sm:text-sm md:text-base">
                   {description}
                 </p>
               )}
@@ -201,17 +199,17 @@ export function FeatureDetailsBanner({
             {stats.length > 0 && (
               <div
                 className={cn(
-                  "grid grid-cols-2 gap-4 p-5 lg:pl-6 rounded-2xl border border-border/80 bg-card/40 backdrop-blur-md shadow-2xs",
+                  "border-border/80 bg-card/40 grid grid-cols-2 gap-4 rounded-2xl border p-5 shadow-2xs backdrop-blur-md lg:pl-6",
                   isBrutalist &&
-                  "text-foreground shadow-md border-border-strong bg-card rounded-none border-2 p-6 font-mono"
+                    "text-foreground border-border-strong bg-card rounded-none border-2 p-6 font-mono shadow-md"
                 )}
               >
                 {stats.slice(0, 4).map((stat, idx) => (
                   <div key={idx} className="space-y-1">
-                    <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-none">
+                    <p className="text-foreground text-xl leading-none font-bold tracking-tight sm:text-2xl">
                       {stat.value}
                     </p>
-                    <p className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground">
+                    <p className="text-muted-foreground text-[10px] font-bold tracking-widest uppercase">
                       {stat.label}
                     </p>
                   </div>

@@ -33,7 +33,9 @@ export function TechnologyCard({
   const config: CardConfig<{ title: string; logo?: string | null }> = {
     href: `/technologies/${technology.title}`,
     titleKey: "title",
-    imageKey: "logo",
+    logoKey: "logo",
+    isLogo: true,
+    logoAlignment: "start",
     actionLabel: "View details",
   };
 

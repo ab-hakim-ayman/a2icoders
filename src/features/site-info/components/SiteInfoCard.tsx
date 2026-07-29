@@ -34,27 +34,29 @@ export function SiteInfoCard({
     href: `/site-infos/${siteInfo.id}`,
     titleKey: "siteTitle" as any,
     descriptionKey: "tagline" as any,
-    imageKey: "logo" as any,
+    logoKey: "logo",
+    isLogo: true,
+    logoAlignment: "start",
     actionLabel: "View details",
     getMetaItems: (s) =>
       [
         s.email
           ? {
-              icon: <Mail className="h-3.5 w-3.5" />,
-              text: s.email,
-            }
+            icon: <Mail className="h-3.5 w-3.5" />,
+            text: s.email,
+          }
           : null,
         s.phone
           ? {
-              icon: <Phone className="h-3.5 w-3.5" />,
-              text: s.phone,
-            }
+            icon: <Phone className="h-3.5 w-3.5" />,
+            text: s.phone,
+          }
           : null,
         s.address
           ? {
-              icon: <MapPin className="h-3.5 w-3.5" />,
-              text: s.address,
-            }
+            icon: <MapPin className="h-3.5 w-3.5" />,
+            text: s.address,
+          }
           : null,
         {
           icon: <MapPin className="h-3.5 w-3.5" />,

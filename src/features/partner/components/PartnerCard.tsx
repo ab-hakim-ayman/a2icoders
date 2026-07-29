@@ -38,18 +38,20 @@ export function PartnerCard({
     href: `/partners/${partner.id}`,
     titleKey: "title",
     descriptionKey: "shortDesc",
-    imageKey: "logo",
+    logoKey: "logo",
+    isLogo: true,
+    logoAlignment: "start",
     actionLabel: "View details",
     getBadges: (p) => [{ label: p.type }],
     getMetaItems: (p) => {
       const website = normalizeWebsite(p.website);
       return website
         ? [
-            {
-              icon: <Globe className="h-3.5 w-3.5" />,
-              text: website.replace(/^https?:\/\//, ""),
-            },
-          ]
+          {
+            icon: <Globe className="h-3.5 w-3.5" />,
+            text: website.replace(/^https?:\/\//, ""),
+          },
+        ]
         : [];
     },
   };

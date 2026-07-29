@@ -6,6 +6,7 @@ export const profileTableColumns: ColumnConfig<AdminProfileRecord>[] = [
   {
     key: "fullName",
     header: "Full Name",
+    sortable: true,
     render: (item) => (
       <Link
         href={`/admin/profiles/${item.id}`}
@@ -23,6 +24,7 @@ export const profileTableColumns: ColumnConfig<AdminProfileRecord>[] = [
   {
     key: "email",
     header: "Email",
+    sortable: true,
     render: (item) => (
       <Link
         href={`/admin/users/${item.user.id}`}
@@ -75,10 +77,12 @@ export const profileTableColumns: ColumnConfig<AdminProfileRecord>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
 ];

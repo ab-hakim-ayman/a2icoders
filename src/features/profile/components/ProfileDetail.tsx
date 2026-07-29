@@ -44,10 +44,10 @@ export function ProfileDetail({ profile }: ProfileDetailProps) {
   ];
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="w-full space-y-6">
       {/* ব্যানার এবং প্রোফাইল কার্ড */}
       <div className="border-border bg-card/60 overflow-hidden rounded-xl border shadow-sm">
-        <div className="bg-muted/50 relative h-36 sm:h-44 w-full">
+        <div className="bg-muted/50 relative h-36 w-full sm:h-44">
           {profile.coverImage ? (
             <Image
               src={profile.coverImage}
@@ -64,7 +64,7 @@ export function ProfileDetail({ profile }: ProfileDetailProps) {
         <div className="p-6 sm:p-6">
           <div className="-mt-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-end gap-4">
-              <div className="border-background bg-muted relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 shadow-md sm:h-24 sm:w-24 z-10">
+              <div className="border-background bg-muted relative z-10 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 shadow-md sm:h-24 sm:w-24">
                 {profile.avatar ? (
                   <Image
                     src={profile.avatar}
@@ -82,16 +82,20 @@ export function ProfileDetail({ profile }: ProfileDetailProps) {
                 <h2 className="text-foreground text-xl font-bold tracking-tight">
                   {profile.fullName || "Untitled Profile"}
                 </h2>
-                <p className="text-muted-foreground text-sm mt-0.5">
+                <p className="text-muted-foreground mt-0.5 text-sm">
                   {profile.designation || profile.headline || "No designation added yet."}
                 </p>
               </div>
             </div>
             <div>
-              <span className={cn(
-                "inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold",
-                profile.isPublic ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : "bg-amber-500/10 text-amber-500 border-amber-500/20"
-              )}>
+              <span
+                className={cn(
+                  "inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold",
+                  profile.isPublic
+                    ? "bg-success/10 text-success border-success/20"
+                    : "bg-warning/10 text-warning border-warning/20"
+                )}
+              >
                 {profile.isPublic ? "Public" : "Private"}
               </span>
             </div>
@@ -112,16 +116,19 @@ export function ProfileDetail({ profile }: ProfileDetailProps) {
 
       {/* প্রোফাইল ফ্যাক্টস গ্রিড */}
       <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-        <h3 className="text-foreground text-base font-bold mb-4">
+        <h3 className="text-foreground mb-4 text-base font-bold">
           <I18n>Profile details</I18n>
         </h3>
-        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full">
+        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {profileFacts.map(([label, value]) => (
             <div key={label} className="border-border bg-muted/30 rounded-lg border p-4.5">
-              <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase block">
+              <span className="text-muted-foreground block text-xs font-bold tracking-wider uppercase">
                 {label}
               </span>
-              <span className="text-foreground mt-1 text-sm font-semibold block truncate" title={value}>
+              <span
+                className="text-foreground mt-1 block truncate text-sm font-semibold"
+                title={value}
+              >
                 {value}
               </span>
             </div>
@@ -130,21 +137,26 @@ export function ProfileDetail({ profile }: ProfileDetailProps) {
       </div>
 
       {/* স্কিল এবং লিংক সেকশন */}
-      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 w-full">
+      <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
         {/* স্কিল বক্স */}
         <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="bg-primary/10 text-primary border-primary/20 flex h-9 w-9 items-center justify-center rounded-lg border shrink-0">
+          <div className="mb-4 flex items-center gap-3">
+            <span className="bg-primary/10 text-primary border-primary/20 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border">
               <BriefcaseBusiness className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="text-foreground text-base font-bold"><I18n>Skills and expertise</I18n></h3>
+              <h3 className="text-foreground text-base font-bold">
+                <I18n>Skills and expertise</I18n>
+              </h3>
             </div>
           </div>
           {profile.skills.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {profile.skills.map((skill) => (
-                <span key={skill.id} className="bg-muted text-foreground border border-border rounded-full px-3 py-1 text-xs font-medium">
+                <span
+                  key={skill.id}
+                  className="bg-muted text-foreground border-border rounded-full border px-3 py-1 text-xs font-medium"
+                >
                   {skill.title}
                 </span>
               ))}
@@ -158,16 +170,18 @@ export function ProfileDetail({ profile }: ProfileDetailProps) {
 
         {/* সোশ্যাল লিঙ্ক বক্স */}
         <div className="border-border bg-card/60 rounded-xl border p-6 shadow-sm">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="bg-primary/10 text-primary border-primary/20 flex h-9 w-9 items-center justify-center rounded-lg border shrink-0">
+          <div className="mb-4 flex items-center gap-3">
+            <span className="bg-primary/10 text-primary border-primary/20 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border">
               <Mail className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="text-foreground text-base font-bold"><I18n>Profile links</I18n></h3>
+              <h3 className="text-foreground text-base font-bold">
+                <I18n>Profile links</I18n>
+              </h3>
             </div>
           </div>
           {links.length > 0 ? (
-            <div className="grid gap-2 grid-cols-1">
+            <div className="grid grid-cols-1 gap-2">
               {links.map((link) => {
                 const IconComponent = link.icon;
                 return (
@@ -176,12 +190,14 @@ export function ProfileDetail({ profile }: ProfileDetailProps) {
                     href={link.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="border-border bg-muted/30 hover:bg-muted/60 flex items-center gap-3 rounded-lg border p-4 transition-colors group w-full overflow-hidden"
+                    className="border-border bg-muted/30 hover:bg-muted/60 group flex w-full items-center gap-3 overflow-hidden rounded-lg border p-4 transition-colors"
                   >
-                    <IconComponent className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                    <IconComponent className="text-muted-foreground group-hover:text-primary h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <span className="text-foreground text-xs font-bold block">{link.label}</span>
-                      <span className="text-muted-foreground text-xs block truncate mt-0.5">{link.href}</span>
+                      <span className="text-foreground block text-xs font-bold">{link.label}</span>
+                      <span className="text-muted-foreground mt-0.5 block truncate text-xs">
+                        {link.href}
+                      </span>
                     </div>
                   </a>
                 );

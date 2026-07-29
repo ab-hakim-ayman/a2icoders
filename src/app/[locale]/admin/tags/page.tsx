@@ -1,19 +1,20 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useDeleteTag, useTags } from "@/features/tag";
-import { tagTableColumns } from "@/features/tag";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import { Plus, Tags, Trash2 } from "lucide-react";
+
+import { useDeleteTag, useTags, tagTableColumns } from "@/features/tag";
 import { useTagStore } from "@/features/tag";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { Plus, Tags } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
-import { useLocale } from "next-intl";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
-export default function TagsPage() {
+export default function AdminTagsPage() {
   const router = useRouter();
   const locale = useLocale();
   const page = useTagStore((state) => state.page);
@@ -23,13 +24,10 @@ export default function TagsPage() {
 
   const deleteTag = useDeleteTag();
 
-  const handleDelete = async (item: { id: string }) => {
-    if (confirm("Confirm Delete")) await deleteTag.mutateAsync(item.id);
+  const handleDelete = async (id: string) => {
+    if (confirm("Confirm Delete")) await deleteTag.mutateAsync(id);
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading tags" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load tags" compact />;
   }
@@ -56,13 +54,12 @@ export default function TagsPage() {
         title={<I18n>Tags</I18n>}
         description={<I18n>Manage content tags for better discovery and filtering.</I18n>}
         actions={
-          <Button
-            onClick={() => router.push(`/${locale}/admin/tags/create`)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <I18n>Create New</I18n>
-          </Button>
+          <Link href={`/${locale}/admin/tags/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
+          </Link>
         }
       />
       <DataTableEngine
@@ -77,7 +74,19 @@ export default function TagsPage() {
         onPageChange={setPage}
         onView={(item) => router.push(`/${locale}/admin/tags/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/tags/${item.id}/edit`)}
-        onDelete={(item) => handleDelete(item)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected tags?`)) {
+                await Promise.all(selected.map((item) => deleteTag.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

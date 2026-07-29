@@ -7,6 +7,7 @@ export const categoryTableColumns: ColumnConfig<Category>[] = [
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "slug",
@@ -79,6 +80,7 @@ export const categoryTableColumns: ColumnConfig<Category>[] = [
     key: "publishedAt",
     header: "Published",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "createdBy",
@@ -101,6 +103,7 @@ export const categoryTableColumns: ColumnConfig<Category>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedBy",

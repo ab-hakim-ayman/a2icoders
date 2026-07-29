@@ -21,11 +21,11 @@ function CopyUrlButton({ url }: { url: string }) {
     <button
       onClick={handleCopy}
       type="button"
-      className="border-border/80 bg-card hover:bg-muted/80 text-foreground inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
+      className="border-border/80 bg-card hover:bg-muted/80 text-foreground inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold shadow-2xs transition-all"
       title="Copy direct Cloudinary URL"
     >
       {copied ? (
-        <Check className="text-emerald-500 h-3.5 w-3.5" />
+        <Check className="text-success h-3.5 w-3.5" />
       ) : (
         <Copy className="text-muted-foreground h-3.5 w-3.5" />
       )}
@@ -43,20 +43,11 @@ export function MediaDetail({ media }: { media: MediaRecord }) {
     title: media.originalFilename || media.providerAssetId,
     status: media.isArchived ? "ARCHIVED" : "ACTIVE",
     createdByName:
-      media.createdBy?.profile?.fullName ||
-      media.createdBy?.name ||
-      media.createdBy?.email ||
-      "—",
+      media.createdBy?.profile?.fullName || media.createdBy?.name || media.createdBy?.email || "—",
     updatedByName:
-      media.updatedBy?.profile?.fullName ||
-      media.updatedBy?.name ||
-      media.updatedBy?.email ||
-      "—",
-    fileSizeFormatted: media.fileSize
-      ? `${Math.round(media.fileSize / 1024)} KB`
-      : "—",
-    dimensionsFormatted:
-      media.width && media.height ? `${media.width} x ${media.height} px` : "—",
+      media.updatedBy?.profile?.fullName || media.updatedBy?.name || media.updatedBy?.email || "—",
+    fileSizeFormatted: media.fileSize ? `${Math.round(media.fileSize / 1024)} KB` : "—",
+    dimensionsFormatted: media.width && media.height ? `${media.width} x ${media.height} px` : "—",
     durationFormatted: media.duration ? `${media.duration.toFixed(2)}s` : "—",
   };
 
@@ -85,7 +76,7 @@ export function MediaDetail({ media }: { media: MediaRecord }) {
             gridSpan: 12,
             render: (item) => (
               <div className="space-y-3">
-                <div className="bg-black/5 dark:bg-black/40 flex min-h-[320px] max-h-[480px] w-full items-center justify-center overflow-hidden rounded-xl border border-border/60">
+                <div className="border-border/60 flex max-h-[480px] min-h-[320px] w-full items-center justify-center overflow-hidden rounded-xl border bg-black/5 dark:bg-black/40">
                   {item.resourceType === "IMAGE" ? (
                     <Image
                       src={item.url}
@@ -96,22 +87,18 @@ export function MediaDetail({ media }: { media: MediaRecord }) {
                       className="h-full w-full object-contain"
                     />
                   ) : item.resourceType === "VIDEO" ? (
-                    <video
-                      src={item.url}
-                      controls
-                      className="h-full w-full max-h-[480px]"
-                    />
+                    <video src={item.url} controls className="h-full max-h-[480px] w-full" />
                   ) : (
-                    <div className="p-6 text-center space-y-3">
-                      <FileText className="mx-auto h-12 w-12 text-muted-foreground/60" />
-                      <p className="text-xs font-semibold text-foreground truncate max-w-xs">
+                    <div className="space-y-3 p-6 text-center">
+                      <FileText className="text-muted-foreground/60 mx-auto h-12 w-12" />
+                      <p className="text-foreground max-w-xs truncate text-xs font-semibold">
                         {item.originalFilename || "File asset"}
                       </p>
                       <a
                         href={item.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-primary hover:underline text-xs font-bold inline-flex items-center gap-1"
+                        className="text-primary inline-flex items-center gap-1 text-xs font-bold hover:underline"
                       >
                         <I18n>Open direct file</I18n>
                       </a>
@@ -119,9 +106,7 @@ export function MediaDetail({ media }: { media: MediaRecord }) {
                   )}
                 </div>
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-muted-foreground text-xs font-medium">
-                    Direct URL
-                  </span>
+                  <span className="text-muted-foreground text-xs font-medium">Direct URL</span>
                   <CopyUrlButton url={item.url} />
                 </div>
               </div>
@@ -157,19 +142,18 @@ export function MediaDetail({ media }: { media: MediaRecord }) {
     relatedSections:
       media.attachments && media.attachments.length > 0
         ? [
-          {
-            title: "Linked Attachments",
-            variant: "list",
-            hrefPrefix: "attachments",
-            getRecords: (item) =>
-            (item.attachments?.map((att: any) => ({
-              id: att.id,
-              title: att.entityType,
-              subtitle: `${att.entityId} ${att.fieldName ? `· ${att.fieldName}` : ""
-                }`,
-            })) || []),
-          },
-        ]
+            {
+              title: "Linked Attachments",
+              variant: "list",
+              hrefPrefix: "attachments",
+              getRecords: (item) =>
+                item.attachments?.map((att: any) => ({
+                  id: att.id,
+                  title: att.entityType,
+                  subtitle: `${att.entityId} ${att.fieldName ? `· ${att.fieldName}` : ""}`,
+                })) || [],
+            },
+          ]
         : undefined,
   };
 

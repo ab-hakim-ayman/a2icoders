@@ -32,16 +32,18 @@ export function ClientCard({
   const config: CardConfig<Client> = {
     href: `/clients/${client.id}`,
     titleKey: "title",
-    imageKey: "logo",
+    logoKey: "logo",
+    isLogo: true,
+    logoAlignment: "start",
     actionLabel: "View details",
     getMetaItems: (c) =>
       c.website
         ? [
-            {
-              icon: <Globe className="h-3.5 w-3.5" />,
-              text: c.website.replace(/^https?:\/\//, ""),
-            },
-          ]
+          {
+            icon: <Globe className="h-3.5 w-3.5" />,
+            text: c.website.replace(/^https?:\/\//, ""),
+          },
+        ]
         : [],
   };
 

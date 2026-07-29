@@ -7,6 +7,7 @@ export const specializationTableColumns: ColumnConfig<Specialization>[] = [
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "slug",
@@ -43,6 +44,7 @@ export const specializationTableColumns: ColumnConfig<Specialization>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -53,11 +55,13 @@ export const specializationTableColumns: ColumnConfig<Specialization>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "createdBy",

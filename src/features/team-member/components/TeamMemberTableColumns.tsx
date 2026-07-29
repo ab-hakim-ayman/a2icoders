@@ -89,10 +89,12 @@ export const teamMemberTableColumns: ColumnConfig<TeamMember>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
 ];

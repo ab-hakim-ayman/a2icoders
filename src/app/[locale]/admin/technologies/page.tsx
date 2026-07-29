@@ -1,16 +1,21 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useDeleteTechnology, useTechnologies } from "@/features/technology";
-import { technologyTableColumns } from "@/features/technology";
-import { useTechnologyStore } from "@/features/technology";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import { Cpu, Plus, Trash2 } from "lucide-react";
+
+import {
+  useDeleteTechnology,
+  useTechnologies,
+  useTechnologyStore,
+  technologyTableColumns,
+} from "@/features/technology";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { Cpu, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
-import { useLocale } from "next-intl";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function TechnologiesPage() {
@@ -23,15 +28,12 @@ export default function TechnologiesPage() {
 
   const deleteTechnology = useDeleteTechnology();
 
-  const handleDelete = async (item: { id: string }) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Permanently delete this technology?")) {
-      await deleteTechnology.mutateAsync(item.id);
+      await deleteTechnology.mutateAsync(id);
     }
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading technologies" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load technologies" compact />;
   }
@@ -60,15 +62,15 @@ export default function TechnologiesPage() {
           <I18n>Manage tools, stack visibility, proficiency levels, and archive state.</I18n>
         }
         actions={
-          <Button
-            onClick={() => router.push(`/${locale}/admin/technologies/create`)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <I18n>Create New</I18n>
-          </Button>
+          <Link href={`/${locale}/admin/technologies/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
+          </Link>
         }
       />
+
       <DataTableEngine
         columns={technologyTableColumns}
         data={technologies}
@@ -81,7 +83,19 @@ export default function TechnologiesPage() {
         onPageChange={setPage}
         onView={(item) => router.push(`/${locale}/admin/technologies/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/technologies/${item.id}/edit`)}
-        onDelete={(item) => handleDelete(item)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected technologies?`)) {
+                await Promise.all(selected.map((item) => deleteTechnology.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

@@ -7,6 +7,7 @@ export const heroTableColumns: ColumnConfig<Hero>[] = [
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "shortDesc",
@@ -50,6 +51,7 @@ export const heroTableColumns: ColumnConfig<Hero>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -60,5 +62,6 @@ export const heroTableColumns: ColumnConfig<Hero>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
 ];

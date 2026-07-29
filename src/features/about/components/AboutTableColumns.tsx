@@ -7,11 +7,13 @@ export const aboutTableColumns: ColumnConfig<About>[] = [
     key: "key",
     header: "Key",
     type: "text",
+    sortable: true,
   },
   {
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "shortDesc",
@@ -27,6 +29,7 @@ export const aboutTableColumns: ColumnConfig<About>[] = [
     key: "publishedAt",
     header: "Published",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "createdBy",
@@ -66,5 +69,6 @@ export const aboutTableColumns: ColumnConfig<About>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
 ];

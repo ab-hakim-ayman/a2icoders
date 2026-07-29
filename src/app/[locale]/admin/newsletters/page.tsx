@@ -1,29 +1,31 @@
 "use client";
 
-import { useDeleteNewsletter, useNewsletters, useUpdateNewsletter } from "@/features/newsletter";
-import { newsletterTableColumns } from "@/features/newsletter";
-import { useNewsletterStore } from "@/features/newsletter";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { Mail, Trash2 } from "lucide-react";
+
+import {
+  useDeleteNewsletter,
+  useNewsletters,
+  useUpdateNewsletter,
+  useNewsletterStore,
+  newsletterTableColumns,
+} from "@/features/newsletter";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { Mail } from "lucide-react";
-import { useRouter } from "next/navigation";
 import I18n from "@/shared/components/I18n";
-import { useLocale } from "next-intl";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminNewslettersPage() {
   const router = useRouter();
   const locale = useLocale();
   const page = useNewsletterStore((state) => state.page);
-  const filter = useNewsletterStore((state) => state.filter);
   const setPage = useNewsletterStore((state) => state.setPage);
-  const setFilter = useNewsletterStore((state) => state.setFilter);
 
   const { data, isLoading, error } = useNewsletters({
     page,
     limit: 10,
-    status: filter === "active" ? "SUBSCRIBED" : filter === "inactive" ? "UNSUBSCRIBED" : undefined,
   });
 
   const updateNewsletter = useUpdateNewsletter();
@@ -33,15 +35,12 @@ export default function AdminNewslettersPage() {
     await updateNewsletter.mutateAsync({ id, data: { status: status as any } });
   };
 
-  const handleArchive = async (id: string) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Permanently delete this subscriber?")) {
       await deleteNewsletter.mutateAsync(id);
     }
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading newsletters" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load newsletters" compact />;
   }
@@ -54,7 +53,7 @@ export default function AdminNewslettersPage() {
       key: "status",
       placeholder: "Status",
       options: [
-        { label: "Active", value: "SUBSCRIBED" },
+        { label: "Subscribed", value: "SUBSCRIBED" },
         { label: "Unsubscribed", value: "UNSUBSCRIBED" },
         { label: "Archived", value: "ARCHIVED" },
       ],
@@ -84,7 +83,19 @@ export default function AdminNewslettersPage() {
         onEdit={(item) =>
           handleToggleActive(item.id, item.status === "SUBSCRIBED" ? "UNSUBSCRIBED" : "SUBSCRIBED")
         }
-        onDelete={(item) => handleArchive(item.id)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected subscribers?`)) {
+                await Promise.all(selected.map((item) => deleteNewsletter.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

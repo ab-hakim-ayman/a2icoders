@@ -6,6 +6,7 @@ export const projectTableColumns: ColumnConfig<Project>[] = [
   {
     key: "title",
     header: "Title",
+    sortable: true,
     render: (item) => (
       <Link
         href={`/admin/projects/${item.id}`}
@@ -136,11 +137,13 @@ export const projectTableColumns: ColumnConfig<Project>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",

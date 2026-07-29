@@ -16,7 +16,7 @@ const scrollButtonVariants = cva(
         glassmorphic:
           "bg-background/60 border border-border/50 text-foreground backdrop-blur-xl hover:bg-background/80 shadow-lg rounded-full",
         brutalist:
-          "bg-card border-2 border-border-strong text-foreground rounded-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-muted",
+          "bg-card border-2 border-border-strong text-foreground rounded-none shadow-brutal-sm hover:bg-muted",
         "gradient-glow":
           "bg-foreground border border-border/60 text-background shadow-md hover:opacity-90 rounded-full",
         minimal:
@@ -92,8 +92,8 @@ export function FloatingScrollButton({
       className={cn(
         "group fixed right-5 bottom-5 z-40 flex items-center justify-center transition-all duration-300 sm:right-6 sm:bottom-6",
         isVisible
-          ? "opacity-100 scale-100 pointer-events-auto"
-          : "opacity-0 scale-90 pointer-events-none translate-y-2",
+          ? "pointer-events-auto scale-100 opacity-100"
+          : "pointer-events-none translate-y-2 scale-90 opacity-0",
         className
       )}
     >

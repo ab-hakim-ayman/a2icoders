@@ -13,7 +13,7 @@ const countVariants = cva(
         default: "text-foreground font-bold",
         primary: "text-primary font-extrabold",
         muted: "text-muted-foreground font-semibold",
-        success: "text-emerald-500 font-bold",
+        success: "text-success font-bold",
 
         // Vercel / Stripe Metallic Glow Gradient
         glow: "bg-gradient-to-b from-foreground via-foreground/90 to-foreground/60 bg-clip-text text-transparent font-black tracking-tighter",
@@ -39,8 +39,7 @@ const countVariants = cva(
 );
 
 export interface AnimatedCountProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
-  VariantProps<typeof countVariants> {
+  extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof countVariants> {
   value: number;
   duration?: number;
   suffix?: string;
@@ -121,11 +120,7 @@ export function AnimatedCount({
   );
 
   return (
-    <span
-      ref={rootRef}
-      className={cn(countVariants({ variant, size, className }))}
-      {...props}
-    >
+    <span ref={rootRef} className={cn(countVariants({ variant, size, className }))} {...props}>
       {formatted}
     </span>
   );

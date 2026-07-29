@@ -4,597 +4,617 @@ import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-    ColumnDef,
-    ColumnFiltersState,
-    SortingState,
-    flexRender,
-    getCoreRowModel,
-    getFilteredRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    useReactTable,
+  ColumnDef,
+  ColumnFiltersState,
+  SortingState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
 } from "@tanstack/react-table";
 import {
-    Search,
-    ArrowUpDown,
-    MoreHorizontal,
-    Eye,
-    Pencil,
-    Trash2,
-    ExternalLink,
-    Calendar,
-    Download,
-    ChevronLeft,
-    ChevronRight,
-    ChevronDown,
+  Search,
+  ArrowUpDown,
+  MoreHorizontal,
+  Eye,
+  Pencil,
+  Trash2,
+  ExternalLink,
+  Calendar,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  RotateCcw,
 } from "lucide-react";
 
 import I18n from "@/shared/components/I18n";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { DataTableEngineProps } from "./data-table-engine.types";
 
 export function DataTableEngine<TData extends Record<string, any>>({
-    data,
-    columns: columnConfigs,
-    searchKey,
-    searchPlaceholder = "Filter records...",
-    filters = [],
-    onView,
-    onEdit,
-    onDelete,
-    bulkActions = [],
-    pageCount = 1,
-    currentPage = 1,
-    onPageChange,
-    isLoading = false,
-    headerActions,
-    enableExport = true,
+  data,
+  columns: columnConfigs,
+  searchKey,
+  searchPlaceholder = "Filter records...",
+  filters = [],
+  onView,
+  onEdit,
+  onDelete,
+  bulkActions = [],
+  pageCount = 1,
+  currentPage = 1,
+  onPageChange,
+  isLoading = false,
+  headerActions,
+  enableExport = true,
 }: DataTableEngineProps<TData>) {
-    const [sorting, setSorting] = useState<SortingState>([]);
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-    const [rowSelection, setRowSelection] = useState({});
-    const [searchValue, setSearchValue] = useState("");
-    const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [rowSelection, setRowSelection] = useState({});
+  const [searchValue, setSearchValue] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
 
-    const getNestedValue = (obj: any, path: string) => {
-        if (!path) return undefined;
-        return path.split(".").reduce((acc, part) => acc && acc[part], obj);
-    };
+  // Check if any filter or search is active
+  const hasActiveFilters = searchValue.trim() !== "" || Object.keys(filterValues).length > 0;
 
-    const tableColumns = useMemo<ColumnDef<TData, any>[]>(() => {
-        const cols: ColumnDef<TData, any>[] = [];
+  const handleResetFilters = () => {
+    setSearchValue("");
+    setFilterValues({});
+  };
 
-        // 1. Checkbox Column
-        cols.push({
-            id: "select",
-            header: ({ table }) => (
-                <Checkbox
-                    checked={
-                        table.getIsAllPageRowsSelected() || table.getIsSomePageRowsSelected()
-                    }
-                    onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-                    aria-label="Select all"
-                    className="border-border/80 rounded-md"
-                />
-            ),
-            cell: ({ row }) => (
-                <Checkbox
-                    checked={row.getIsSelected()}
-                    onCheckedChange={(value) => row.toggleSelected(!!value)}
-                    aria-label="Select row"
-                    className="border-border/80 rounded-md"
-                />
-            ),
-            enableSorting: false,
-            enableHiding: false,
-        });
+  const getNestedValue = (obj: any, path: string) => {
+    if (!path) return undefined;
+    return path.split(".").reduce((acc, part) => acc && acc[part], obj);
+  };
 
-        // 2. Dynamic Columns
-        columnConfigs.forEach((col) => {
-            cols.push({
-                accessorKey: col.key,
-                header: ({ column }) => {
-                    if (col.sortable) {
-                        return (
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="-ml-3 h-8 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-transparent hover:text-foreground"
-                                onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                            >
-                                <I18n>{col.header}</I18n>
-                                <ArrowUpDown className="ml-1.5 h-3 w-3" />
-                            </Button>
-                        );
-                    }
-                    return (
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                            <I18n>{col.header}</I18n>
-                        </span>
-                    );
-                },
-                cell: ({ row }) => {
-                    const item = row.original;
-                    const val = getNestedValue(item, col.key);
+  const tableColumns = useMemo<ColumnDef<TData, any>[]>(() => {
+    const cols: ColumnDef<TData, any>[] = [];
 
-                    if (col.render) return col.render(item);
-
-                    switch (col.type) {
-                        case "status":
-                        case "badge":
-                            return val ? (
-                                <Badge
-                                    variant={
-                                        val === "PUBLISHED" || val === "ACTIVE" ? "default" : "secondary"
-                                    }
-                                    className="rounded-md text-[10px] font-bold uppercase tracking-wider"
-                                >
-                                    {String(val)}
-                                </Badge>
-                            ) : (
-                                <span className="text-muted-foreground/40">—</span>
-                            );
-
-                        case "boolean":
-                            return (
-                                <Badge
-                                    variant={val ? "default" : "outline"}
-                                    className="rounded-md text-[10px] font-bold uppercase tracking-wider"
-                                >
-                                    {val ? "Yes" : "No"}
-                                </Badge>
-                            );
-
-                        case "image":
-                            return val ? (
-                                <div className="bg-muted/20 border-border/80 relative h-8 w-8 overflow-hidden rounded-xl border">
-                                    <Image src={String(val)} alt="" fill unoptimized className="object-cover" />
-                                </div>
-                            ) : (
-                                <span className="text-muted-foreground/40">—</span>
-                            );
-
-                        case "date":
-                        case "datetime":
-                            return val ? (
-                                <span className="text-foreground/90 font-mono text-xs inline-flex items-center gap-1">
-                                    <Calendar className="h-3 w-3 text-muted-foreground" />
-                                    {new Date(val).toLocaleDateString("en-US", {
-                                        month: "short",
-                                        day: "numeric",
-                                        year: "numeric",
-                                    })}
-                                </span>
-                            ) : (
-                                <span className="text-muted-foreground/40">—</span>
-                            );
-
-                        case "link":
-                            return val ? (
-                                <a
-                                    href={String(val)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-primary hover:underline font-mono text-xs inline-flex items-center gap-1 truncate max-w-[150px]"
-                                >
-                                    {String(val)}
-                                    <ExternalLink className="h-2.5 w-2.5 shrink-0" />
-                                </a>
-                            ) : (
-                                <span className="text-muted-foreground/40">—</span>
-                            );
-
-                        // 🎯 Smart Relational Dropdown Menu Integration
-                        case "relation": {
-                            const relItems = Array.isArray(val) ? val : val ? [val] : [];
-                            if (relItems.length === 0) {
-                                return <span className="text-muted-foreground/40">—</span>;
-                            }
-
-                            // If single item, render standard badge
-                            if (relItems.length === 1) {
-                                const r = relItems[0];
-                                return (
-                                    <Link href={`/admin/${col.hrefPrefix || "items"}/${r.id}`}>
-                                        <Badge
-                                            variant="outline"
-                                            className="hover:border-primary/50 text-[10px] font-semibold transition-colors cursor-pointer rounded-lg border-border/60"
-                                        >
-                                            {r.title || r.name}
-                                        </Badge>
-                                    </Link>
-                                );
-                            }
-
-                            // If multiple items, show primary item + Dropdown Pill
-                            const firstItem = relItems[0];
-                            const remainingCount = relItems.length - 1;
-
-                            return (
-                                <div className="flex items-center gap-1.5">
-                                    <Link href={`/admin/${col.hrefPrefix || "items"}/${firstItem.id}`}>
-                                        <Badge
-                                            variant="outline"
-                                            className="hover:border-primary/50 text-[10px] font-semibold transition-colors cursor-pointer rounded-lg border-border/60"
-                                        >
-                                            {firstItem.title || firstItem.name}
-                                        </Badge>
-                                    </Link>
-
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger
-                                            render={
-                                                <button className="border-border/80 bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground inline-flex h-5 cursor-pointer items-center gap-1 rounded-md border px-1.5 text-[10px] font-bold tracking-wider outline-none transition-all select-none" />
-                                            }
-                                        >
-                                            <span>+{remainingCount} more</span>
-                                            <ChevronDown className="h-2.5 w-2.5 opacity-70" />
-                                        </DropdownMenuTrigger>
-
-                                        <DropdownMenuContent
-                                            align="start"
-                                            className="border-border/80 bg-popover/95 z-50 min-w-36 rounded-xl border p-1.5 shadow-xl backdrop-blur-xl animate-in fade-in-80 zoom-in-95 space-y-1"
-                                        >
-                                            <div className="px-2 py-1 text-[9px] font-bold tracking-widest text-muted-foreground uppercase border-b border-border/40">
-                                                All {col.header} ({relItems.length})
-                                            </div>
-                                            <div className="max-h-40 overflow-y-auto space-y-0.5">
-                                                {relItems.map((r: any, idx: number) => (
-                                                    <DropdownMenuItem key={idx} render={<Link href={`/admin/${col.hrefPrefix || "items"}/${r.id}`} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs font-medium hover:bg-muted/60 transition-colors" />}>
-                                                        <span>{r.title || r.name}</span>
-                                                        <ExternalLink className="h-2.5 w-2.5 text-muted-foreground" />
-                                                    </DropdownMenuItem>
-                                                ))}
-                                            </div>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
-                            );
-                        }
-
-                        default:
-                            return (
-                                <span className="text-foreground/90 max-w-[220px] truncate block text-xs font-semibold">
-                                    {val ?? <span className="text-muted-foreground/40">—</span>}
-                                </span>
-                            );
-                    }
-                },
-            });
-        });
-
-        // 3. Actions Dropdown Column
-        if (onView || onEdit || onDelete) {
-            cols.push({
-                id: "actions",
-                header: () => <span className="sr-only">Actions</span>,
-                cell: ({ row }) => {
-                    const item = row.original;
-                    return (
-                        <div className="flex justify-end">
-                            <DropdownMenu>
-                                <DropdownMenuTrigger
-                                    render={
-                                        <button className="hover:bg-card border-border/80 flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border bg-background/60 p-0 transition-all shadow-2xs backdrop-blur-md outline-none" />
-                                    }
-                                >
-                                    <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="end"
-                                    className="border-border/80 bg-popover/95 w-40 rounded-2xl border p-1.5 shadow-xl backdrop-blur-xl animate-in fade-in-80 zoom-in-95 space-y-0.5"
-                                >
-                                    {onView && (
-                                        <DropdownMenuItem
-                                            onClick={() => onView(item)}
-                                            className="cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-semibold hover:bg-muted/80 transition-all"
-                                        >
-                                            <Eye className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
-                                            <I18n>View Details</I18n>
-                                        </DropdownMenuItem>
-                                    )}
-                                    {onEdit && (
-                                        <DropdownMenuItem
-                                            onClick={() => onEdit(item)}
-                                            className="cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-semibold hover:bg-muted/80 transition-all"
-                                        >
-                                            <Pencil className="mr-2 h-3.5 w-3.5 text-emerald-500" />
-                                            <I18n>Edit</I18n>
-                                        </DropdownMenuItem>
-                                    )}
-                                    {onDelete && (
-                                        <DropdownMenuItem
-                                            onClick={() => onDelete(item)}
-                                            className="text-destructive focus:bg-destructive/10 hover:bg-destructive/10 cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
-                                        >
-                                            <Trash2 className="mr-2 h-3.5 w-3.5" />
-                                            <I18n>Delete</I18n>
-                                        </DropdownMenuItem>
-                                    )}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
-                    );
-                },
-            });
-        }
-
-        return cols;
-    }, [columnConfigs, onView, onEdit, onDelete]);
-
-    const filteredData = useMemo(() => {
-        return data.filter((item) => {
-            if (searchKey && searchValue.trim() !== "") {
-                const itemVal = String(getNestedValue(item, searchKey) || "").toLowerCase();
-                if (!itemVal.includes(searchValue.toLowerCase().trim())) {
-                    return false;
-                }
-            }
-
-            for (const [key, filterVal] of Object.entries(filterValues)) {
-                if (filterVal) {
-                    const itemVal = String(getNestedValue(item, key) || "");
-                    if (itemVal !== filterVal) return false;
-                }
-            }
-
-            return true;
-        });
-    }, [data, searchKey, searchValue, filterValues]);
-
-    const table = useReactTable({
-        data: filteredData,
-        columns: tableColumns,
-        state: {
-            sorting,
-            columnFilters,
-            rowSelection,
-        },
-        enableRowSelection: true,
-        onRowSelectionChange: setRowSelection,
-        onSortingChange: setSorting,
-        onColumnFiltersChange: setColumnFilters,
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
+    // 1. Checkbox Column
+    cols.push({
+      id: "select",
+      header: ({ table }) => (
+        <Checkbox
+          checked={table.getIsAllPageRowsSelected() || table.getIsSomePageRowsSelected()}
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+          className="border-border/80 rounded-md"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+          className="border-border/80 rounded-md"
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
     });
 
-    const selectedRows = table
-        .getSelectedRowModel()
-        .rows.map((r) => r.original);
+    // 2. Dynamic Columns
+    columnConfigs.forEach((col) => {
+      cols.push({
+        accessorKey: col.key,
+        header: ({ column }) => {
+          if (col.sortable) {
+            return (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground -ml-3 h-8 text-[11px] font-bold tracking-wider uppercase hover:bg-transparent"
+                onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+              >
+                <I18n>{col.header}</I18n>
+                <ArrowUpDown className="ml-1.5 h-3 w-3" />
+              </Button>
+            );
+          }
+          return (
+            <span className="text-muted-foreground text-[11px] font-bold tracking-wider uppercase">
+              <I18n>{col.header}</I18n>
+            </span>
+          );
+        },
+        cell: ({ row }) => {
+          const item = row.original;
+          const val = getNestedValue(item, col.key);
 
-    const handleExportCSV = () => {
-        if (!filteredData.length) return;
-        const headers = columnConfigs.map((c) => c.header).join(",");
-        const rows = filteredData.map((row) =>
-            columnConfigs
-                .map((c) => `"${getNestedValue(row, c.key) ?? ""}"`)
-                .join(",")
-        );
-        const csvContent =
-            "data:text/csv;charset=utf-8," + [headers, ...rows].join("\n");
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `export_${Date.now()}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
+          if (col.render) return col.render(item);
 
-    return (
-        <div className="w-full space-y-4 select-none">
-            {/* Table Control Bar */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-1 flex-wrap items-center gap-2">
-                    {searchKey && (
-                        <div className="relative w-full sm:w-64">
-                            <Search className="text-muted-foreground/60 absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
-                            <Input
-                                placeholder={searchPlaceholder}
-                                value={searchValue}
-                                onChange={(e) => setSearchValue(e.target.value)}
-                                className="bg-background/60 border-border/80 focus-visible:ring-primary/20 h-9 rounded-xl pl-9 text-xs backdrop-blur-md transition-all focus-visible:ring-2"
-                            />
-                        </div>
-                    )}
+          switch (col.type) {
+            case "status":
+            case "badge":
+              return val ? (
+                <Badge
+                  variant={val === "PUBLISHED" || val === "ACTIVE" ? "default" : "secondary"}
+                  className="rounded-md text-[10px] font-bold tracking-wider uppercase"
+                >
+                  {String(val)}
+                </Badge>
+              ) : (
+                <span className="text-muted-foreground/40">—</span>
+              );
 
-                    {filters.map((filter) => (
-                        <div key={filter.key} className="w-36">
-                            <Select
-                                value={filterValues[filter.key] || "ALL"}
-                                onValueChange={(val) =>
-                                    setFilterValues((prev) => {
-                                        const next = { ...prev };
-                                        if (val === "ALL" || !val) {
-                                            delete next[filter.key];
-                                        } else {
-                                            next[filter.key] = val;
-                                        }
-                                        return next;
-                                    })
-                                }
-                            >
-                                <SelectTrigger className="bg-background/60 border-border/80 h-9 rounded-xl text-xs backdrop-blur-md">
-                                    <SelectValue placeholder={filter.placeholder} />
-                                </SelectTrigger>
-                                <SelectContent className="border-border/80 bg-popover/95 rounded-2xl p-1 shadow-xl backdrop-blur-xl">
-                                    <SelectItem value="ALL" className="text-xs font-semibold rounded-xl">
-                                        All {filter.placeholder}
-                                    </SelectItem>
-                                    {filter.options.map((opt) => (
-                                        <SelectItem key={opt.value} value={opt.value} className="text-xs font-semibold rounded-xl">
-                                            {opt.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    ))}
+            case "boolean":
+              return (
+                <Badge
+                  variant={val ? "default" : "outline"}
+                  className="rounded-md text-[10px] font-bold tracking-wider uppercase"
+                >
+                  {val ? "Yes" : "No"}
+                </Badge>
+              );
+
+            case "image":
+              return val ? (
+                <div className="bg-muted/20 border-border/80 relative h-8 w-8 overflow-hidden rounded-xl border">
+                  <Image src={String(val)} alt="" fill unoptimized className="object-cover" />
                 </div>
+              ) : (
+                <span className="text-muted-foreground/40">—</span>
+              );
 
-                <div className="flex items-center gap-2">
-                    {selectedRows.length > 0 && bulkActions.length > 0 && (
-                        <div className="animate-in fade-in flex items-center gap-2 border-r border-border/60 pr-2">
-                            <span className="text-muted-foreground text-xs font-semibold">
-                                {selectedRows.length} selected
-                            </span>
-                            {bulkActions.map((action, i) => (
-                                <Button
-                                    key={i}
-                                    size="sm"
-                                    variant={action.variant || "outline"}
-                                    onClick={() => action.onClick(selectedRows)}
-                                    className="h-8 rounded-xl px-3 text-xs font-bold shadow-2xs"
-                                >
-                                    {action.icon && <span className="mr-1.5">{action.icon}</span>}
-                                    <I18n>{action.label}</I18n>
-                                </Button>
-                            ))}
-                        </div>
-                    )}
+            case "date":
+            case "datetime":
+              return val ? (
+                <span className="text-foreground/90 inline-flex items-center gap-1 font-mono text-xs">
+                  <Calendar className="text-muted-foreground h-3 w-3" />
+                  {new Date(val).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+              ) : (
+                <span className="text-muted-foreground/40">—</span>
+              );
 
-                    {enableExport && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleExportCSV}
-                            className="border-border/80 bg-background/60 h-8 rounded-xl px-3 text-xs font-semibold shadow-2xs backdrop-blur-md"
-                        >
-                            <Download className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
-                            <I18n>Export</I18n>
-                        </Button>
-                    )}
+            case "link":
+              return val ? (
+                <a
+                  href={String(val)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary inline-flex max-w-[150px] items-center gap-1 truncate font-mono text-xs hover:underline"
+                >
+                  {String(val)}
+                  <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                </a>
+              ) : (
+                <span className="text-muted-foreground/40">—</span>
+              );
 
-                    {headerActions}
-                </div>
-            </div>
+            // 🎯 Smart Relational Dropdown Menu Integration
+            case "relation": {
+              const relItems = Array.isArray(val) ? val : val ? [val] : [];
+              if (relItems.length === 0) {
+                return <span className="text-muted-foreground/40">—</span>;
+              }
 
-            {/* Table Glass Shell */}
-            <div className="border-border/80 bg-card/60 w-full overflow-hidden rounded-2xl border shadow-2xs backdrop-blur-md">
-                <Table>
-                    <TableHeader className="bg-muted/30 border-border/60 border-b">
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id} className="border-none hover:bg-transparent">
-                                {headerGroup.headers.map((header) => (
-                                    <TableHead
-                                        key={header.id}
-                                        className="h-9 px-4 align-middle text-[11px] font-bold uppercase tracking-widest text-muted-foreground"
-                                    >
-                                        {header.isPlaceholder
-                                            ? null
-                                            : flexRender(
-                                                header.column.columnDef.header,
-                                                header.getContext()
-                                            )}
-                                    </TableHead>
-                                ))}
-                            </TableRow>
+              if (relItems.length === 1) {
+                const r = relItems[0];
+                return (
+                  <Link href={`/admin/${col.hrefPrefix || "items"}/${r.id}`}>
+                    <Badge
+                      variant="outline"
+                      className="hover:border-primary/50 border-border/60 cursor-pointer rounded-lg text-[10px] font-semibold transition-colors"
+                    >
+                      {r.title || r.name}
+                    </Badge>
+                  </Link>
+                );
+              }
+
+              const firstItem = relItems[0];
+              const remainingCount = relItems.length - 1;
+
+              return (
+                <div className="flex items-center gap-1.5">
+                  <Link href={`/admin/${col.hrefPrefix || "items"}/${firstItem.id}`}>
+                    <Badge
+                      variant="outline"
+                      className="hover:border-primary/50 border-border/60 cursor-pointer rounded-lg text-[10px] font-semibold transition-colors"
+                    >
+                      {firstItem.title || firstItem.name}
+                    </Badge>
+                  </Link>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <button className="border-border/80 bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground inline-flex h-5 cursor-pointer items-center gap-1 rounded-md border px-1.5 text-[10px] font-bold tracking-wider transition-all outline-none select-none" />
+                      }
+                    >
+                      <span>+{remainingCount} more</span>
+                      <ChevronDown className="h-2.5 w-2.5 opacity-70" />
+                    </DropdownMenuTrigger>
+
+                    <DropdownMenuContent
+                      align="start"
+                      className="border-border/80 bg-popover/95 animate-in fade-in-80 zoom-in-95 z-50 min-w-36 space-y-1 rounded-xl border p-1.5 shadow-xl backdrop-blur-xl"
+                    >
+                      <div className="text-muted-foreground border-border/40 border-b px-2 py-1 text-[9px] font-bold tracking-widest uppercase">
+                        All {col.header} ({relItems.length})
+                      </div>
+                      <div className="max-h-40 space-y-0.5 overflow-y-auto">
+                        {relItems.map((r: any, idx: number) => (
+                          <DropdownMenuItem
+                            key={idx}
+                            render={
+                              <Link
+                                href={`/admin/${col.hrefPrefix || "items"}/${r.id}`}
+                                className="hover:bg-muted/60 flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs font-medium transition-colors"
+                              />
+                            }
+                          >
+                            <span>{r.title || r.name}</span>
+                            <ExternalLink className="text-muted-foreground h-2.5 w-2.5" />
+                          </DropdownMenuItem>
                         ))}
-                    </TableHeader>
-
-                    <TableBody>
-                        {isLoading ? (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={tableColumns.length}
-                                    className="h-32 text-center text-xs font-semibold text-muted-foreground"
-                                >
-                                    <I18n>Loading data...</I18n>
-                                </TableCell>
-                            </TableRow>
-                        ) : table.getRowModel().rows?.length ? (
-                            table.getRowModel().rows.map((row) => (
-                                <TableRow
-                                    key={row.id}
-                                    data-state={row.getIsSelected() && "selected"}
-                                    className="border-border/60 hover:bg-muted/30 border-b transition-colors data-[state=selected]:bg-muted/40 last:border-b-0"
-                                >
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell
-                                            key={cell.id}
-                                            className="px-4 py-2.5 align-middle text-xs tracking-tight text-foreground"
-                                        >
-                                            {flexRender(
-                                                cell.column.columnDef.cell,
-                                                cell.getContext()
-                                            )}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={tableColumns.length}
-                                    className="h-32 text-center text-xs font-semibold text-muted-foreground"
-                                >
-                                    <I18n>No results found.</I18n>
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
-
-            {/* Pagination Controls */}
-            {pageCount > 1 && onPageChange && (
-                <div className="flex items-center justify-between border-t border-border/60 pt-3">
-                    <div className="text-xs text-muted-foreground font-semibold">
-                        <I18n>Page</I18n>{" "}
-                        <span className="text-foreground font-bold">{currentPage}</span>{" "}
-                        <I18n>of</I18n> {pageCount}
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={currentPage <= 1}
-                            onClick={() => onPageChange(currentPage - 1)}
-                            className="border-border/80 h-8 rounded-xl px-2.5 text-xs font-bold shadow-2xs"
-                        >
-                            <ChevronLeft className="mr-1 h-3.5 w-3.5" />
-                            <I18n>Prev</I18n>
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={currentPage >= pageCount}
-                            onClick={() => onPageChange(currentPage + 1)}
-                            className="border-border/80 h-8 rounded-xl px-2.5 text-xs font-bold shadow-2xs"
-                        >
-                            <I18n>Next</I18n>
-                            <ChevronRight className="ml-1 h-3.5 w-3.5" />
-                        </Button>
-                    </div>
+                      </div>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
-            )}
-        </div>
+              );
+            }
+
+            default:
+              return (
+                <span className="text-foreground/90 block max-w-[220px] truncate text-xs font-semibold">
+                  {val ?? <span className="text-muted-foreground/40">—</span>}
+                </span>
+              );
+          }
+        },
+      });
+    });
+
+    // 3. Actions Dropdown Column
+    if (onView || onEdit || onDelete) {
+      cols.push({
+        id: "actions",
+        header: () => <span className="sr-only">Actions</span>,
+        cell: ({ row }) => {
+          const item = row.original;
+          return (
+            <div className="flex justify-end">
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <button className="hover:bg-card border-border/80 bg-background/60 flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border p-0 shadow-2xs backdrop-blur-md transition-all outline-none" />
+                  }
+                >
+                  <MoreHorizontal className="text-muted-foreground h-4 w-4" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="border-border/80 bg-popover/95 animate-in fade-in-80 zoom-in-95 w-40 space-y-0.5 rounded-2xl border p-1.5 shadow-xl backdrop-blur-xl"
+                >
+                  {onView && (
+                    <DropdownMenuItem
+                      onClick={() => onView(item)}
+                      className="hover:bg-muted/80 cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all"
+                    >
+                      <Eye className="text-muted-foreground mr-2 h-3.5 w-3.5" />
+                      <I18n>View Details</I18n>
+                    </DropdownMenuItem>
+                  )}
+                  {onEdit && (
+                    <DropdownMenuItem
+                      onClick={() => onEdit(item)}
+                      className="hover:bg-muted/80 cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all"
+                    >
+                      <Pencil className="text-success mr-2 h-3.5 w-3.5" />
+                      <I18n>Edit</I18n>
+                    </DropdownMenuItem>
+                  )}
+                  {onDelete && (
+                    <DropdownMenuItem
+                      onClick={() => onDelete(item)}
+                      className="text-destructive focus:bg-destructive/10 hover:bg-destructive/10 cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
+                    >
+                      <Trash2 className="mr-2 h-3.5 w-3.5" />
+                      <I18n>Delete</I18n>
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          );
+        },
+      });
+    }
+
+    return cols;
+  }, [columnConfigs, onView, onEdit, onDelete]);
+
+  const filteredData = useMemo(() => {
+    return data.filter((item) => {
+      if (searchKey && searchValue.trim() !== "") {
+        const itemVal = String(getNestedValue(item, searchKey) || "").toLowerCase();
+        if (!itemVal.includes(searchValue.toLowerCase().trim())) {
+          return false;
+        }
+      }
+
+      for (const [key, filterVal] of Object.entries(filterValues)) {
+        if (filterVal) {
+          const itemVal = String(getNestedValue(item, key) || "");
+          if (itemVal !== filterVal) return false;
+        }
+      }
+
+      return true;
+    });
+  }, [data, searchKey, searchValue, filterValues]);
+
+  const table = useReactTable({
+    data: filteredData,
+    columns: tableColumns,
+    state: {
+      sorting,
+      columnFilters,
+      rowSelection,
+    },
+    enableRowSelection: true,
+    onRowSelectionChange: setRowSelection,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+
+  const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original);
+
+  const handleExportCSV = () => {
+    if (!filteredData.length) return;
+    const headers = columnConfigs.map((c) => c.header).join(",");
+    const rows = filteredData.map((row) =>
+      columnConfigs.map((c) => `"${getNestedValue(row, c.key) ?? ""}"`).join(",")
     );
+    const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `export_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <div className="w-full space-y-4 select-none">
+      {/* Table Control Bar */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          {searchKey && (
+            <div className="relative w-full sm:w-64">
+              <Search className="text-muted-foreground/60 absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2" />
+              <Input
+                placeholder={searchPlaceholder}
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                className="bg-background/60 border-border/80 focus-visible:ring-primary/25 h-10 rounded-xl pl-9 text-xs backdrop-blur-md transition-all focus-visible:ring-2"
+              />
+            </div>
+          )}
+
+          {filters.map((filter) => {
+            const selectedOpt = filter.options.find((opt) => opt.value === filterValues[filter.key]);
+
+            return (
+              <div key={filter.key} className="w-36">
+                <Select
+                  value={filterValues[filter.key] || "All"}
+                  onValueChange={(val) =>
+                    setFilterValues((prev) => {
+                      const next = { ...prev };
+                      if (val === "All" || !val) {
+                        delete next[filter.key];
+                      } else {
+                        next[filter.key] = val;
+                      }
+                      return next;
+                    })
+                  }
+                >
+                  <SelectTrigger className="bg-background/60 border-border/80 h-8 rounded-xl text-xs backdrop-blur-md">
+                    <span>{selectedOpt ? selectedOpt.label : filter.placeholder}</span>
+                  </SelectTrigger>
+                  <SelectContent className="border-border/80 bg-popover/95 rounded-2xl p-1 shadow-xl backdrop-blur-xl">
+                    <SelectItem value="All" className="rounded-xl text-xs font-semibold">
+                      All {filter.placeholder}
+                    </SelectItem>
+                    {filter.options.map((opt) => (
+                      <SelectItem
+                        key={opt.value}
+                        value={opt.value}
+                        className="rounded-xl text-xs font-semibold"
+                      >
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            );
+          })}
+
+          {/* 🟢 Reset Filters Button (Matched with h-9) */}
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleResetFilters}
+              className="text-muted-foreground hover:text-foreground h-9 gap-1.5 rounded-xl px-3 text-xs font-bold transition-all"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <I18n>Reset Filters</I18n>
+            </Button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {selectedRows.length > 0 && bulkActions.length > 0 && (
+            <div className="animate-in fade-in border-border/60 flex items-center gap-2 border-r pr-2">
+              <span className="text-muted-foreground text-xs font-semibold">
+                {selectedRows.length} selected
+              </span>
+              {bulkActions.map((action, i) => (
+                <Button
+                  key={i}
+                  size="sm"
+                  variant={action.variant || "outline"}
+                  onClick={() => action.onClick(selectedRows)}
+                  className="h-9 rounded-xl px-3 text-xs font-bold shadow-2xs"
+                >
+                  {action.icon && <span className="mr-1.5">{action.icon}</span>}
+                  <I18n>{action.label}</I18n>
+                </Button>
+              ))}
+            </div>
+          )}
+
+          {enableExport && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCSV}
+              className="border-border/80 bg-background/60 h-9 rounded-xl px-3 text-xs font-semibold shadow-2xs backdrop-blur-md"
+            >
+              <Download className="text-muted-foreground mr-1.5 h-3.5 w-3.5" />
+              <I18n>Export</I18n>
+            </Button>
+          )}
+
+          {headerActions}
+        </div>
+      </div>
+
+      {/* Table Glass Shell */}
+      <div className="border-border/80 bg-card/60 w-full overflow-hidden rounded-2xl border shadow-2xs backdrop-blur-md">
+        <Table>
+          <TableHeader className="bg-muted/30 border-border/60 border-b">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id} className="border-none hover:bg-transparent">
+                {headerGroup.headers.map((header) => (
+                  <TableHead
+                    key={header.id}
+                    className="text-muted-foreground h-9 px-4 align-middle text-[11px] font-bold tracking-widest uppercase"
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+
+          <TableBody>
+            {isLoading ? (
+              <TableRow>
+                <TableCell
+                  colSpan={tableColumns.length}
+                  className="text-muted-foreground h-32 text-center text-xs font-semibold"
+                >
+                  <I18n>Loading data...</I18n>
+                </TableCell>
+              </TableRow>
+            ) : table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                  className="border-border/60 hover:bg-muted/30 data-[state=selected]:bg-muted/40 border-b transition-colors last:border-b-0"
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell
+                      key={cell.id}
+                      className="text-foreground px-4 py-2.5 align-middle text-xs tracking-tight"
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={tableColumns.length}
+                  className="text-muted-foreground h-32 text-center text-xs font-semibold"
+                >
+                  <I18n>No results found.</I18n>
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Pagination Controls */}
+      {pageCount > 1 && onPageChange && (
+        <div className="border-border/60 flex items-center justify-between border-t pt-3">
+          <div className="text-muted-foreground text-xs font-semibold">
+            <I18n>Page</I18n> <span className="text-foreground font-bold">{currentPage}</span>{" "}
+            <I18n>of</I18n> {pageCount}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1}
+              onClick={() => onPageChange(currentPage - 1)}
+              className="border-border/80 h-8 rounded-xl px-2.5 text-xs font-bold shadow-2xs"
+            >
+              <ChevronLeft className="mr-1 h-3.5 w-3.5" />
+              <I18n>Prev</I18n>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage >= pageCount}
+              onClick={() => onPageChange(currentPage + 1)}
+              className="border-border/80 h-8 rounded-xl px-2.5 text-xs font-bold shadow-2xs"
+            >
+              <I18n>Next</I18n>
+              <ChevronRight className="ml-1 h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

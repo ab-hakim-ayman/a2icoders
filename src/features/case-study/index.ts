@@ -8,3 +8,5 @@ export * from './components/CaseStudyTableColumns';
 export * from './hooks/useCaseStudy';
 export * from './schemas/case-study.schema';
 export * from './types/case-study.types';
+export * from './store/case-study.store';
+

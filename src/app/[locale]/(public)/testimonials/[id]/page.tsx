@@ -15,7 +15,7 @@ import {
   Building2,
   CheckCircle2,
   Award,
-  Sparkles
+  Sparkles,
 } from "lucide-react";
 import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
 import I18n from "@/shared/components/I18n";
@@ -44,7 +44,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const authorName = testimonial.authorName || "Client";
     return {
       title: `${authorName} - Client Endorsement & Review | A2ICoders`,
-      description: testimonial.message || `Read the official endorsement and feedback from ${authorName}.`,
+      description:
+        testimonial.message || `Read the official endorsement and feedback from ${authorName}.`,
       openGraph: {
         title: `${authorName} - Verified Endorsement`,
         description: testimonial.message || `Read the official feedback from ${authorName}.`,
@@ -74,7 +75,6 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
 
   return (
     <article className="bg-background text-foreground selection:bg-primary/15 min-h-screen w-full pb-24">
-
       {/* 🟢 1. Hero Feature Details Banner */}
       <FeatureDetailsBanner
         variant="gradient-glow"
@@ -82,7 +82,10 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
         backLabel="All Testimonials"
         eyebrow="Verified Client Voice"
         title={authorName}
-        description={testimonial.message || `Explore how A2ICoders delivered critical value and technical excellence for ${authorName}.`}
+        description={
+          testimonial.message ||
+          `Explore how A2ICoders delivered critical value and technical excellence for ${authorName}.`
+        }
         badges={[testimonial.type || "Client Partner", `${rating} ★ Rating`]}
         stats={[
           { label: "Rating Metric", value: `${rating}.0 / 5.0` },
@@ -94,21 +97,21 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
         imagePosition="center"
       >
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <div className="bg-card/60 border border-border backdrop-blur-md rounded-lg p-2.5 px-4 inline-flex items-center gap-2">
-            <div className="flex items-center gap-1 text-amber-500">
+          <div className="bg-card/60 border-border inline-flex items-center gap-2 rounded-lg border p-2.5 px-4 backdrop-blur-md">
+            <div className="text-warning flex items-center gap-1">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
                   key={i}
-                  className={`h-4 w-4 ${i < rating ? "fill-amber-500 text-amber-500" : "text-muted opacity-40"}`}
+                  className={`h-4 w-4 ${i < rating ? "fill-warning text-warning" : "text-muted opacity-40"}`}
                 />
               ))}
             </div>
-            <span className="text-foreground text-xs font-bold ml-1">{rating}.0 Rating</span>
+            <span className="text-foreground ml-1 text-xs font-bold">{rating}.0 Rating</span>
           </div>
 
           <Link
             href="/contact"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-xs font-bold tracking-wider uppercase shadow-md transition-all hover:-translate-y-0.5"
           >
             <I18n>Start Your Success Story</I18n>
             <ArrowUpRight className="h-4 w-4" />
@@ -117,46 +120,58 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
       </FeatureDetailsBanner>
 
       {/* 🟢 2. At-A-Glance Corporate Telemetry Strip */}
-      <section className="container-custom mx-auto mb-16 mt-8 px-4 sm:px-6">
+      <section className="container-custom mx-auto mt-8 mb-16 px-4 sm:px-6">
         <ScrollReveal delay={150}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-card/60 border border-border backdrop-blur-md rounded-xl p-6 shadow-xs">
+          <div className="bg-card/60 border-border grid grid-cols-2 gap-4 rounded-xl border p-6 shadow-xs backdrop-blur-md sm:grid-cols-4">
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <UserIcon className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Client</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{authorName}</p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Client</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">{authorName}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Award className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Position</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{authorPosition}</p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Position</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">{authorPosition}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
-                <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
+                <Star className="fill-warning text-warning h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Satisfaction</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{rating} / 5 <I18n>Stars</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Satisfaction</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">
+                  {rating} / 5 <I18n>Stars</I18n>
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-emerald-500/10 text-emerald-500 p-2.5 rounded-lg">
+              <div className="bg-success/10 text-success rounded-lg p-2.5">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Verification</I18n></p>
-                <p className="text-foreground text-xs font-bold"><I18n>Verified Feedback</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Verification</I18n>
+                </p>
+                <p className="text-foreground text-xs font-bold">
+                  <I18n>Verified Feedback</I18n>
+                </p>
               </div>
             </div>
           </div>
@@ -164,13 +179,12 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
       </section>
 
       {/* 🟢 3. Editorial Quote Focus & Detailed Review Content */}
-      <section className="container-custom px-4 sm:px-6 mb-20">
-        <div className="grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16 3xl:grid-cols-[260px_1fr]">
-
+      <section className="container-custom mb-20 px-4 sm:px-6">
+        <div className="3xl:grid-cols-[260px_1fr] grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16">
           {/* Sticky Sidebar */}
-          <aside className="hidden lg:block sticky top-28 self-start space-y-10">
+          <aside className="sticky top-28 hidden space-y-10 self-start lg:block">
             {tocItems.length > 0 && (
-              <div className="border-l-2 border-border pl-4">
+              <div className="border-border border-l-2 pl-4">
                 <p className="text-muted-foreground mb-4 text-xs font-black tracking-widest uppercase select-none">
                   <I18n>On This Page</I18n>
                 </p>
@@ -178,41 +192,50 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
               </div>
             )}
 
-            <div className="border-l-2 border-border pl-4 space-y-4">
+            <div className="border-border space-y-4 border-l-2 pl-4">
               <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
                 <I18n>Share Review</I18n>
               </p>
               <div className="flex flex-col gap-2.5">
                 <a
                   href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                 >
-                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaTwitter className="w-3.5 h-3.5" /></div>
+                  <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                    <FaTwitter className="h-3.5 w-3.5" />
+                  </div>
                   Twitter
                 </a>
                 <a
                   href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                 >
-                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaLinkedin className="w-3.5 h-3.5" /></div>
+                  <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                    <FaLinkedin className="h-3.5 w-3.5" />
+                  </div>
                   LinkedIn
                 </a>
                 <a
                   href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                 >
-                  <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaFacebook className="w-3.5 h-3.5" /></div>
+                  <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                    <FaFacebook className="h-3.5 w-3.5" />
+                  </div>
                   Facebook
                 </a>
               </div>
 
-              <div className="pt-4 border-t border-border">
+              <div className="border-border border-t pt-4">
                 <Link
                   href="/contact"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold tracking-wider uppercase transition-all shadow-xs"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold tracking-wider uppercase shadow-xs transition-all"
                 >
                   <I18n>Talk to Team</I18n>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -224,26 +247,30 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
           {/* Reading Column */}
           <div className="w-full min-w-0">
             {/* Spotlight Endorsement Box */}
-            <div className="bg-card/80 border-l-4 border-primary border-y border-r border-border rounded-r-xl p-8 sm:p-10 mb-12 shadow-xs relative overflow-hidden">
-              <QuoteIcon className="absolute -bottom-6 -right-6 h-32 w-32 text-primary/5 pointer-events-none" />
-              <p className="text-foreground text-xl sm:text-2xl font-semibold leading-relaxed tracking-tight italic">
+            <div className="bg-card/80 border-primary border-border relative mb-12 overflow-hidden rounded-r-xl border-y border-r border-l-4 p-8 shadow-xs sm:p-10">
+              <QuoteIcon className="text-primary/5 pointer-events-none absolute -right-6 -bottom-6 h-32 w-32" />
+              <p className="text-foreground text-xl leading-relaxed font-semibold tracking-tight italic sm:text-2xl">
                 &ldquo;{testimonial.message}&rdquo;
               </p>
-              <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
+              <div className="border-border mt-6 flex items-center justify-between border-t pt-4">
                 <div>
-                  <p className="text-foreground text-xs font-bold uppercase tracking-wider">— {authorName}</p>
-                  <p className="text-muted-foreground text-xs font-medium mt-0.5">{authorPosition}</p>
+                  <p className="text-foreground text-xs font-bold tracking-wider uppercase">
+                    — {authorName}
+                  </p>
+                  <p className="text-muted-foreground mt-0.5 text-xs font-medium">
+                    {authorPosition}
+                  </p>
                 </div>
-                <div className="flex items-center gap-1 text-amber-500">
+                <div className="text-warning flex items-center gap-1">
                   {Array.from({ length: rating }).map((_, idx) => (
-                    <Star key={idx} className="h-3.5 w-3.5 fill-amber-500" />
+                    <Star key={idx} className="fill-warning h-3.5 w-3.5" />
                   ))}
                 </div>
               </div>
             </div>
 
             {tocItems.length > 0 && (
-              <div className="mb-8 lg:hidden border-l-2 border-border pl-4">
+              <div className="border-border mb-8 border-l-2 pl-4 lg:hidden">
                 <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
                   <I18n>On This Page</I18n>
                 </p>
@@ -252,17 +279,37 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
             )}
 
             {/* Mobile Share Bar */}
-            <div className="mt-8 pt-8 border-t border-border flex lg:hidden items-center justify-between">
+            <div className="border-border mt-8 flex items-center justify-between border-t pt-8 lg:hidden">
               <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase select-none">
                 <I18n>Share Review:</I18n>
               </span>
               <div className="flex items-center gap-2.5">
-                <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaTwitter className="w-3.5 h-3.5" /></a>
-                <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaLinkedin className="w-3.5 h-3.5" /></a>
-                <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaFacebook className="w-3.5 h-3.5" /></a>
+                <a
+                  href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                >
+                  <FaTwitter className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                >
+                  <FaLinkedin className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                >
+                  <FaFacebook className="h-3.5 w-3.5" />
+                </a>
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -296,30 +343,31 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
       />
 
       {/* 🟢 8. Final High-Conversion Enterprise CTA */}
-      <section className="container-custom px-4 sm:px-6 mt-16 text-center">
+      <section className="container-custom mt-16 px-4 text-center sm:px-6">
         <ScrollReveal>
-          <div className="bg-card border border-border shadow-xl rounded-2xl p-10 sm:p-14 relative overflow-hidden text-center">
+          <div className="bg-card border-border relative overflow-hidden rounded-2xl border p-10 text-center shadow-xl sm:p-14">
             <div className="bg-primary/5 pointer-events-none absolute -top-10 -right-10 h-64 w-64 rounded-full blur-3xl" />
-            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+            <div className="relative z-10 mx-auto max-w-2xl space-y-5">
+              <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-4xl">
                 <I18n>Ready to become our next success story?</I18n>
               </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+              <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">
                 <I18n>
-                  Partner with our senior cloud architects and software engineers to design, build, and deploy high-performing digital systems.
+                  Partner with our senior cloud architects and software engineers to design, build,
+                  and deploy high-performing digital systems.
                 </I18n>
               </p>
-              <div className="pt-2 flex flex-wrap justify-center gap-4">
+              <div className="flex flex-wrap justify-center gap-4 pt-2">
                 <Link
                   href="/contact"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold tracking-wider uppercase shadow-md transition-all hover:-translate-y-0.5"
                 >
                   <I18n>Initiate Consultation</I18n>
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/testimonials"
-                  className="bg-surface-elevated border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider transition-all"
+                  className="bg-surface-elevated border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg border px-8 py-3 text-xs font-bold tracking-wider uppercase transition-all"
                 >
                   <I18n>Browse All Reviews</I18n>
                 </Link>
@@ -328,7 +376,6 @@ export default async function PublicTestimonialDetailPage({ params }: PageProps)
           </div>
         </ScrollReveal>
       </section>
-
     </article>
   );
 }

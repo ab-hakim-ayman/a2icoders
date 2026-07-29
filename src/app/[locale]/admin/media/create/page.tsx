@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { ArrowLeft, UploadCloud } from "lucide-react";
 
-import { useUploadMedia } from "@/features/media";
-import { MediaUploadForm } from "@/components/media/MediaUploadForm";
+import { useUploadMedia, MediaForm } from "@/features/media";
 import { Button } from "@/components/ui/button";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import I18n from "@/shared/components/I18n";
@@ -16,7 +15,7 @@ export default function CreateMediaPage() {
   const locale = useLocale();
   const uploadMedia = useUploadMedia();
 
-  const handleSubmit = async (input: Parameters<typeof uploadMedia.mutateAsync>[0]) => {
+  const handleSubmit = async (input: any) => {
     await uploadMedia.mutateAsync(input);
     router.push(`/${locale}/admin/media`);
   };
@@ -40,11 +39,12 @@ export default function CreateMediaPage() {
           </Link>
         }
       />
-      <MediaUploadForm
+      <MediaForm
+        mode="create"
         onSubmit={handleSubmit}
         isSubmitting={uploadMedia.isPending}
-        submitLabel="Upload"
       />
     </div>
   );
 }
+

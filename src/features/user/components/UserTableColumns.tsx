@@ -7,6 +7,7 @@ export const userTableColumns: ColumnConfig<UserRecord>[] = [
   {
     key: "name",
     header: "Name",
+    sortable: true,
     render: (item) => (
       <div className="flex flex-col">
         <span className="text-foreground font-medium">{item.name || item.email}</span>
@@ -45,11 +46,13 @@ export const userTableColumns: ColumnConfig<UserRecord>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "profile",

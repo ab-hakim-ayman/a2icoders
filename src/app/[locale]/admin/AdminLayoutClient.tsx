@@ -2,8 +2,8 @@
 
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useCurrentUser } from "@/features/auth";
-import { Loader } from "@/shared/components";
 import { usePathname, useRouter } from "next/navigation";
+import { StateScreen } from "@/shared/components";
 import { useEffect } from "react";
 import { AdminSidebar } from "@/shared/components";
 import { AdminHeader } from "@/shared/components";
@@ -35,11 +35,12 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
 
   if (isLoading) {
     return (
-      <Loader
-        mode="fullscreen"
-        size="lg"
-        message="Loading admin workspace..."
-        className="bg-background min-h-screen"
+      <StateScreen
+        state="loading"
+        variant="glassmorphic"
+        title="Loading admin workspace..."
+        description="Verifying operational credentials and fetching workspace data."
+        className="min-h-[calc(100vh-140px)] w-full bg-transparent"
       />
     );
   }

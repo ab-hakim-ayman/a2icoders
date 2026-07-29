@@ -7,6 +7,7 @@ export const galleryTableColumns: ColumnConfig<Gallery>[] = [
   {
     key: "title",
     header: "Title",
+    sortable: true,
     render: (item) => (
       <div className="flex items-center gap-3">
         {item.coverImage && (
@@ -84,6 +85,7 @@ export const galleryTableColumns: ColumnConfig<Gallery>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -94,5 +96,6 @@ export const galleryTableColumns: ColumnConfig<Gallery>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
 ];

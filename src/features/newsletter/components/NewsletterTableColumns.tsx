@@ -6,6 +6,7 @@ export const newsletterTableColumns: ColumnConfig<Newsletter>[] = [
     key: "email",
     header: "Email",
     type: "text",
+    sortable: true,
   },
   {
     key: "status",
@@ -37,6 +38,7 @@ export const newsletterTableColumns: ColumnConfig<Newsletter>[] = [
     key: "subscribedAt",
     header: "Subscribed",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "unsubscribedAt",
@@ -47,5 +49,6 @@ export const newsletterTableColumns: ColumnConfig<Newsletter>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
 ];

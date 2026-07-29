@@ -34,6 +34,7 @@ export const serviceTableColumns: ColumnConfig<Service>[] = [
   {
     key: "title",
     header: "Title",
+    sortable: true,
     render: (item) => (
       <Link
         href={`/admin/services/${item.id}`}
@@ -120,11 +121,13 @@ export const serviceTableColumns: ColumnConfig<Service>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",

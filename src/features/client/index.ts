@@ -8,3 +8,5 @@ export * from './components/ClientTableColumns';
 export * from './hooks/useClient';
 export * from './schemas/client.schema';
 export * from './types/client.types';
+export * from './store/client.store';
+

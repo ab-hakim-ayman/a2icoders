@@ -14,7 +14,7 @@ const contactSectionVariants = cva(
       variant: {
         classic: "bg-background text-foreground",
         glassmorphic: "bg-gradient-to-b from-background/50 to-transparent",
-        brutalist: "bg-card border-3 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none",
+        brutalist: "bg-card border-3 border-foreground shadow-brutal rounded-none",
       },
       size: {
         sm: "py-8 sm:py-10",
@@ -72,7 +72,6 @@ export function ContactPreviewSection({
     <section className={cn(contactSectionVariants({ variant, size }))}>
       {/* 🔧 container-custom এর সাথে mx-auto এবং w-full যুক্ত করে বড় মনিটরের জন্য সেন্টার করা হলো */}
       <div className="container-custom mx-auto w-full px-4 sm:px-6">
-
         {/* PREMIUM UPPER HEADER */}
         {!hideHeader && (
           <div
@@ -95,12 +94,14 @@ export function ContactPreviewSection({
         {/* 🔧 GRID FIX: fr রেশিও 1fr_1.2fr করে ম্যাক্স উইডথ সেট করা হলো যাতে বড় মনিটরে ডান পাশ খালি না থাকে */}
         <div
           className={cn(
-            "mt-12 grid grid-cols-1 gap-10 md:gap-12 lg:gap-16 xl:gap-20 w-full max-w-none",
-            size === "sm" ? "md:grid-cols-2" : "lg:grid-cols-[1fr_1.2fr] xl:grid-cols-[1fr_1.25fr] 3xl:grid-cols-2"
+            "mt-12 grid w-full max-w-none grid-cols-1 gap-10 md:gap-12 lg:gap-16 xl:gap-20",
+            size === "sm"
+              ? "md:grid-cols-2"
+              : "3xl:grid-cols-2 lg:grid-cols-[1fr_1.2fr] xl:grid-cols-[1fr_1.25fr]"
           )}
         >
           {/* LEFT SIDE: CONTEXT PANEL */}
-          <aside className="flex flex-col justify-between space-y-10 lg:space-y-0 h-full">
+          <aside className="flex h-full flex-col justify-between space-y-10 lg:space-y-0">
             <div className="max-w-xl space-y-6">
               <div
                 className={cn(
@@ -129,7 +130,7 @@ export function ContactPreviewSection({
                 </h3>
               </div>
 
-              <p className="text-muted-foreground max-w-md text-xs sm:text-sm leading-relaxed font-medium">
+              <p className="text-muted-foreground max-w-md text-xs leading-relaxed font-medium sm:text-sm">
                 <I18n>
                   Share the essentials through the form. For consulting, partnerships, product
                   development, or long-term technical support, our team will guide the next step.
@@ -152,16 +153,16 @@ export function ContactPreviewSection({
                     className={cn(
                       "flex flex-col justify-between gap-3 p-6 transition-all duration-300",
                       variant === "glassmorphic" &&
-                      "border-border bg-card/30 rounded-none sm:rounded-lg border backdrop-blur-md hover:bg-card/50",
+                        "border-border bg-card/30 hover:bg-card/50 rounded-none border backdrop-blur-md sm:rounded-lg",
                       variant === "classic" &&
-                      "border-border bg-card/40 hover:bg-card rounded-none sm:rounded-lg border shadow-2xs",
+                        "border-border bg-card/40 hover:bg-card rounded-none border shadow-2xs sm:rounded-lg",
                       variant === "brutalist" &&
-                      "bg-card border-border-strong rounded-none border-2"
+                        "bg-card border-border-strong rounded-none border-2"
                     )}
                   >
                     <div
                       className={cn(
-                        "bg-background text-primary flex h-8 w-8 items-center justify-center shrink-0",
+                        "bg-background text-primary flex h-8 w-8 shrink-0 items-center justify-center",
                         isBrutalist
                           ? "border-border-strong rounded-none border-2"
                           : "border-border rounded-md border"
@@ -186,13 +187,13 @@ export function ContactPreviewSection({
           {/* RIGHT SIDE: SECURE CONTACT FORM CONTAINER */}
           <div
             className={cn(
-              "relative transition-all duration-300 w-full h-full",
+              "relative h-full w-full transition-all duration-300",
               variant === "glassmorphic" &&
-              "border-border bg-card/40 rounded-none sm:rounded-lg border p-6 shadow-xl backdrop-blur-lg sm:p-10",
+                "border-border bg-card/40 rounded-none border p-6 shadow-xl backdrop-blur-lg sm:rounded-lg sm:p-10",
               variant === "classic" &&
-              "border border-border bg-card/40 rounded-none sm:rounded-lg p-6 sm:p-10 shadow-2xs hover:bg-card/60 transition-colors",
+                "border-border bg-card/40 hover:bg-card/60 rounded-none border p-6 shadow-2xs transition-colors sm:rounded-lg sm:p-10",
               variant === "brutalist" &&
-              "bg-card shadow-brand border-border-strong border-2 p-6 sm:p-10"
+                "bg-card shadow-brand border-border-strong border-2 p-6 sm:p-10"
             )}
           >
             <div className="space-y-6">
@@ -211,7 +212,7 @@ export function ContactPreviewSection({
               <div className="space-y-2">
                 <h3
                   className={cn(
-                    "text-foreground text-xl sm:text-2xl font-black tracking-tight",
+                    "text-foreground text-xl font-black tracking-tight sm:text-2xl",
                     isBrutalist && "font-mono uppercase"
                   )}
                 >
@@ -243,7 +244,6 @@ export function ContactPreviewSection({
             </div>
           </div>
         </div>
-
       </div>
     </section>
   );

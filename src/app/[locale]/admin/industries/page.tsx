@@ -1,16 +1,21 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useDeleteIndustry, useIndustries } from "@/features/industry";
-import { industryTableColumns } from "@/features/industry";
-import { useIndustryStore } from "@/features/industry";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import { Factory, Plus, Trash2 } from "lucide-react";
+
+import {
+  useDeleteIndustry,
+  useIndustries,
+  useIndustryStore,
+  industryTableColumns,
+} from "@/features/industry";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { Factory, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
-import { useLocale } from "next-intl";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminIndustriesPage() {
@@ -23,21 +28,38 @@ export default function AdminIndustriesPage() {
 
   const deleteIndustry = useDeleteIndustry();
 
-  const handleDelete = (item: { id: string }) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Are you sure? This will permanently delete this industry.")) {
-      deleteIndustry.mutateAsync(item.id);
+      await deleteIndustry.mutateAsync(id);
     }
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading industries" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load industries" compact />;
   }
 
   const industries = data?.data?.data || [];
   const pagination = data?.data?.pagination;
+
+  const filters: DataTableFilterConfig[] = [
+    {
+      key: "status",
+      placeholder: "Status",
+      options: [
+        { label: "Draft", value: "DRAFT" },
+        { label: "Published", value: "PUBLISHED" },
+        { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+    {
+      key: "isFeatured",
+      placeholder: "Featured",
+      options: [
+        { label: "Featured", value: "true" },
+        { label: "Not Featured", value: "false" },
+      ],
+    },
+  ];
 
   return (
     <div className="ui-reveal-up w-full space-y-6 select-none">
@@ -46,27 +68,40 @@ export default function AdminIndustriesPage() {
         title={<I18n>Industries</I18n>}
         description={<I18n>Manage supported industries and sectors.</I18n>}
         actions={
-          <Button
-            onClick={() => router.push(`/${locale}/admin/industries/create`)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <I18n>Create New</I18n>
-          </Button>
+          <Link href={`/${locale}/admin/industries/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
+          </Link>
         }
       />
+
       <DataTableEngine
         columns={industryTableColumns}
         data={industries}
         searchKey="title"
         searchPlaceholder="Search by title..."
+        filters={filters}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}
         onPageChange={setPage}
         onView={(item) => router.push(`/${locale}/admin/industries/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/industries/${item.id}/edit`)}
-        onDelete={(item) => handleDelete(item)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected industries?`)) {
+                await Promise.all(selected.map((item) => deleteIndustry.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

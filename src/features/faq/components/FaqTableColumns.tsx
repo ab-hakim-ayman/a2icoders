@@ -7,6 +7,7 @@ export const faqTableColumns: ColumnConfig<Faq>[] = [
     key: "question",
     header: "Question",
     type: "text",
+    sortable: true,
   },
   {
     key: "answer",
@@ -56,6 +57,7 @@ export const faqTableColumns: ColumnConfig<Faq>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -66,5 +68,6 @@ export const faqTableColumns: ColumnConfig<Faq>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
 ];

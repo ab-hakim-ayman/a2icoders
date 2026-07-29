@@ -19,10 +19,9 @@ const sectionVariants = cva(
       variant: {
         classic: "bg-background border-border shadow-2xs",
         glassmorphic: "bg-card/40 backdrop-blur-md border-border shadow-xs",
-        brutalist:
-          "bg-background border-3 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none",
+        brutalist: "bg-background border-3 border-foreground shadow-brutal rounded-none",
         "gradient-glow":
-          "bg-background border-border shadow-[0_0_50px_-20px_rgba(var(--primary),0.1)] relative after:absolute after:bottom-0 after:left-1/4 after:w-1/2 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-primary/30 after:to-transparent",
+          "bg-background border-border shadow-glow-lg relative after:absolute after:bottom-0 after:left-1/4 after:w-1/2 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-primary/30 after:to-transparent",
         minimal: "bg-transparent border-0 shadow-none p-0",
       },
     },
@@ -143,10 +142,11 @@ export function SkillPreviewSection({
   // 🎯 বাইর থেকে items/skills পাস করা থাকলে API ফেচ স্কিপ হবে
   const shouldFetch = !initialItems;
 
-  const { data, isLoading: isApiLoading, error } = usePublishedSkills(
-    undefined,
-    shouldFetch ? requestedLimit : undefined
-  );
+  const {
+    data,
+    isLoading: isApiLoading,
+    error,
+  } = usePublishedSkills(undefined, shouldFetch ? requestedLimit : undefined);
 
   const skills = useMemo<Skill[]>(() => {
     if (initialItems) {
@@ -172,15 +172,17 @@ export function SkillPreviewSection({
           {!hideHeader && (
             <div className="flex flex-col items-center justify-center space-y-3">
               <Skeleton className="h-5 w-28 self-center rounded" />
-              <Skeleton className="h-11 max-w-2xl w-full self-center rounded" />
+              <Skeleton className="h-11 w-full max-w-2xl self-center rounded" />
             </div>
           )}
           <div className="mt-10 w-full space-y-4">
             {Array.from({ length: 2 }).map((_, rIndex) => (
               <div key={rIndex} className="flex justify-center gap-4 overflow-hidden py-1">
-                {Array.from({ length: Math.min(Math.ceil(requestedLimit / 2), 6) }).map((__, index) => (
-                  <Skeleton key={index} className="h-24 w-44 shrink-0 rounded-xl" />
-                ))}
+                {Array.from({ length: Math.min(Math.ceil(requestedLimit / 2), 6) }).map(
+                  (__, index) => (
+                    <Skeleton key={index} className="h-24 w-44 shrink-0 rounded-xl" />
+                  )
+                )}
               </div>
             ))}
           </div>
@@ -202,11 +204,11 @@ export function SkillPreviewSection({
       <div className={containerVariants({ size })}>
         <div
           aria-hidden="true"
-          className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-[120px]"
+          className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-[140px]"
+          className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-3xl"
         />
 
         {!hideHeader && (

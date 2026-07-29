@@ -25,6 +25,7 @@ export default function AdminBlogsPage() {
   const setPage = useBlogStore((state) => state.setPage);
   const setStatusFilter = useBlogStore((state) => state.setStatusFilter);
 
+  // 🟢 লোকাল স্টেট হিসেবে ফিচার্ড ফিল্টার হ্যান্ডেল করা
   const [featuredFilter, setFeaturedFilter] = useState<string>("");
 
   const { data, isLoading, error } = useBlogs({
@@ -49,7 +50,7 @@ export default function AdminBlogsPage() {
   const blogs = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  // Filter Configuration for DataTableEngine
+  // Filter Configuration with proper values
   const filters: DataTableFilterConfig[] = [
     {
       key: "status",

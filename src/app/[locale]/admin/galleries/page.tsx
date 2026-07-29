@@ -1,16 +1,21 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useDeleteGallery, useGalleries } from "@/features/gallery";
-import { galleryTableColumns } from "@/features/gallery";
-import { useGalleryStore } from "@/features/gallery";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import { Images, Plus, Trash2 } from "lucide-react";
+
+import {
+  useDeleteGallery,
+  useGalleries,
+  useGalleryStore,
+  galleryTableColumns,
+} from "@/features/gallery";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { Images, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
-import { useLocale } from "next-intl";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminGalleriesPage() {
@@ -23,15 +28,12 @@ export default function AdminGalleriesPage() {
 
   const deleteGallery = useDeleteGallery();
 
-  const handleDelete = (item: { id: string }) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Are you sure? This will permanently delete this gallery.")) {
-      deleteGallery.mutateAsync(item.id);
+      await deleteGallery.mutateAsync(id);
     }
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading galleries" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load galleries" compact />;
   }
@@ -58,15 +60,15 @@ export default function AdminGalleriesPage() {
         title={<I18n>Galleries</I18n>}
         description={<I18n>Manage visual collections and the stories behind each gallery.</I18n>}
         actions={
-          <Button
-            onClick={() => router.push(`/${locale}/admin/galleries/create`)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <I18n>Create New</I18n>
-          </Button>
+          <Link href={`/${locale}/admin/galleries/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
+          </Link>
         }
       />
+
       <DataTableEngine
         columns={galleryTableColumns}
         data={galleries}
@@ -79,7 +81,19 @@ export default function AdminGalleriesPage() {
         onPageChange={setPage}
         onView={(item) => router.push(`/${locale}/admin/galleries/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/galleries/${item.id}/edit`)}
-        onDelete={(item) => handleDelete(item)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected galleries?`)) {
+                await Promise.all(selected.map((item) => deleteGallery.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

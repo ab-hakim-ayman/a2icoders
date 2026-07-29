@@ -1,15 +1,13 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { UserCog } from "lucide-react";
-import { useProfile } from "@/features/profile";
+import { useMyProfile } from "@/features/profile";
 import { StateScreen } from "@/shared/components";
 import { DetailEngine } from "@/shared/components/details/DetailEngine";
 import { DetailEngineConfig } from "@/shared/components/details/detail-engine.types";
 
 export default function AdminProfileDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const { data, isLoading, isPending, error } = useProfile(id);
+  const { data, isLoading, isPending, error } = useMyProfile();
 
   if (isLoading || isPending)
     return <StateScreen compact state="loading" title="Loading profile details" />;

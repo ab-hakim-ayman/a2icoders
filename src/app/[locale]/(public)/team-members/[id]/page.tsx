@@ -14,7 +14,7 @@ import {
   Mail,
   CheckCircle2,
   Globe,
-  User as UserIcon
+  User as UserIcon,
 } from "lucide-react";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 import I18n from "@/shared/components/I18n";
@@ -47,7 +47,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const name = getMemberName(member);
     const designation = member.user.profile?.designation || member.role;
     const title = `${name} | ${designation} - Engineering Squad`;
-    const description = member.user.profile?.bio || `${name} is an active contributor on our software team.`;
+    const description =
+      member.user.profile?.bio || `${name} is an active contributor on our software team.`;
 
     return {
       title,
@@ -55,7 +56,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       openGraph: {
         title,
         description,
-        images: member.user.profile?.avatar || member.user.avatar ? [member.user.profile?.avatar || member.user.avatar || ""] : [],
+        images:
+          member.user.profile?.avatar || member.user.avatar
+            ? [member.user.profile?.avatar || member.user.avatar || ""]
+            : [],
       },
     };
   } catch {
@@ -100,7 +104,11 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
         backLabel="All Engineers"
         eyebrow={formattedTeamType}
         title={getMemberName(member)}
-        description={profile?.bio || profile?.headline || `Software Engineer & Architect within ${member.team.title}.`}
+        description={
+          profile?.bio ||
+          profile?.headline ||
+          `Software Engineer & Architect within ${member.team.title}.`
+        }
         badges={[formattedRole, member.team.title]}
         stats={[
           { label: "Squad", value: member.team.title },
@@ -114,7 +122,7 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link
             href="/contact"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-xs font-bold tracking-wider uppercase shadow-md transition-all hover:-translate-y-0.5"
           >
             <I18n>Collaborate with Squad</I18n>
             <ArrowUpRight className="h-4 w-4" />
@@ -123,46 +131,60 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
       </FeatureDetailsBanner>
 
       {/* 🟢 2. At-A-Glance Corporate Telemetry Strip */}
-      <section className="container-custom mx-auto mb-16 mt-8 px-4 sm:px-6">
+      <section className="container-custom mx-auto mt-8 mb-16 px-4 sm:px-6">
         <ScrollReveal delay={150}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-card/60 border border-border backdrop-blur-md rounded-xl p-6 shadow-xs">
+          <div className="bg-card/60 border-border grid grid-cols-2 gap-4 rounded-xl border p-6 shadow-xs backdrop-blur-md sm:grid-cols-4">
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Users className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Squad</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{member.team.title}</p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Squad</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">{member.team.title}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Briefcase className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Designation</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{profile?.designation || formattedRole}</p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Designation</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">
+                  {profile?.designation || formattedRole}
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Code2 className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Skills</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{profile?.skills?.length || 0} <I18n>Verified</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Skills</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">
+                  {profile?.skills?.length || 0} <I18n>Verified</I18n>
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-emerald-500/10 text-emerald-500 p-2.5 rounded-lg">
+              <div className="bg-success/10 text-success rounded-lg p-2.5">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Status</I18n></p>
-                <p className="text-foreground text-xs font-bold"><I18n>Active Contributor</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Status</I18n>
+                </p>
+                <p className="text-foreground text-xs font-bold">
+                  <I18n>Active Contributor</I18n>
+                </p>
               </div>
             </div>
           </div>
@@ -170,34 +192,42 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
       </section>
 
       {/* 🟢 3. Profile Information & Social Directory */}
-      <section className="container-custom px-4 sm:px-6 mb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8 items-start">
+      <section className="container-custom mb-20 px-4 sm:px-6">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           {/* Left Block: Bio & Contact Metadata */}
           <ScrollReveal>
-            <div className="bg-card border border-border rounded-xl p-6 sm:p-8 space-y-6 shadow-2xs">
+            <div className="bg-card border-border space-y-6 rounded-xl border p-6 shadow-2xs sm:p-8">
               <div>
-                <span className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-1 block"><I18n>Professional Profile</I18n></span>
-                <h2 className="text-foreground text-xl font-bold tracking-tight">{getMemberName(member)}</h2>
+                <span className="text-primary mb-1 block text-xs font-bold tracking-[0.2em] uppercase">
+                  <I18n>Professional Profile</I18n>
+                </span>
+                <h2 className="text-foreground text-xl font-bold tracking-tight">
+                  {getMemberName(member)}
+                </h2>
                 {profile?.headline && (
-                  <p className="text-muted-foreground text-xs font-medium mt-1">{profile.headline}</p>
+                  <p className="text-muted-foreground mt-1 text-xs font-medium">
+                    {profile.headline}
+                  </p>
                 )}
               </div>
 
               {profile?.bio && (
-                <p className="text-muted-foreground text-sm leading-relaxed border-t border-border pt-4">
+                <p className="text-muted-foreground border-border border-t pt-4 text-sm leading-relaxed">
                   {profile.bio}
                 </p>
               )}
 
               {/* Skills Badge Tags */}
               {profile?.skills && profile.skills.length > 0 && (
-                <div className="border-t border-border pt-6 space-y-3">
-                  <span className="text-xs font-bold text-foreground tracking-wider uppercase block"><I18n>Core Competencies</I18n></span>
+                <div className="border-border space-y-3 border-t pt-6">
+                  <span className="text-foreground block text-xs font-bold tracking-wider uppercase">
+                    <I18n>Core Competencies</I18n>
+                  </span>
                   <div className="flex flex-wrap gap-2">
                     {profile.skills.map((skill: any) => (
                       <span
                         key={skill.id}
-                        className="bg-primary/10 text-primary border border-primary/20 rounded-md px-3 py-1 text-xs font-bold"
+                        className="bg-primary/10 text-primary border-primary/20 rounded-md border px-3 py-1 text-xs font-bold"
                       >
                         {skill.title}
                       </span>
@@ -207,11 +237,11 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
               )}
 
               {/* Contact Directives */}
-              <div className="border-t border-border pt-6 space-y-3 text-xs">
+              <div className="border-border space-y-3 border-t pt-6 text-xs">
                 {member.user.email && (
                   <div className="flex items-center justify-between py-1">
                     <span className="text-muted-foreground flex items-center gap-2">
-                      <Mail className="h-3.5 w-3.5 text-primary" /> <I18n>Email</I18n>
+                      <Mail className="text-primary h-3.5 w-3.5" /> <I18n>Email</I18n>
                     </span>
                     <span className="text-foreground font-semibold">{member.user.email}</span>
                   </div>
@@ -222,10 +252,14 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
 
           {/* Right Block: Social Links & Squad Info */}
           <ScrollReveal delay={100}>
-            <div className="bg-card border border-border rounded-xl p-6 sm:p-8 space-y-6 shadow-2xs">
+            <div className="bg-card border-border space-y-6 rounded-xl border p-6 shadow-2xs sm:p-8">
               <div>
-                <span className="text-primary text-xs font-bold tracking-[0.2em] uppercase mb-1 block"><I18n>Squad & Networks</I18n></span>
-                <h3 className="text-foreground text-lg font-bold"><I18n>Public Profiles & Channels</I18n></h3>
+                <span className="text-primary mb-1 block text-xs font-bold tracking-[0.2em] uppercase">
+                  <I18n>Squad & Networks</I18n>
+                </span>
+                <h3 className="text-foreground text-lg font-bold">
+                  <I18n>Public Profiles & Channels</I18n>
+                </h3>
               </div>
 
               <div className="space-y-3">
@@ -238,20 +272,24 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
                         href={item.url!}
                         target="_blank"
                         rel="noreferrer"
-                        className="group bg-surface-elevated hover:bg-card border border-border hover:border-primary/40 rounded-lg p-4.5 flex items-center justify-between transition-all"
+                        className="group bg-surface-elevated hover:bg-card border-border hover:border-primary/40 flex items-center justify-between rounded-lg border p-4.5 transition-all"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="bg-primary/10 text-primary p-2 rounded-md">
+                          <div className="bg-primary/10 text-primary rounded-md p-2">
                             <Icon className="h-4 w-4" />
                           </div>
-                          <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">{item.label}</span>
+                          <span className="text-foreground group-hover:text-primary text-xs font-bold transition-colors">
+                            {item.label}
+                          </span>
                         </div>
-                        <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                        <ArrowUpRight className="text-muted-foreground group-hover:text-primary h-4 w-4 transition-colors" />
                       </a>
                     );
                   })
                 ) : (
-                  <p className="text-muted-foreground text-xs"><I18n>No external social links listed.</I18n></p>
+                  <p className="text-muted-foreground text-xs">
+                    <I18n>No external social links listed.</I18n>
+                  </p>
                 )}
               </div>
             </div>
@@ -260,7 +298,11 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
       </section>
 
       {/* 🟢 4. Projects Engineered by Squad */}
-      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+      <Suspense
+        fallback={
+          <div className="container-custom bg-muted mb-20 h-48 w-full animate-pulse rounded-xl" />
+        }
+      >
         <ProjectPreviewSection
           limit={4}
           eyebrow="Software Deliveries"
@@ -270,7 +312,11 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
       </Suspense>
 
       {/* 🟢 5. Core Technologies Employed */}
-      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+      <Suspense
+        fallback={
+          <div className="container-custom bg-muted mb-20 h-48 w-full animate-pulse rounded-xl" />
+        }
+      >
         <TechnologyPreviewSection
           limit={12}
           eyebrow="Engine Stack"
@@ -279,7 +325,11 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
       </Suspense>
 
       {/* 🟢 6. Thought Leadership Dispatches */}
-      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+      <Suspense
+        fallback={
+          <div className="container-custom bg-muted mb-20 h-48 w-full animate-pulse rounded-xl" />
+        }
+      >
         <BlogPreviewSection
           limit={4}
           eyebrow="Engineering Dispatches"
@@ -291,7 +341,11 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
       </Suspense>
 
       {/* 🟢 7. Fellow Squad Peers */}
-      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+      <Suspense
+        fallback={
+          <div className="container-custom bg-muted mb-20 h-48 w-full animate-pulse rounded-xl" />
+        }
+      >
         <TeamMemberPreviewSection
           limit={4}
           eyebrow="Squad Colleagues"
@@ -300,7 +354,11 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
       </Suspense>
 
       {/* 🟢 8. Leadership Perspectives */}
-      <Suspense fallback={<div className="container-custom h-48 w-full bg-muted animate-pulse rounded-xl mb-20" />}>
+      <Suspense
+        fallback={
+          <div className="container-custom bg-muted mb-20 h-48 w-full animate-pulse rounded-xl" />
+        }
+      >
         <PublicQuotePreviewSection
           limit={2}
           eyebrow="Culture & Vision"
@@ -309,30 +367,31 @@ export default async function PublicTeamMemberDetailPage({ params }: PageProps) 
       </Suspense>
 
       {/* 🟢 9. Final Action CTA */}
-      <section className="container-custom px-4 sm:px-6 mt-16 text-center">
+      <section className="container-custom mt-16 px-4 text-center sm:px-6">
         <ScrollReveal>
-          <div className="bg-card border border-border shadow-xl rounded-2xl p-10 sm:p-14 relative overflow-hidden text-center">
+          <div className="bg-card border-border relative overflow-hidden rounded-2xl border p-10 text-center shadow-xl sm:p-14">
             <div className="bg-primary/5 pointer-events-none absolute -top-10 -right-10 h-64 w-64 rounded-full blur-3xl" />
-            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+            <div className="relative z-10 mx-auto max-w-2xl space-y-5">
+              <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-4xl">
                 <I18n>Build with our software team</I18n>
               </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+              <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">
                 <I18n>
-                  Collaborate directly with senior software architects and developers to build, scale, and deploy your enterprise software.
+                  Collaborate directly with senior software architects and developers to build,
+                  scale, and deploy your enterprise software.
                 </I18n>
               </p>
-              <div className="pt-2 flex flex-wrap justify-center gap-4">
+              <div className="flex flex-wrap justify-center gap-4 pt-2">
                 <Link
                   href="/contact"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold tracking-wider uppercase shadow-md transition-all hover:-translate-y-0.5"
                 >
                   <I18n>Start a Project</I18n>
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/team-members"
-                  className="bg-surface-elevated border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider transition-all"
+                  className="bg-surface-elevated border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg border px-8 py-3 text-xs font-bold tracking-wider uppercase transition-all"
                 >
                   <I18n>Browse All Engineers</I18n>
                 </Link>

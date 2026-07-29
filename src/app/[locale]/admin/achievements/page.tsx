@@ -1,33 +1,36 @@
 "use client";
 
-import { useAchievements, useDeleteAchievement } from "@/features/achievement";
-import { achievementTableColumns } from "@/features/achievement";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import { Award, Plus, Trash2 } from "lucide-react";
+
+import {
+  useAchievements,
+  useDeleteAchievement,
+  useAchievementStore,
+  achievementTableColumns,
+} from "@/features/achievement";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { useLocale } from "next-intl";
-import { useRouter } from "@/shared/i18n";
-import { Award, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import I18n from "@/shared/components/I18n";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
 export default function AdminAchievementsPage() {
-  const [page, setPage] = useState(1);
-  const { data, isLoading, error } = useAchievements({ page, limit: 10 });
-  const deleteAchievement = useDeleteAchievement();
   const router = useRouter();
   const locale = useLocale();
+  const page = useAchievementStore((state) => state.page);
+  const setPage = useAchievementStore((state) => state.setPage);
 
-  const handleDelete = async (item: { id: string }) => {
-    if (confirm("Permanently delete this achievement?"))
-      await deleteAchievement.mutateAsync(item.id);
+  const { data, isLoading, error } = useAchievements({ page, limit: 10 });
+  const deleteAchievement = useDeleteAchievement();
+
+  const handleDelete = async (id: string) => {
+    if (confirm("Permanently delete this achievement?")) await deleteAchievement.mutateAsync(id);
   };
 
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading achievements" compact />;
-  }
   if (error) {
     return <StateScreen state="error" title="Unable to load achievements" compact />;
   }
@@ -40,8 +43,28 @@ export default function AdminAchievementsPage() {
       key: "status",
       placeholder: "Status",
       options: [
+        { label: "Draft", value: "DRAFT" },
         { label: "Published", value: "PUBLISHED" },
         { label: "Archived", value: "ARCHIVED" },
+      ],
+    },
+    {
+      key: "type",
+      placeholder: "Type",
+      options: [
+        { label: "Award", value: "AWARD" },
+        { label: "Certification", value: "CERTIFICATION" },
+        { label: "Recognition", value: "RECOGNITION" },
+        { label: "Milestone", value: "MILESTONE" },
+        { label: "Other", value: "OTHER" },
+      ],
+    },
+    {
+      key: "isFeatured",
+      placeholder: "Featured",
+      options: [
+        { label: "Featured", value: "true" },
+        { label: "Not Featured", value: "false" },
       ],
     },
   ];
@@ -55,15 +78,15 @@ export default function AdminAchievementsPage() {
           <I18n>Track awards, milestones, and recognition that support the brand story.</I18n>
         }
         actions={
-          <Button
-            onClick={() => router.push(`/admin/achievements/create`)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <I18n>Create New</I18n>
-          </Button>
+          <Link href={`/${locale}/admin/achievements/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
+          </Link>
         }
       />
+
       <DataTableEngine
         columns={achievementTableColumns}
         data={achievements}
@@ -74,9 +97,21 @@ export default function AdminAchievementsPage() {
         pageCount={pagination?.totalPages || 1}
         currentPage={page}
         onPageChange={setPage}
-        onView={(item) => router.push(`/admin/achievements/${item.id}`)}
-        onEdit={(item) => router.push(`/admin/achievements/${item.id}/edit`)}
-        onDelete={(item) => handleDelete(item)}
+        onView={(item) => router.push(`/${locale}/admin/achievements/${item.id}`)}
+        onEdit={(item) => router.push(`/${locale}/admin/achievements/${item.id}/edit`)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected achievements?`)) {
+                await Promise.all(selected.map((item) => deleteAchievement.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

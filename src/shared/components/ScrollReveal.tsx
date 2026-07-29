@@ -27,9 +27,9 @@ const scrollRevealVariants = cva(
         "zoom-in":
           "scale-[0.97] opacity-0 data-[visible=true]:scale-100 data-[visible=true]:opacity-100",
         "blur-reveal":
-          "blur-[6px] translate-y-3 opacity-0 data-[visible=true]:blur-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
+          "blur-soft translate-y-3 opacity-0 data-[visible=true]:blur-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
         "glass-reveal":
-          "scale-[0.98] blur-[4px] translate-y-2 opacity-0 data-[visible=true]:scale-100 data-[visible=true]:blur-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
+          "scale-[0.98] blur-xs translate-y-2 opacity-0 data-[visible=true]:scale-100 data-[visible=true]:blur-0 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100",
       },
     },
     defaultVariants: {
@@ -39,8 +39,7 @@ const scrollRevealVariants = cva(
 );
 
 interface ScrollRevealProps
-  extends HTMLAttributes<HTMLElement>,
-  VariantProps<typeof scrollRevealVariants> {
+  extends HTMLAttributes<HTMLElement>, VariantProps<typeof scrollRevealVariants> {
   as?: ElementType;
   children: ReactNode;
   delay?: number;

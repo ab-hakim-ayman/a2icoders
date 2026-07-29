@@ -47,7 +47,7 @@ export function ProjectCard({
       ...(p.isFeatured
         ? [
             {
-              icon: <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />,
+              icon: <Star className="fill-warning text-warning h-3.5 w-3.5" />,
               text: "Featured",
             },
           ]

@@ -8,6 +8,7 @@ export const testimonialTableColumns: ColumnConfig<Testimonial>[] = [
     key: "authorName",
     header: "Author Name",
     type: "text",
+    sortable: true,
   },
   {
     key: "message",
@@ -52,6 +53,7 @@ export const testimonialTableColumns: ColumnConfig<Testimonial>[] = [
     key: "email",
     header: "Email",
     type: "text",
+    sortable: true,
   },
   {
     key: "client",
@@ -114,6 +116,7 @@ export const testimonialTableColumns: ColumnConfig<Testimonial>[] = [
     key: "submittedAt",
     header: "Submitted At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "consentAt",
@@ -124,6 +127,7 @@ export const testimonialTableColumns: ColumnConfig<Testimonial>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -134,11 +138,13 @@ export const testimonialTableColumns: ColumnConfig<Testimonial>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "createdBy",

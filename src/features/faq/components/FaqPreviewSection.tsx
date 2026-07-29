@@ -93,10 +93,13 @@ const faqIconVariants = cva(
   {
     variants: {
       variant: {
-        classic: "rounded-xl border border-primary/10 bg-primary/5 text-primary group-hover/row:scale-105",
-        glassmorphic: "rounded-full bg-info/10 border border-info/20 text-info group-hover/row:scale-105",
-        brutalist: "rounded-none border-2 border-border-strong bg-warning text-zinc-950",
-        "gradient-glow": "rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_15px_rgba(99,102,241,0.15)] text-primary group-hover/row:scale-105",
+        classic:
+          "rounded-xl border border-primary/10 bg-primary/5 text-primary group-hover/row:scale-105",
+        glassmorphic:
+          "rounded-full bg-info/10 border border-info/20 text-info group-hover/row:scale-105",
+        brutalist: "rounded-none border-2 border-border-strong bg-warning text-foreground",
+        "gradient-glow":
+          "rounded-xl bg-primary/10 border border-primary/20 shadow-glow text-primary group-hover/row:scale-105",
         minimal: "bg-transparent p-0 border-0 text-muted-foreground group-hover/row:text-primary",
       },
     },
@@ -135,7 +138,6 @@ export function FaqPreviewSection({
   size,
   className,
 }: FaqSectionProps = {}) {
-
   const initialFaqs = externalItems || legacyFaqs;
   const shouldFetch = !initialFaqs;
 
@@ -170,7 +172,7 @@ export function FaqPreviewSection({
     return (
       <section className={cn(containerVariants({ variant, size }), className)}>
         <div className="container-custom mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-12 lg:gap-16 items-start">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[380px_1fr] lg:gap-16">
             <div className="space-y-4">
               <Skeleton className="h-4 w-28 rounded" />
               <Skeleton className="h-10 w-3/4 rounded" />
@@ -195,43 +197,52 @@ export function FaqPreviewSection({
     <section className={cn(containerVariants({ variant, size }), className)}>
       {variant !== "minimal" && variant !== "brutalist" && (
         <>
-          <div aria-hidden="true" className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-[120px]" />
-          <div aria-hidden="true" className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-[140px]" />
+          <div
+            aria-hidden="true"
+            className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-3xl"
+          />
         </>
       )}
 
       <div className="container-custom mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[400px_1fr] gap-12 lg:gap-16 items-start">
-
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[360px_1fr] lg:gap-16 xl:grid-cols-[400px_1fr]">
           {/* LEFT COLUMN */}
           {!hideHeader && (
             <ScrollReveal className="sticky top-28 space-y-6">
               <div className="space-y-3">
-                <span className="text-primary text-xs font-bold tracking-[0.2em] uppercase block">
+                <span className="text-primary block text-xs font-bold tracking-[0.2em] uppercase">
                   <I18n>{eyebrow}</I18n>
                 </span>
-                <h2 className="text-foreground text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight">
+                <h2 className="text-foreground text-2xl leading-tight font-bold tracking-tight sm:text-3xl lg:text-4xl">
                   <I18n>{title}</I18n>
                 </h2>
-                <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed font-medium">
+                <p className="text-muted-foreground text-xs leading-relaxed font-medium sm:text-sm">
                   <I18n>{description}</I18n>
                 </p>
               </div>
 
-              <div className="bg-card/60 border border-border rounded-xl p-6 shadow-xs space-y-4">
+              <div className="bg-card/60 border-border space-y-4 rounded-xl border p-6 shadow-xs">
                 <div className="flex items-center gap-3">
-                  <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+                  <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                     <MessageSquare className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="text-foreground text-sm font-bold"><I18n>Still have questions?</I18n></h4>
-                    <p className="text-muted-foreground text-xs font-medium"><I18n>Can't find the answer you are looking for?</I18n></p>
+                    <h4 className="text-foreground text-sm font-bold">
+                      <I18n>Still have questions?</I18n>
+                    </h4>
+                    <p className="text-muted-foreground text-xs font-medium">
+                      <I18n>Can't find the answer you are looking for?</I18n>
+                    </p>
                   </div>
                 </div>
 
                 <Link
                   href="/contact"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold uppercase tracking-wider shadow-xs transition-all hover:-translate-y-0.5"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-bold tracking-wider uppercase shadow-xs transition-all hover:-translate-y-0.5"
                 >
                   <I18n>Talk to an Architect</I18n>
                   <ArrowUpRight className="h-4 w-4" />
@@ -242,7 +253,7 @@ export function FaqPreviewSection({
                 <div className="pt-2">
                   <Link
                     href={href}
-                    className="text-primary hover:text-primary/80 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider transition-colors"
+                    className="text-primary hover:text-primary/80 inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase transition-colors"
                   >
                     <I18n>{ctaLabel}</I18n>
                     <ArrowUpRight className="h-4 w-4" />
@@ -271,11 +282,16 @@ export function FaqPreviewSection({
                   >
                     <AccordionTrigger className={cn("group", faqTriggerVariants({ variant }))}>
                       <div className="flex min-w-0 flex-1 items-start gap-3.5 pr-4">
-                        <div className={cn(faqIconVariants({ variant }), isBrutalist && "group-data-[state=open]:rotate-45")}>
+                        <div
+                          className={cn(
+                            faqIconVariants({ variant }),
+                            isBrutalist && "group-data-[state=open]:rotate-45"
+                          )}
+                        >
                           {renderFaqIcon()}
                         </div>
 
-                        <span className="group-hover:text-primary group-data-[state=open]:text-primary block pt-2 text-left text-sm sm:text-base font-bold tracking-tight transition-colors duration-200">
+                        <span className="group-hover:text-primary group-data-[state=open]:text-primary block pt-2 text-left text-sm font-bold tracking-tight transition-colors duration-200 sm:text-base">
                           {faq.question}
                         </span>
                       </div>
@@ -284,7 +300,8 @@ export function FaqPreviewSection({
                         className={cn(
                           "text-muted-foreground/60 group-hover:text-foreground shrink-0 pt-2 transition-all duration-300 group-data-[state=open]:rotate-180",
                           isBrutalist && "hidden",
-                          variant === "gradient-glow" && "group-data-[state=open]:cubic-bezier(0.16, 1, 0.3, 1) group-data-[state=open]:duration-500"
+                          variant === "gradient-glow" &&
+                            "group-data-[state=open]:cubic-bezier(0.16, 1, 0.3, 1) group-data-[state=open]:duration-500"
                         )}
                       >
                         <ChevronDown className="h-4 w-4" />
@@ -305,11 +322,12 @@ export function FaqPreviewSection({
                 )}
               >
                 <HelpCircle className="text-muted-foreground/40 mx-auto mb-3 h-8 w-8 stroke-[1.5]" />
-                <p><I18n>{emptyLabel}</I18n></p>
+                <p>
+                  <I18n>{emptyLabel}</I18n>
+                </p>
               </div>
             )}
           </div>
-
         </div>
       </div>
     </section>

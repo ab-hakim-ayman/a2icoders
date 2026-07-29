@@ -36,10 +36,10 @@ function formatDate(value: Date | string | null | undefined, locale: string) {
   return Number.isNaN(date.getTime())
     ? null
     : new Intl.DateTimeFormat(locale, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }).format(date);
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      }).format(date);
 }
 
 function usePrefersReducedMotion() {
@@ -77,9 +77,12 @@ function getAchievementYear(achievement: Achievement, locale: string) {
 
 function getCardTransform(distance: number) {
   if (distance === 0) return "translate(-50%, -50%) scale(1)";
-  if (distance === -1) return `translate(calc(-50% - ${SIDE_CARD_DISTANCE}), -50%) scale(0.85) rotateY(15deg)`;
-  if (distance === 1) return `translate(calc(-50% + ${SIDE_CARD_DISTANCE}), -50%) scale(0.85) rotateY(-15deg)`;
-  if (distance === -2) return `translate(calc(-50% - ${OUTER_CARD_DISTANCE}), -50%) scale(0.7) rotateY(25deg)`;
+  if (distance === -1)
+    return `translate(calc(-50% - ${SIDE_CARD_DISTANCE}), -50%) scale(0.85) rotateY(15deg)`;
+  if (distance === 1)
+    return `translate(calc(-50% + ${SIDE_CARD_DISTANCE}), -50%) scale(0.85) rotateY(-15deg)`;
+  if (distance === -2)
+    return `translate(calc(-50% - ${OUTER_CARD_DISTANCE}), -50%) scale(0.7) rotateY(25deg)`;
   return `translate(calc(-50% + ${OUTER_CARD_DISTANCE}), -50%) scale(0.7) rotateY(-25deg)`;
 }
 
@@ -126,7 +129,7 @@ function AchievementCard({
   const cardVariantClasses = {
     classic: "bg-card border-border shadow-sm rounded-lg",
     glassmorphic: "bg-card/40 backdrop-blur-md border-border rounded-lg shadow-xs",
-    brutalist: "bg-card border-2 border-border-strong rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]",
+    brutalist: "bg-card border-2 border-border-strong rounded-none shadow-brutal",
     "gradient-glow": "bg-foreground text-background border-border rounded-lg shadow-md",
     minimal: "bg-background border-border rounded-lg shadow-none",
   };
@@ -148,7 +151,7 @@ function AchievementCard({
           className={cn(
             "text-primary relative z-20 flex h-14 w-14 items-center justify-center border shadow-xs",
             isBrutalist
-              ? "border-border-strong bg-warning rounded-none border-2 text-zinc-950"
+              ? "border-border-strong bg-warning text-foreground rounded-none border-2"
               : "border-border bg-card rounded-md"
           )}
         >
@@ -190,7 +193,12 @@ function AchievementCard({
         aria-label={`Show ${achievement.title}`}
       >
         <div className="flex items-center justify-between gap-3">
-          <span className={cn("text-xs font-black tracking-[0.2em] uppercase", isBrutalist ? "font-mono" : "text-muted-foreground")}>
+          <span
+            className={cn(
+              "text-xs font-black tracking-[0.2em] uppercase",
+              isBrutalist ? "font-mono" : "text-muted-foreground"
+            )}
+          >
             {year || ""}
           </span>
           <span
@@ -208,10 +216,20 @@ function AchievementCard({
         {visualArea}
 
         <div className="mt-4">
-          <h3 className={cn("text-foreground line-clamp-1 text-sm font-black tracking-tight", isBrutalist ? "font-mono" : "")}>
+          <h3
+            className={cn(
+              "text-foreground line-clamp-1 text-sm font-black tracking-tight",
+              isBrutalist ? "font-mono" : ""
+            )}
+          >
             {achievement.title}
           </h3>
-          <p className={cn("text-muted-foreground mt-0.5 truncate text-xs font-semibold", isBrutalist ? "font-mono" : "")}>
+          <p
+            className={cn(
+              "text-muted-foreground mt-0.5 truncate text-xs font-semibold",
+              isBrutalist ? "font-mono" : ""
+            )}
+          >
             {achievement.issuer}
           </p>
         </div>
@@ -222,7 +240,12 @@ function AchievementCard({
   return (
     <article className={cn(baseCardClassName, "p-4 sm:p-6")}>
       <div className="flex items-center justify-between gap-3">
-        <span className={cn("text-xs font-black tracking-[0.2em] uppercase", isBrutalist ? "font-mono text-foreground" : "text-primary")}>
+        <span
+          className={cn(
+            "text-xs font-black tracking-[0.2em] uppercase",
+            isBrutalist ? "text-foreground font-mono" : "text-primary"
+          )}
+        >
           {year || ""}
         </span>
 
@@ -232,8 +255,8 @@ function AchievementCard({
           className={cn(
             "h-8 w-8 cursor-pointer",
             isBrutalist
-              ? "border-border-strong bg-info rounded-none border-2 text-zinc-950 shadow-sm"
-              : "border-border rounded-full hover:bg-muted"
+              ? "border-border-strong bg-info text-foreground rounded-none border-2 shadow-sm"
+              : "border-border hover:bg-muted rounded-full"
           )}
           onClick={() => window.open(href, "_self")}
         >
@@ -245,12 +268,22 @@ function AchievementCard({
 
       <div className="mt-4 flex flex-1 flex-col justify-between">
         <div className="space-y-2">
-          <h3 className={cn("text-foreground text-base leading-snug font-black tracking-tight", isBrutalist ? "font-mono" : "")}>
+          <h3
+            className={cn(
+              "text-foreground text-base leading-snug font-black tracking-tight",
+              isBrutalist ? "font-mono" : ""
+            )}
+          >
             {achievement.title}
           </h3>
 
           {achievement.issuer || achievedOn ? (
-            <div className={cn("flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-bold", isBrutalist ? "text-foreground font-mono" : "text-muted-foreground")}>
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-bold",
+                isBrutalist ? "text-foreground font-mono" : "text-muted-foreground"
+              )}
+            >
               {achievement.issuer ? <span>{achievement.issuer}</span> : null}
               {achievedOn ? (
                 <span className="inline-flex items-center gap-1 opacity-80">
@@ -262,14 +295,24 @@ function AchievementCard({
           ) : null}
 
           {achievement.shortDesc ? (
-            <p className={cn("text-muted-foreground line-clamp-3 text-xs leading-relaxed font-medium", isBrutalist ? "font-mono" : "")}>
+            <p
+              className={cn(
+                "text-muted-foreground line-clamp-3 text-xs leading-relaxed font-medium",
+                isBrutalist ? "font-mono" : ""
+              )}
+            >
               {achievement.shortDesc}
             </p>
           ) : null}
         </div>
 
         <div className="border-border mt-4 flex items-center justify-between border-t pt-3">
-          <span className={cn("text-xs font-black tracking-widest uppercase select-none", isBrutalist ? "text-muted-foreground font-mono" : "text-muted-foreground/60")}>
+          <span
+            className={cn(
+              "text-xs font-black tracking-widest uppercase select-none",
+              isBrutalist ? "text-muted-foreground font-mono" : "text-muted-foreground/60"
+            )}
+          >
             <I18n>Certification</I18n>
           </span>
 
@@ -281,7 +324,7 @@ function AchievementCard({
             )}
           >
             <I18n>View details</I18n>
-            <ExternalLink className="h-3 w-3 text-primary" />
+            <ExternalLink className="text-primary h-3 w-3" />
           </Link>
         </div>
       </div>
@@ -302,7 +345,7 @@ function AchievementNavigation({
 }) {
   const isBrutalist = variant === "brutalist";
   return (
-    <div className="mt-8 flex items-center justify-center gap-4 relative z-50">
+    <div className="relative z-50 mt-8 flex items-center justify-center gap-4">
       <Button
         variant={isBrutalist ? "default" : "outline"}
         size="icon"
@@ -312,7 +355,7 @@ function AchievementNavigation({
           "h-10 w-10 cursor-pointer transition-all hover:-translate-y-0.5",
           isBrutalist
             ? "bg-card text-foreground hover:bg-muted border-border-strong rounded-none border-2 shadow-sm"
-            : "border-border bg-card rounded-full shadow-2xs hover:bg-muted"
+            : "border-border bg-card hover:bg-muted rounded-full shadow-2xs"
         )}
       >
         <ArrowLeft className="h-4 w-4" />
@@ -322,7 +365,7 @@ function AchievementNavigation({
         className={cn(
           "px-5 py-2 shadow-2xs backdrop-blur-xs select-none",
           isBrutalist
-            ? "border-border-strong bg-warning rounded-none border-2 font-mono text-zinc-950"
+            ? "border-border-strong bg-warning text-foreground rounded-none border-2 font-mono"
             : "border-border bg-card/80 rounded-full border"
         )}
       >
@@ -340,7 +383,7 @@ function AchievementNavigation({
           "h-10 w-10 cursor-pointer transition-all hover:-translate-y-0.5",
           isBrutalist
             ? "bg-card text-foreground hover:bg-muted border-border-strong rounded-none border-2 shadow-sm"
-            : "border-border bg-card rounded-full shadow-2xs hover:bg-muted"
+            : "border-border bg-card hover:bg-muted rounded-full shadow-2xs"
         )}
       >
         <ArrowRight className="h-4 w-4" />
@@ -462,7 +505,7 @@ function AchievementCarousel({
         <div className="from-background pointer-events-none absolute inset-y-0 left-0 z-45 w-12 bg-gradient-to-r to-transparent sm:w-24 md:w-32" />
         <div className="from-background pointer-events-none absolute inset-y-0 right-0 z-45 w-12 bg-gradient-to-l to-transparent sm:w-24 md:w-32" />
 
-        <div className="relative h-[440px] w-full sm:h-[470px] overflow-visible mx-auto">
+        <div className="relative mx-auto h-[440px] w-full overflow-visible sm:h-[470px]">
           {achievements.map((achievement, index) => {
             const distance = getRelativeDistance(index, activeIndex, total);
             const presentation = getCardPresentation(distance);
@@ -526,13 +569,15 @@ export function AchievementPreviewSection({
     classic: "bg-surface-elevated/40",
     glassmorphic: "bg-background/40 backdrop-blur-xs",
     brutalist: "bg-card border-b-4 border-border-strong",
-    "gradient-glow": "bg-foreground text-background shadow-[inset_0_20px_60px_rgba(var(--primary),0.03)]",
+    "gradient-glow": "bg-foreground text-background shadow-inset-top",
     minimal: "bg-background",
   };
 
   if (isLoading) {
     return (
-      <section className={cn("text-foreground relative py-16 sm:py-20 w-full", sectionBgStyles[variant])}>
+      <section
+        className={cn("text-foreground relative w-full py-16 sm:py-20", sectionBgStyles[variant])}
+      >
         <div className="container-custom mx-auto w-full px-4 sm:px-6">
           <div className="space-y-4">
             <Skeleton className="h-6 w-32 rounded-full" />
@@ -551,7 +596,7 @@ export function AchievementPreviewSection({
   return (
     <section
       className={cn(
-        "text-foreground relative w-full py-16 sm:py-20 overflow-hidden transition-colors duration-300",
+        "text-foreground relative w-full overflow-hidden py-16 transition-colors duration-300 sm:py-20",
         sectionBgStyles[variant]
       )}
     >

@@ -8,13 +8,13 @@ import { FeatureDetailsBanner } from "@/shared/components/FeatureDetailsBanner";
 import { GalleryCinemaViewer } from "@/features/gallery";
 import { Link } from "@/shared/i18n";
 import { Suspense } from "react";
-import { 
-  ArrowUpRight, 
-  Image as ImageIcon, 
-  Layers, 
-  CheckCircle2, 
-  Eye, 
-  Sparkles 
+import {
+  ArrowUpRight,
+  Image as ImageIcon,
+  Layers,
+  CheckCircle2,
+  Eye,
+  Sparkles,
 } from "lucide-react";
 import I18n from "@/shared/components/I18n";
 import { FaTwitter, FaLinkedin, FaFacebook } from "react-icons/fa";
@@ -100,7 +100,10 @@ export default async function GalleryDetailPage({ params }: PageProps) {
         backLabel="All Collections"
         eyebrow="Visual Portfolio"
         title={gallery.title}
-        description={gallery.shortDesc || `Curated media exhibits and visual documentation for ${gallery.title}.`}
+        description={
+          gallery.shortDesc ||
+          `Curated media exhibits and visual documentation for ${gallery.title}.`
+        }
         badges={[`${itemCount} Media Assets`, "Curated Archives"]}
         stats={[
           { label: "Assets", value: `${itemCount} Items` },
@@ -113,46 +116,62 @@ export default async function GalleryDetailPage({ params }: PageProps) {
       />
 
       {/* 🟢 2. At-A-Glance Asset Telemetry Strip */}
-      <section className="container-custom mx-auto mb-16 mt-8 px-4 sm:px-6">
+      <section className="container-custom mx-auto mt-8 mb-16 px-4 sm:px-6">
         <ScrollReveal delay={150}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-card/60 border border-border backdrop-blur-md rounded-xl p-6 shadow-xs">
+          <div className="bg-card/60 border-border grid grid-cols-2 gap-4 rounded-xl border p-6 shadow-xs backdrop-blur-md sm:grid-cols-4">
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <ImageIcon className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Total Assets</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate">{itemCount} <I18n>Files</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Total Assets</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">
+                  {itemCount} <I18n>Files</I18n>
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Layers className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Category</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate"><I18n>Media Showcase</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Category</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">
+                  <I18n>Media Showcase</I18n>
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-primary/10 text-primary p-2.5 rounded-lg">
+              <div className="bg-primary/10 text-primary rounded-lg p-2.5">
                 <Eye className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Presentation</I18n></p>
-                <p className="text-foreground text-xs font-bold truncate"><I18n>Interactive Cinema</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Presentation</I18n>
+                </p>
+                <p className="text-foreground truncate text-xs font-bold">
+                  <I18n>Interactive Cinema</I18n>
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="bg-emerald-500/10 text-emerald-500 p-2.5 rounded-lg">
+              <div className="bg-success/10 text-success rounded-lg p-2.5">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase"><I18n>Status</I18n></p>
-                <p className="text-foreground text-xs font-bold"><I18n>Verified Gallery</I18n></p>
+                <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+                  <I18n>Status</I18n>
+                </p>
+                <p className="text-foreground text-xs font-bold">
+                  <I18n>Verified Gallery</I18n>
+                </p>
               </div>
             </div>
           </div>
@@ -161,13 +180,12 @@ export default async function GalleryDetailPage({ params }: PageProps) {
 
       {/* 🟢 3. Main Reading & Editorial Content */}
       {Object.keys(json).length > 0 && (
-        <section className="container-custom px-4 sm:px-6 mb-20">
-          <div className="grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16 3xl:grid-cols-[260px_1fr]">
-
+        <section className="container-custom mb-20 px-4 sm:px-6">
+          <div className="3xl:grid-cols-[260px_1fr] grid items-start gap-12 lg:grid-cols-[240px_1fr] xl:gap-16">
             {/* Sticky Sidebar */}
-            <aside className="hidden lg:block sticky top-28 self-start space-y-10">
+            <aside className="sticky top-28 hidden space-y-10 self-start lg:block">
               {showToc && (
-                <div className="border-l-2 border-border pl-4">
+                <div className="border-border border-l-2 pl-4">
                   <p className="text-muted-foreground mb-4 text-xs font-black tracking-widest uppercase select-none">
                     <I18n>Contents</I18n>
                   </p>
@@ -175,7 +193,7 @@ export default async function GalleryDetailPage({ params }: PageProps) {
                 </div>
               )}
 
-              <div className="border-l-2 border-border pl-4">
+              <div className="border-border border-l-2 pl-4">
                 <p className="text-muted-foreground mb-4 text-xs font-black tracking-widest uppercase select-none">
                   <I18n>Share Collection</I18n>
                 </p>
@@ -184,27 +202,33 @@ export default async function GalleryDetailPage({ params }: PageProps) {
                     href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                    className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                   >
-                    <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaTwitter className="w-3.5 h-3.5" /></div>
+                    <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                      <FaTwitter className="h-3.5 w-3.5" />
+                    </div>
                     Twitter
                   </a>
                   <a
                     href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                    className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                   >
-                    <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaLinkedin className="w-3.5 h-3.5" /></div>
+                    <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                      <FaLinkedin className="h-3.5 w-3.5" />
+                    </div>
                     LinkedIn
                   </a>
                   <a
                     href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors text-xs font-semibold"
+                    className="text-muted-foreground hover:text-primary flex items-center gap-3 text-xs font-semibold transition-colors"
                   >
-                    <div className="bg-surface-elevated w-8 h-8 rounded-full flex items-center justify-center border border-border"><FaFacebook className="w-3.5 h-3.5" /></div>
+                    <div className="bg-surface-elevated border-border flex h-8 w-8 items-center justify-center rounded-full border">
+                      <FaFacebook className="h-3.5 w-3.5" />
+                    </div>
                     Facebook
                   </a>
                 </div>
@@ -214,7 +238,7 @@ export default async function GalleryDetailPage({ params }: PageProps) {
             {/* Reading Column */}
             <div className="w-full min-w-0">
               {showToc && (
-                <div className="mb-8 lg:hidden border-l-2 border-border pl-4">
+                <div className="border-border mb-8 border-l-2 pl-4 lg:hidden">
                   <p className="text-muted-foreground mb-3 text-xs font-black tracking-widest uppercase select-none">
                     <I18n>Contents</I18n>
                   </p>
@@ -222,19 +246,40 @@ export default async function GalleryDetailPage({ params }: PageProps) {
                 </div>
               )}
 
-              <div className="prose prose-base sm:prose-lg dark:prose-invert max-w-none font-medium prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-p:leading-relaxed prose-img:rounded-xl">
+              <div className="prose prose-base sm:prose-lg dark:prose-invert prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-p:leading-relaxed prose-img:rounded-xl max-w-none font-medium">
                 <ContentRenderer variant="gallery" content={json} />
               </div>
 
               {/* Mobile Share Bar */}
-              <div className="mt-8 pt-8 border-t border-border flex lg:hidden items-center justify-between">
+              <div className="border-border mt-8 flex items-center justify-between border-t pt-8 lg:hidden">
                 <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase select-none">
                   <I18n>Share Collection:</I18n>
                 </span>
                 <div className="flex items-center gap-2.5">
-                  <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaTwitter className="w-3.5 h-3.5" /></a>
-                  <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaLinkedin className="w-3.5 h-3.5" /></a>
-                  <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="bg-surface-elevated w-9 h-9 rounded-full flex items-center justify-center border border-border text-foreground hover:text-primary transition-all"><FaFacebook className="w-3.5 h-3.5" /></a>
+                  <a
+                    href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                  >
+                    <FaTwitter className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href={`https://www.linkedin.com/shareArticle?mini=true&url=${shareUrl}&title=${shareTitle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                  >
+                    <FaLinkedin className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-surface-elevated border-border text-foreground hover:text-primary flex h-9 w-9 items-center justify-center rounded-full border transition-all"
+                  >
+                    <FaFacebook className="h-3.5 w-3.5" />
+                  </a>
                 </div>
               </div>
             </div>
@@ -243,9 +288,13 @@ export default async function GalleryDetailPage({ params }: PageProps) {
       )}
 
       {/* 🟢 4. Cinema Viewer Component */}
-      <section className="container-custom mx-auto px-4 sm:px-6 mb-20">
+      <section className="container-custom mx-auto mb-20 px-4 sm:px-6">
         <ScrollReveal>
-          <Suspense fallback={<div className="h-64 w-full bg-card animate-pulse rounded-xl border border-border" />}>
+          <Suspense
+            fallback={
+              <div className="bg-card border-border h-64 w-full animate-pulse rounded-xl border" />
+            }
+          >
             <GalleryCinemaViewer
               items={items}
               coverImage={gallery.coverImage}
@@ -284,30 +333,31 @@ export default async function GalleryDetailPage({ params }: PageProps) {
       />
 
       {/* 🟢 9. High-Conversion Final CTA */}
-      <section className="container-custom px-4 sm:px-6 mt-16 text-center">
+      <section className="container-custom mt-16 px-4 text-center sm:px-6">
         <ScrollReveal>
-          <div className="bg-card border border-border shadow-xl rounded-2xl p-10 sm:p-14 relative overflow-hidden text-center">
+          <div className="bg-card border-border relative overflow-hidden rounded-2xl border p-10 text-center shadow-xl sm:p-14">
             <div className="bg-primary/5 pointer-events-none absolute -top-10 -right-10 h-64 w-64 rounded-full blur-3xl" />
-            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+            <div className="relative z-10 mx-auto max-w-2xl space-y-5">
+              <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-4xl">
                 <I18n>Bring Your Vision to Life</I18n>
               </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+              <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">
                 <I18n>
-                  Inspired by our work? Let&apos;s discuss how we can engineer the next software breakthrough or visual brand for your business.
+                  Inspired by our work? Let&apos;s discuss how we can engineer the next software
+                  breakthrough or visual brand for your business.
                 </I18n>
               </p>
-              <div className="pt-2 flex flex-wrap justify-center gap-4">
+              <div className="flex flex-wrap justify-center gap-4 pt-2">
                 <Link
                   href="/contact"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all hover:-translate-y-0.5"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold tracking-wider uppercase shadow-md transition-all hover:-translate-y-0.5"
                 >
                   <I18n>Start a Conversation</I18n>
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/galleries"
-                  className="bg-surface-elevated border border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg px-8 py-3 text-xs font-bold uppercase tracking-wider transition-all"
+                  className="bg-surface-elevated border-border hover:bg-card text-foreground inline-flex items-center gap-2 rounded-lg border px-8 py-3 text-xs font-bold tracking-wider uppercase transition-all"
                 >
                   <I18n>Explore More Galleries</I18n>
                 </Link>
@@ -316,7 +366,6 @@ export default async function GalleryDetailPage({ params }: PageProps) {
           </div>
         </ScrollReveal>
       </section>
-
     </article>
   );
 }

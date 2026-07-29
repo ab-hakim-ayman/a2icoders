@@ -28,12 +28,10 @@ const bannerVariants = cva(
     variants: {
       variant: {
         classic: "bg-background text-foreground py-14 sm:py-20 lg:py-24",
-        glassmorphic:
-          "bg-background/70 text-foreground backdrop-blur-xl py-14 sm:py-20 lg:py-24",
+        glassmorphic: "bg-background/70 text-foreground backdrop-blur-xl py-14 sm:py-20 lg:py-24",
         brutalist:
           "my-4 border-4 border-border-strong bg-card shadow-md text-foreground py-12 sm:py-16",
-        "gradient-glow":
-          "bg-background text-foreground py-16 sm:py-24 relative overflow-hidden",
+        "gradient-glow": "bg-background text-foreground py-16 sm:py-24 relative overflow-hidden",
         minimal: "bg-background py-10 sm:py-14 text-foreground",
       },
     },
@@ -106,12 +104,12 @@ export function FeatureBanner({
             priority={imagePriority}
             sizes="100vw"
             className={cn(
-              "object-cover transition-all duration-500 select-none opacity-20 dark:opacity-30",
-              isBrutalist && "contrast-125 grayscale opacity-100"
+              "object-cover opacity-20 transition-all duration-500 select-none dark:opacity-30",
+              isBrutalist && "opacity-100 contrast-125 grayscale"
             )}
             style={{ objectPosition: imagePosition }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
+          <div className="from-background/40 via-background/80 to-background absolute inset-0 bg-gradient-to-b" />
         </>
       )}
 
@@ -126,38 +124,36 @@ export function FeatureBanner({
             loop
             playsInline
             className={cn(
-              "absolute inset-0 h-full w-full object-cover select-none opacity-20 dark:opacity-30",
-              isBrutalist && "contrast-125 grayscale opacity-100"
+              "absolute inset-0 h-full w-full object-cover opacity-20 select-none dark:opacity-30",
+              isBrutalist && "opacity-100 contrast-125 grayscale"
             )}
             style={{ objectPosition: imagePosition }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
+          <div className="from-background/40 via-background/80 to-background absolute inset-0 bg-gradient-to-b" />
         </>
       )}
 
       {/* 🟢 3. Vercel Style Glow & Subtle Grid Background */}
       {(isGlow || variant === "classic") && !imageSrc && !videoSrc && (
-        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-primary/10 blur-[120px] rounded-full" />
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <div className="bg-primary/10 absolute top-0 left-1/2 h-56 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" />
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]" />
         </div>
       )}
 
       {/* 🟢 4. Main Hero Content Container */}
-      <div className="relative z-10 container-custom w-full">
+      <div className="container-custom relative z-10 w-full">
         <ScrollReveal className="w-full">
           <div
             className={cn(
               "flex w-full max-w-3xl flex-col gap-4",
-              isBrutalist || isGlass
-                ? "items-start text-left"
-                : "mx-auto items-center text-center"
+              isBrutalist || isGlass ? "items-start text-left" : "mx-auto items-center text-center"
             )}
           >
             {/* Eyebrow Label Pill */}
             <div
               className={cn(
-                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-widest uppercase select-none transition-all",
+                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-widest uppercase transition-all select-none",
                 isMinimal
                   ? "border-primary/20 bg-primary/10 text-primary"
                   : isBrutalist
@@ -178,22 +174,22 @@ export function FeatureBanner({
             {/* Main Headline */}
             <h1
               className={cn(
-                "text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] text-foreground",
+                "text-foreground text-2xl leading-[1.15] font-extrabold tracking-tight sm:text-4xl lg:text-5xl",
                 isGlow &&
-                "bg-gradient-to-b from-foreground via-foreground/90 to-foreground/60 bg-clip-text text-transparent",
-                isBrutalist && "font-mono uppercase text-3xl sm:text-4xl"
+                  "from-foreground via-foreground/90 to-foreground/60 bg-gradient-to-b bg-clip-text text-transparent",
+                isBrutalist && "font-mono text-3xl uppercase sm:text-4xl"
               )}
             >
               {title}
             </h1>
 
             {/* Lead Description */}
-            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
+            <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed sm:text-base">
               {description}
             </p>
 
             {supportingCopy && (
-              <p className="text-xs sm:text-sm text-muted-foreground/80 max-w-xl leading-relaxed">
+              <p className="text-muted-foreground/80 max-w-xl text-xs leading-relaxed sm:text-sm">
                 {supportingCopy}
               </p>
             )}
@@ -202,16 +198,16 @@ export function FeatureBanner({
             {stats.length > 0 && !isMinimal && (
               <div
                 className={cn(
-                  "flex flex-wrap gap-x-8 gap-y-3 pt-4 border-t border-border/60 mt-2 w-full max-w-xl",
+                  "border-border/60 mt-2 flex w-full max-w-xl flex-wrap gap-x-8 gap-y-3 border-t pt-4",
                   isBrutalist || isGlass ? "justify-start" : "justify-center"
                 )}
               >
                 {stats.slice(0, 4).map((stat) => (
                   <div key={`${stat.label}-${stat.value}`} className="flex flex-col">
-                    <span className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    <span className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
                       {stat.value}
                     </span>
-                    <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+                    <span className="text-muted-foreground text-[10px] font-bold tracking-widest uppercase">
                       {stat.label}
                     </span>
                   </div>
@@ -231,7 +227,7 @@ export function FeatureBanner({
                   <Badge
                     key={chip}
                     variant="outline"
-                    className="px-3 py-0.5 text-[11px] font-semibold rounded-full border-border/80 bg-muted/30 text-muted-foreground hover:text-foreground transition-all cursor-default"
+                    className="border-border/80 bg-muted/30 text-muted-foreground hover:text-foreground cursor-default rounded-full px-3 py-0.5 text-[11px] font-semibold transition-all"
                   >
                     #{chip}
                   </Badge>
@@ -254,10 +250,10 @@ export function FeatureBanner({
                       key={`${action.label}-${action.href}`}
                       onClick={() => handleNavigation(action.href)}
                       className={cn(
-                        "h-10 rounded-full px-5 text-xs font-semibold tracking-wide transition-all duration-200 hover:-translate-y-0.5 cursor-pointer",
+                        "h-10 cursor-pointer rounded-full px-5 text-xs font-semibold tracking-wide transition-all duration-200 hover:-translate-y-0.5",
                         isPrimary
                           ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs"
-                          : "border border-border/80 bg-background text-foreground hover:bg-muted/60"
+                          : "border-border/80 bg-background text-foreground hover:bg-muted/60 border"
                       )}
                     >
                       <span>{action.label}</span>

@@ -7,6 +7,7 @@ export const quoteTableColumns: ColumnConfig<QuoteRecord>[] = [
   {
     key: "title",
     header: "Quote",
+    sortable: true,
     render: (item) => (
       <Link
         href={`/admin/quotes/${item.id}`}
@@ -19,6 +20,7 @@ export const quoteTableColumns: ColumnConfig<QuoteRecord>[] = [
   {
     key: "author",
     header: "Author",
+    sortable: true,
     render: (item) => {
       const name = item.authorProfile?.fullName || item.authorName || "—";
       const designation = item.authorProfile?.designation || item.authorDesignation || "";
@@ -56,11 +58,13 @@ export const quoteTableColumns: ColumnConfig<QuoteRecord>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",

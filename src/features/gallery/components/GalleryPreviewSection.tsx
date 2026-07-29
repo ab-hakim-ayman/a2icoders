@@ -146,7 +146,7 @@ export function GalleryPreviewSection({
         {variant !== "minimal" && variant !== "brutalist" && (
           <div
             aria-hidden="true"
-            className="bg-primary/5 pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px]"
+            className="bg-primary/5 pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
           />
         )}
 

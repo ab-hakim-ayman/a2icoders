@@ -31,7 +31,9 @@ export function SkillCard({
   const config: CardConfig<Skill> = {
     href: `/skills/${skill.id}`,
     titleKey: "title",
-    imageKey: "icon",
+    iconKey: "icon",
+    isIcon: true,
+    iconAlignment: "center",
     actionLabel: "View details",
   };
 

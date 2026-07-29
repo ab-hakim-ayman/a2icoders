@@ -18,8 +18,7 @@ const sectionVariants = cva(
       variant: {
         classic: "bg-background border-border shadow-xs",
         glassmorphic: "bg-background/60 backdrop-blur-md border-border shadow-xs",
-        brutalist:
-          "bg-background border-3 border-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] rounded-none",
+        brutalist: "bg-background border-3 border-foreground shadow-brutal rounded-none",
         "gradient-glow":
           "bg-background border-border shadow-brand relative after:absolute after:bottom-0 after:left-1/4 after:w-1/2 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-primary/30 after:to-transparent",
         minimal: "bg-transparent border-0 shadow-none p-0",

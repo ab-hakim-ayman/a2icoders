@@ -7,6 +7,7 @@ export const teamTableColumns: ColumnConfig<Team>[] = [
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "slug",
@@ -45,6 +46,7 @@ export const teamTableColumns: ColumnConfig<Team>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -55,11 +57,13 @@ export const teamTableColumns: ColumnConfig<Team>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedAt",
     header: "Updated At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "createdBy",

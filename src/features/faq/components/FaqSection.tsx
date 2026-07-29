@@ -89,9 +89,9 @@ const faqIconVariants = cva(
           "rounded-xl border border-primary/10 bg-primary/5 text-primary group-hover/row:scale-105",
         glassmorphic:
           "rounded-full bg-info/10 border border-info/20 text-info group-hover/row:scale-105",
-        brutalist: "rounded-none border-2 border-border-strong bg-warning text-zinc-950",
+        brutalist: "rounded-none border-2 border-border-strong bg-warning text-foreground",
         "gradient-glow":
-          "rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_15px_rgba(99,102,241,0.15)] text-primary group-hover/row:scale-105",
+          "rounded-xl bg-primary/10 border border-primary/20 shadow-glow text-primary group-hover/row:scale-105",
         minimal: "bg-transparent p-0 border-0 text-muted-foreground group-hover/row:text-primary",
       },
     },
@@ -192,11 +192,11 @@ export function FaqSection({
         <>
           <div
             aria-hidden="true"
-            className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-[120px]"
+            className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-[140px]"
+            className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-3xl"
           />
         </>
       )}

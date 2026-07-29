@@ -25,6 +25,10 @@ export function BlogCard({
 }: BlogCardProps) {
   if (hide || !blog) return null;
 
+  const uniqueCategories = Array.from(
+    new Map(blog.categories?.map((c) => [c.slug, c])).values()
+  );
+
   const config: CardConfig<Blog> = {
     href: `/blogs/${blog.slug}`,
     titleKey: "title",
@@ -49,11 +53,11 @@ export function BlogCard({
         ]
         : []),
     ],
-    getBadges: (b) =>
-      b.categories?.slice(0, 2).map((c) => ({
+    getBadges: () =>
+      uniqueCategories.slice(0, 2).map((c) => ({
         label: c.title,
         href: `/categories/${c.slug}`,
-      })) || [],
+      })),
   };
 
   return (

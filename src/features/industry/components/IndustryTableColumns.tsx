@@ -7,6 +7,7 @@ export const industryTableColumns: ColumnConfig<Industry>[] = [
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "slug",
@@ -67,6 +68,7 @@ export const industryTableColumns: ColumnConfig<Industry>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -77,5 +79,6 @@ export const industryTableColumns: ColumnConfig<Industry>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
 ];

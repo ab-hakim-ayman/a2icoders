@@ -7,6 +7,7 @@ export const eventTableColumns: ColumnConfig<Event>[] = [
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "slug",
@@ -27,11 +28,13 @@ export const eventTableColumns: ColumnConfig<Event>[] = [
     key: "startsAt",
     header: "Starts",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "endsAt",
     header: "Ends",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "location",
@@ -86,6 +89,7 @@ export const eventTableColumns: ColumnConfig<Event>[] = [
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",
@@ -96,5 +100,6 @@ export const eventTableColumns: ColumnConfig<Event>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
 ];

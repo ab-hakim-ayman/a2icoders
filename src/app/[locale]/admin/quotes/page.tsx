@@ -1,15 +1,15 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
-import { useDeleteQuote, useQuotes } from "@/features/quote";
-import { quoteTableColumns } from "@/features/quote";
-import { useQuoteStore } from "@/features/quote";
+import Link from "next/link";
+import { Plus, Quote, Trash2 } from "lucide-react";
+
+import { useDeleteQuote, useQuotes, useQuoteStore, quoteTableColumns } from "@/features/quote";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
 import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
-import { Link, useRouter } from "@/shared/i18n";
-import { Plus, Quote } from "lucide-react";
-import { useCallback } from "react";
+import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 
@@ -27,24 +27,18 @@ export default function AdminQuotesPage() {
 
   const deleteQuote = useDeleteQuote();
 
-  const quotes = data?.data?.data ?? [];
-  const pagination = data?.data?.pagination;
-
-  const handleDelete = useCallback(
-    async (item: { id: string }) => {
-      if (!confirm("Permanently delete this quote?")) return;
-      await deleteQuote.mutateAsync(item.id);
-    },
-    [deleteQuote]
-  );
-
-  if (isLoading) {
-    return <StateScreen state="loading" title="Loading quotes" compact />;
-  }
+  const handleDelete = async (id: string) => {
+    if (confirm("Permanently delete this quote?")) {
+      await deleteQuote.mutateAsync(id);
+    }
+  };
 
   if (error) {
     return <StateScreen state="error" title="Unable to load quotes" compact />;
   }
+
+  const quotes = data?.data?.data ?? [];
+  const pagination = data?.data?.pagination;
 
   const filters: DataTableFilterConfig[] = [
     {
@@ -56,13 +50,31 @@ export default function AdminQuotesPage() {
         { label: "Archived", value: "ARCHIVED" },
       ],
     },
+    {
+      key: "type",
+      placeholder: "Type",
+      options: [
+        { label: "Leadership", value: "LEADERSHIP" },
+        { label: "Founder Message", value: "FOUNDER_MESSAGE" },
+        { label: "Vision", value: "VISION" },
+        { label: "Culture", value: "CULTURE" },
+        { label: "General", value: "GENERAL" },
+      ],
+    },
+    {
+      key: "isFeatured",
+      placeholder: "Featured",
+      options: [
+        { label: "Featured", value: "true" },
+        { label: "Not Featured", value: "false" },
+      ],
+    },
   ];
 
   return (
     <div className="ui-reveal-up w-full space-y-6 select-none">
       <AdminPageBanner
         icon={Quote}
-        eyebrow={<I18n>Leadership</I18n>}
         title={<I18n>Quotes</I18n>}
         description={
           <I18n>
@@ -70,15 +82,15 @@ export default function AdminQuotesPage() {
           </I18n>
         }
         actions={
-          <Link
-            href="/admin/quotes/create"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 ui-card-hover inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-sm"
-          >
-            <Plus className="h-4 w-4" />
-            <I18n>Create New</I18n>
+          <Link href={`/${locale}/admin/quotes/create`}>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/10 ui-card-hover h-11 rounded-xl px-5 font-semibold shadow-md">
+              <Plus className="mr-2 h-4 w-4" />
+              <I18n>Create New</I18n>
+            </Button>
           </Link>
         }
       />
+
       <DataTableEngine
         columns={quoteTableColumns}
         data={quotes}
@@ -89,9 +101,21 @@ export default function AdminQuotesPage() {
         pageCount={pagination?.totalPages || 1}
         currentPage={page}
         onPageChange={setPage}
-        onView={(item) => router.push(`/admin/quotes/${item.id}`)}
+        onView={(item) => router.push(`/${locale}/admin/quotes/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/quotes/${item.id}/edit`)}
-        onDelete={(item) => handleDelete(item)}
+        onDelete={(item) => handleDelete(item.id)}
+        bulkActions={[
+          {
+            label: "Delete Selected",
+            variant: "destructive",
+            icon: <Trash2 className="h-3.5 w-3.5" />,
+            onClick: async (selected) => {
+              if (confirm(`Delete ${selected.length} selected quotes?`)) {
+                await Promise.all(selected.map((item) => deleteQuote.mutateAsync(item.id)));
+              }
+            },
+          },
+        ]}
       />
     </div>
   );

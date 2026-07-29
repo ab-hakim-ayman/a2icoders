@@ -8,6 +8,7 @@ export const careerTableColumns: ColumnConfig<Career>[] = [
     key: "title",
     header: "Title",
     type: "text",
+    sortable: true,
   },
   {
     key: "slug",
@@ -60,6 +61,7 @@ export const careerTableColumns: ColumnConfig<Career>[] = [
     key: "publishedAt",
     header: "Published",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "createdBy",
@@ -82,6 +84,7 @@ export const careerTableColumns: ColumnConfig<Career>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "updatedBy",

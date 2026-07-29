@@ -71,7 +71,7 @@ function PartnerLogoCard({ partner }: { partner: Partner }) {
   const [imageFailed, setImageFailed] = useState(false);
 
   const content = (
-    <div className="group border-border bg-card/50 shadow-3xs hover:border-primary/40 hover:bg-card flex h-[100px] w-36 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-none sm:rounded-lg border px-3 py-4 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-2xs sm:w-40">
+    <div className="group border-border bg-card/50 shadow-3xs hover:border-primary/40 hover:bg-card flex h-[100px] w-36 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-none border px-3 py-4 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-2xs sm:w-40 sm:rounded-lg">
       <div className="relative flex h-10 w-full items-center justify-center">
         {partner.logo && !imageFailed ? (
           <Image
@@ -104,7 +104,7 @@ function PartnerLogoCard({ partner }: { partner: Partner }) {
       href={website}
       target="_blank"
       rel="noreferrer"
-      className="focus-visible:ring-primary/20 mx-auto inline-flex rounded-none sm:rounded-lg outline-hidden focus-visible:ring-2"
+      className="focus-visible:ring-primary/20 mx-auto inline-flex rounded-none outline-hidden focus-visible:ring-2 sm:rounded-lg"
     >
       {content}
     </a>
@@ -130,9 +130,11 @@ export function PartnerPreviewSection({
   // 🎯 বাইর থেকে items পাস করা থাকলে API ফেচ স্কিপ হবে
   const shouldFetch = !initialItems;
 
-  const { data, isLoading: isApiLoading, error } = usePublishedPartners(
-    shouldFetch ? { limit: requestedLimit } : undefined
-  );
+  const {
+    data,
+    isLoading: isApiLoading,
+    error,
+  } = usePublishedPartners(shouldFetch ? { limit: requestedLimit } : undefined);
 
   const partners = useMemo<Partner[]>(() => {
     if (initialItems) {
@@ -142,9 +144,7 @@ export function PartnerPreviewSection({
     }
 
     const rawList = (data?.data || (Array.isArray(data) ? data : [])) as Partner[];
-    return [...rawList]
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .slice(0, requestedLimit);
+    return [...rawList].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, requestedLimit);
   }, [initialItems, data, requestedLimit]);
 
   const isLoading = shouldFetch && isApiLoading;
@@ -156,7 +156,7 @@ export function PartnerPreviewSection({
           {!hideHeader && (
             <div className="flex flex-col items-center justify-center space-y-3">
               <Skeleton className="h-5 w-28 self-center rounded" />
-              <Skeleton className="h-11 max-w-2xl w-full self-center rounded" />
+              <Skeleton className="h-11 w-full max-w-2xl self-center rounded" />
             </div>
           )}
           <div className="mt-10 flex w-full justify-center gap-3 overflow-hidden py-1">
@@ -182,11 +182,11 @@ export function PartnerPreviewSection({
       <div className={containerVariants({ size })}>
         <div
           aria-hidden="true"
-          className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-[120px]"
+          className="bg-primary/5 pointer-events-none absolute top-12 -left-28 h-64 w-64 rounded-full blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-[140px]"
+          className="bg-primary/5 pointer-events-none absolute -right-28 bottom-0 h-72 w-72 rounded-full blur-3xl"
         />
 
         {!hideHeader && (
@@ -212,10 +212,7 @@ export function PartnerPreviewSection({
               className="w-full justify-center [--duration:40s] [--gap:0.75rem]"
             >
               {partners.map((partner, index) => (
-                <PartnerLogoCard 
-                  key={partner.id ? String(partner.id) : index} 
-                  partner={partner} 
-                />
+                <PartnerLogoCard key={partner.id ? String(partner.id) : index} partner={partner} />
               ))}
             </Marquee>
           </div>

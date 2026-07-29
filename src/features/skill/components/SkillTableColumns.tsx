@@ -7,6 +7,7 @@ export const skillTableColumns: ColumnConfig<Skill>[] = [
     key: "title",
     header: "Name",
     type: "text",
+    sortable: true,
   },
   {
     key: "shortDesc",
@@ -45,11 +46,13 @@ export const skillTableColumns: ColumnConfig<Skill>[] = [
     key: "createdAt",
     header: "Created At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "publishedAt",
     header: "Published At",
     type: "datetime",
+    sortable: true,
   },
   {
     key: "archivedAt",

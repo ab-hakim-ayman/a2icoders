@@ -5,7 +5,6 @@ export { StateScreen } from "./StateScreen";
 export { FloatingScrollButton } from "./FloatingScrollButton";
 export { FeatureBanner } from "./FeatureBanner";
 export { Footer } from "./Footer";
-export { Loader } from "./Loader";
 export { Header } from "./Header";
 export { AdminSidebar } from "./AdminSidebar";
 export { AdminHeader } from "./AdminHeader";

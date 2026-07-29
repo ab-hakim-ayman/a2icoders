@@ -9,14 +9,14 @@ export default function LocaleNotFound() {
   const locale = useLocale();
 
   return (
-    <main className="bg-background text-foreground border-border/20 relative isolate mt-4 flex min-h-[80vh] w-full flex-col items-center justify-center overflow-hidden rounded-none sm:rounded-xl border px-4 text-center">
+    <main className="bg-background text-foreground border-border/20 relative isolate mt-4 flex min-h-[80vh] w-full flex-col items-center justify-center overflow-hidden rounded-none border px-4 text-center sm:rounded-xl">
       <div
         aria-hidden="true"
-        className="bg-primary/5 pointer-events-none absolute top-1/4 -left-40 h-96 w-96 rounded-full blur-[130px]"
+        className="bg-primary/5 pointer-events-none absolute top-1/4 -left-40 h-96 w-96 rounded-full blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="bg-primary/5 pointer-events-none absolute -right-40 bottom-1/4 h-96 w-96 rounded-full blur-[130px]"
+        className="bg-primary/5 pointer-events-none absolute -right-40 bottom-1/4 h-96 w-96 rounded-full blur-3xl"
       />
 
       <div
@@ -25,7 +25,7 @@ export default function LocaleNotFound() {
       />
 
       <div className="relative z-10 flex max-w-xl flex-col items-center gap-6">
-        <div className="border-border bg-background shadow-3xs text-primary flex h-12 w-12 items-center justify-center rounded-none sm:rounded-xl border">
+        <div className="border-border bg-background shadow-3xs text-primary flex h-12 w-12 items-center justify-center rounded-none border sm:rounded-xl">
           <Compass className="h-5 w-5 stroke-[1.8]" />
         </div>
 

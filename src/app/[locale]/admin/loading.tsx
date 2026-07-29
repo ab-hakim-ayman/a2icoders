@@ -1,14 +1,14 @@
 import { memo } from "react";
-import { Loader } from "@/shared/components";
+import { StateScreen } from "@/shared/components/StateScreen";
 
 function AdminLoadingComponent() {
   return (
-    <Loader
-      mode="fullscreen"
-      size="lg"
-      message="Loading admin workspace..."
-
-      className="min-h-[calc(100vh-140px)] w-full bg-transparent antialiased"
+    <StateScreen
+      state="loading"
+      variant="glassmorphic"
+      title="Loading admin workspace..."
+      description="Verifying operational credentials and fetching workspace data."
+      className="min-h-[calc(100vh-140px)] w-full bg-transparent"
     />
   );
 }

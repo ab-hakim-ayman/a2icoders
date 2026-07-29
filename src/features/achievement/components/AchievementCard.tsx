@@ -34,7 +34,9 @@ export function AchievementCard({
     href: `/achievements/${achievement.id}`,
     titleKey: "title",
     descriptionKey: "shortDesc",
-    imageKey: "heroImage",
+    iconKey: "icon",
+    isIcon: true,
+    iconAlignment: "center",
     actionLabel: "View details",
     getMetaItems: (a) => [
       {
@@ -43,15 +45,15 @@ export function AchievementCard({
       },
       ...(a.achievedAt
         ? [
-            {
-              icon: <CalendarDays className="h-3.5 w-3.5" />,
-              text: new Date(a.achievedAt).toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              }),
-            },
-          ]
+          {
+            icon: <CalendarDays className="h-3.5 w-3.5" />,
+            text: new Date(a.achievedAt).toLocaleDateString(undefined, {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            }),
+          },
+        ]
         : []),
     ],
     getBadges: (a) => (a.issuer ? [{ label: a.issuer, variant: "emerald" as const }] : []),
