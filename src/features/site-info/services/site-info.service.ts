@@ -3,21 +3,22 @@ import { cache } from "react";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
 import { AppError } from "@/core/server/http/errors";
 import { syncMediaAttachments  } from "@/features/media/utils/media-attachment-sync";
+import { enrichEntitiesWithAltText } from "@/features/media/utils/enrich-entities";
 import { Prisma } from "@prisma/client";
 import { siteInfoRepository } from "../repositories/site-info.repository";
 import { CreateSiteInfoPayload, SiteInfoQueryValidated, UpdateSiteInfoPayload } from "../types/site-info.types";
 
 export const siteInfoService = {
-  async getAll(params: SiteInfoQueryValidated) {
-    return siteInfoRepository.findAll(params);
-  },
   async getCurrent() {
-    return siteInfoRepository.findCurrent();
-  },
-  async getById(id: string) {
-    const siteInfo = await siteInfoRepository.findById(id);
-    if (!siteInfo) throw AppError.notFound("Site info not found");
-    return siteInfo;
+    const siteInfo = await siteInfoRepository.findCurrent();
+    if (!siteInfo) return null;
+    const enriched = await enrichEntitiesWithAltText("site-info", [siteInfo], {
+      logo: "logo",
+      darkLogo: "darkLogo",
+      favicon: "favicon",
+      ogImage: "ogImage",
+    });
+    return enriched[0];
   },
   async create(data: CreateSiteInfoPayload, actorId?: string | null) {
     const { logoAlt, darkLogoAlt, faviconAlt, ogImageAlt, ...payloadFields } = data;
@@ -120,13 +121,6 @@ export const siteInfoService = {
       return this.update(existing.id, data, actorId);
     }
     return this.create(data, actorId);
-  },
-  async delete(id: string) {
-    const existing = await siteInfoRepository.findById(id);
-    if (!existing) throw AppError.notFound("Site info not found");
-    await siteInfoRepository.delete(id);
-    await bumpPublicCacheVersion("site-info");
-    return { deleted: true };
   },
 };
 export const getCachedCurrentSiteInfo = cache(async () => {

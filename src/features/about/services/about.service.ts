@@ -5,18 +5,26 @@ import { aboutRepository } from "../repositories/about.repository";
 import { AppError } from "@/core/server/http/errors";
 import { bumpPublicCacheVersion } from "@/core/server/cache";
 import { syncMediaAttachments } from "@/features/media/utils/media-attachment-sync";
+import { enrichEntitiesWithAltText } from "@/features/media/utils/enrich-entities";
 import { CreateAboutPayload, UpdateAboutPayload, AboutQueryValidated } from "../types/about.types";
 
 export const aboutService = {
-  async getAll(params: AboutQueryValidated) {
-    const result = await aboutRepository.findAll(params);
-    return result;
+  async getCurrent() {
+    const about = await aboutRepository.findByKey("main");
+    if (!about) return null;
+    const [enriched] = await enrichEntitiesWithAltText("about", [about], {
+      heroImage: "heroImage",
+      ogImage: "ogImage",
+    });
+    return enriched;
   },
 
-  async getById(id: string) {
-    const about = await aboutRepository.findById(id);
-    if (!about) throw AppError.notFound("About section not found");
-    return about;
+  async save(data: CreateAboutPayload, actorId?: string | null) {
+    const existing = await aboutRepository.findByKey("main");
+    if (existing) {
+      return this.update(existing.id, data, actorId);
+    }
+    return this.create({ ...data, key: "main" }, actorId);
   },
 
   async getPublished(key: string = "main") {
@@ -141,14 +149,6 @@ export const aboutService = {
       actorId
     );
 
-    await bumpPublicCacheVersion("abouts");
-    return result;
-  },
-
-  async delete(id: string, actorId?: string | null) {
-    const existing = await aboutRepository.findById(id);
-    if (!existing) throw AppError.notFound("About section not found");
-    const result = await aboutRepository.hardDelete(id);
     await bumpPublicCacheVersion("abouts");
     return result;
   },

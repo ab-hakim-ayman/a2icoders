@@ -2,7 +2,6 @@
 export * from './api/site-info.api';
 export * from './components/SiteInfoCard';
 export * from './components/SiteInfoForm';
-export * from './components/SiteInfoPanel';
 export * from './components/SiteInfoPreviewSection';
 export * from './components/SiteInfoSection';
 export * from './components/SiteInfoTableColumns';

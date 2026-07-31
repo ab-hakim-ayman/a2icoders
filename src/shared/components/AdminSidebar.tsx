@@ -70,7 +70,7 @@ const sidebarGroups: SidebarGroupType[] = [
   {
     label: "Company",
     items: [
-      { name: "About Us", href: "/admin/abouts", icon: Info },
+      { name: "About Us", href: "/admin/about", icon: Info },
       { name: "Teams", href: "/admin/teams", icon: Users },
       { name: "Team Members", href: "/admin/team-members", icon: Contact },
       { name: "Contact Us", href: "/admin/contacts", icon: Mail },
@@ -95,7 +95,7 @@ const sidebarGroups: SidebarGroupType[] = [
     items: [
       { name: "Blogs", href: "/admin/blogs", icon: FileText },
       { name: "Categories", href: "/admin/categories", icon: FolderOpen },
-      { name: "Media Settings", href: "/admin/media", icon: ImageIcon },
+      { name: "Media", href: "/admin/media", icon: ImageIcon },
       { name: "Galleries", href: "/admin/galleries", icon: ImageIcon },
       { name: "Events", href: "/admin/events", icon: Calendar },
       { name: "Newsletters", href: "/admin/newsletters", icon: Mail },
@@ -121,7 +121,7 @@ const sidebarGroups: SidebarGroupType[] = [
   {
     label: "System",
     items: [
-      { name: "Site Infos", href: "/admin/site-info", icon: Settings },
+      { name: "Site Info", href: "/admin/site-info", icon: Settings },
       { name: "Heroes", href: "/admin/heroes", icon: Globe },
     ],
   },

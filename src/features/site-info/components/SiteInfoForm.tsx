@@ -33,10 +33,10 @@ export function SiteInfoForm({
       {
         title: "Logos & Branding Assets",
         fields: [
-          { name: "logo", label: "Logo", type: "media", mediaFolder: "site-info/logo", gridSpan: 6 },
-          { name: "darkLogo", label: "Dark Logo", type: "media", mediaFolder: "site-info/logo-dark", gridSpan: 6 },
-          { name: "favicon", label: "Favicon", type: "media", mediaFolder: "site-info/favicon", gridSpan: 6 },
-          { name: "ogImage", label: "OG Image", type: "media", mediaFolder: "site-info/og", gridSpan: 6 },
+          { name: "logo", label: "Logo", type: "media", mediaFolder: "site-info/logo", altTextField: "logoAlt" as any, gridSpan: 6 },
+          { name: "darkLogo", label: "Dark Logo", type: "media", mediaFolder: "site-info/logo-dark", altTextField: "darkLogoAlt" as any, gridSpan: 6 },
+          { name: "favicon", label: "Favicon", type: "media", mediaFolder: "site-info/favicon", altTextField: "faviconAlt" as any, gridSpan: 6 },
+          { name: "ogImage", label: "OG Image", type: "media", mediaFolder: "site-info/og", altTextField: "ogImageAlt" as any, gridSpan: 6 },
         ],
       },
       {
@@ -65,7 +65,6 @@ export function SiteInfoForm({
           { name: "seoTitle", label: "SEO Title", type: "text", gridSpan: 6 },
           { name: "businessType", label: "Business Type", type: "text", gridSpan: 6 },
           { name: "seoDescription", label: "SEO Description", type: "textarea", gridSpan: 12 },
-          // 👉 Prisma মডেলে থাকা `seoKeywords` (String[]) ফিল্ডটি এখানে যুক্ত করা হলো (tags টাইপ দিয়ে)
           { name: "seoKeywords", label: "SEO Keywords", type: "tags", placeholder: "e.g. software, web dev, nextjs", gridSpan: 12 },
         ],
       },
@@ -84,16 +83,21 @@ export function SiteInfoForm({
   };
 
   const formattedDefaults = useMemo(() => {
-    if (!initialData) return undefined;
+    if (!initialData) return { key: "main" };
     return {
       ...initialData,
+      key: initialData.key || "main", // 👉 ডিফল্ট ভ্যালুতে key যুক্ত করা হলো
       tagline: initialData.tagline || "",
       shortDesc: initialData.shortDesc || "",
       siteUrl: initialData.siteUrl || "",
       logo: initialData.logo || null,
+      logoAlt: initialData.logoAlt || "",
       darkLogo: initialData.darkLogo || null,
+      darkLogoAlt: initialData.darkLogoAlt || "",
       favicon: initialData.favicon || null,
+      faviconAlt: initialData.faviconAlt || "",
       ogImage: initialData.ogImage || null,
+      ogImageAlt: initialData.ogImageAlt || "",
       email: initialData.email || "",
       phone: initialData.phone || "",
       address: initialData.address || "",
@@ -106,7 +110,7 @@ export function SiteInfoForm({
       facebook: initialData.facebook || "",
       seoTitle: initialData.seoTitle || "",
       seoDescription: initialData.seoDescription || "",
-      seoKeywords: initialData.seoKeywords || [], // সঠিকভাবে Array ফরম্যাটে হ্যান্ডেল করা হলো
+      seoKeywords: initialData.seoKeywords || [],
       primaryColor: initialData.primaryColor || "",
       secondaryColor: initialData.secondaryColor || "",
       businessType: initialData.businessType || "",
