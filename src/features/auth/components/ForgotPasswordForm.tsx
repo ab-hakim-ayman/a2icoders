@@ -2,29 +2,45 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Mail, Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
-import I18n from "@/shared/components/I18n";
+import { CheckCircle2, ArrowLeft } from "lucide-react";
 import { useLocale } from "next-intl";
+
+import { FormEngine } from "@/shared/components/forms/FormEngine";
+import I18n from "@/shared/components/I18n";
 import { useForgotPassword } from "../hooks/useAuth";
+// 👉 আপনার এক্সিস্টিং স্কিমা ফাইল থেকে ইমপোর্ট করা হলো
+import { ForgotPasswordSchema, ForgotPasswordSchemaType } from "@/features/auth/schemas/auth.schema";
 
 export function ForgotPasswordForm() {
   const locale = useLocale();
   const forgotPassword = useForgotPassword();
-  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError(null);
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      setError("Email is required");
-      return;
-    }
+  // FormEngine কনফিগারেশন
+  const formConfig = {
+    sections: [
+      {
+        fields: [
+          {
+            name: "email" as const,
+            label: "Email Address",
+            type: "text" as const,
+            placeholder: "name@company.com",
+          },
+        ],
+      },
+    ],
+  };
 
+  const defaultValues: ForgotPasswordSchemaType = {
+    email: "",
+  };
+
+  const handleFormSubmit = async (values: ForgotPasswordSchemaType) => {
+    setError(null);
     try {
-      await forgotPassword.mutateAsync({ email: trimmedEmail });
+      await forgotPassword.mutateAsync({ email: values.email.trim() });
       setSuccess(true);
     } catch (err: any) {
       setError(err?.message || "Failed to send reset link");
@@ -39,9 +55,7 @@ export function ForgotPasswordForm() {
         </div>
         <div className="space-y-1.5">
           <p className="text-muted-foreground text-sm leading-relaxed font-medium">
-            <>
-              <I18n>Check your inbox</I18n>
-            </>
+            <I18n>Check your inbox</I18n>
           </p>
         </div>
         <Link
@@ -50,9 +64,7 @@ export function ForgotPasswordForm() {
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>
-            <>
-              <I18n>Back to login</I18n>
-            </>
+            <I18n>Back to login</I18n>
           </span>
         </Link>
       </div>
@@ -61,49 +73,30 @@ export function ForgotPasswordForm() {
 
   return (
     <div className="w-full space-y-6 p-1 sm:p-2">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="email"
-            className="text-muted-foreground/80 text-xs font-bold tracking-wider uppercase"
-          >
-            <>
-              <I18n>Email Address</I18n>
-            </>
-          </label>
-          <div className="relative">
-            <Mail className="text-muted-foreground/60 absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="border-border bg-muted/40 text-foreground placeholder:text-muted-foreground/60 shadow-3xs hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-xl border py-3 pr-4 pl-10 text-sm transition-all focus:ring-4 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
-              autoComplete="email"
-              placeholder="name@company.com"
-            />
-          </div>
+      <div className="space-y-1 text-left">
+        <h1 className="text-foreground text-sm font-bold tracking-tight">
+          <I18n>Forgot password?</I18n>
+        </h1>
+        <p className="text-muted-foreground text-xs">
+          <I18n>Enter your email to receive a password reset link.</I18n>
+        </p>
+      </div>
+
+      {error && (
+        <div className="border-destructive/20 bg-destructive/5 text-destructive rounded-xl border px-4 py-3 text-xs font-semibold">
+          {error}
         </div>
+      )}
 
-        {}
-        {error && (
-          <div className="border-destructive/20 bg-destructive/5 text-destructive rounded-none sm:rounded-xl border px-4 py-3 text-xs font-semibold">
-            {error}
-          </div>
-        )}
-
-        {}
-        <button
-          type="submit"
-          disabled={forgotPassword.isPending}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold shadow-2xs transition-all disabled:pointer-events-none disabled:opacity-50"
-        >
-          {forgotPassword.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          <span>{forgotPassword.isPending ? "Sending Reset Link..." : "Send Reset Link"}</span>
-        </button>
-      </form>
+      <FormEngine
+        schema={ForgotPasswordSchema}
+        config={formConfig}
+        defaultValues={defaultValues}
+        onSubmit={handleFormSubmit}
+        isSubmitting={forgotPassword.isPending}
+        submitText="Send Reset Link"
+        cancelText={null}
+      />
     </div>
   );
 }

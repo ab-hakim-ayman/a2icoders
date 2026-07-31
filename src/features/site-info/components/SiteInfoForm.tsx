@@ -26,16 +26,17 @@ export function SiteInfoForm({
           { name: "siteTitle", label: "Site Title", type: "text", required: true, gridSpan: 6 },
           { name: "companyTitle", label: "Company Title", type: "text", required: true, gridSpan: 6 },
           { name: "tagline", label: "Tagline", type: "text", gridSpan: 12 },
-          { name: "shortDesc", label: "Short Desc", type: "textarea", gridSpan: 12 },
+          { name: "shortDesc", label: "Short Description", type: "textarea", gridSpan: 12 },
+          { name: "siteUrl", label: "Site URL", type: "text", gridSpan: 12 },
         ],
       },
       {
         title: "Logos & Branding Assets",
         fields: [
-          { name: "logo", label: "Logo", type: "media", mediaFolder: "site-info/logo", altTextField: "logoAlt" as any, gridSpan: 6 },
-          { name: "darkLogo", label: "Dark Logo", type: "media", mediaFolder: "site-info/logo-dark", altTextField: "darkLogoAlt" as any, gridSpan: 6 },
-          { name: "favicon", label: "Favicon", type: "media", mediaFolder: "site-info/favicon", altTextField: "faviconAlt" as any, gridSpan: 6 },
-          { name: "ogImage", label: "Og Image", type: "media", mediaFolder: "site-info/og", altTextField: "ogImageAlt" as any, gridSpan: 6 },
+          { name: "logo", label: "Logo", type: "media", mediaFolder: "site-info/logo", gridSpan: 6 },
+          { name: "darkLogo", label: "Dark Logo", type: "media", mediaFolder: "site-info/logo-dark", gridSpan: 6 },
+          { name: "favicon", label: "Favicon", type: "media", mediaFolder: "site-info/favicon", gridSpan: 6 },
+          { name: "ogImage", label: "OG Image", type: "media", mediaFolder: "site-info/og", gridSpan: 6 },
         ],
       },
       {
@@ -43,18 +44,17 @@ export function SiteInfoForm({
         fields: [
           { name: "email", label: "Email", type: "text", placeholder: "email@example.com", gridSpan: 6 },
           { name: "phone", label: "Phone", type: "text", gridSpan: 6 },
-          { name: "siteUrl", label: "Site Url", type: "text", gridSpan: 6 },
-          { name: "officeHours", label: "Office Hours", type: "text", gridSpan: 6 },
+          { name: "officeHours", label: "Office Hours", type: "text", gridSpan: 12 },
           { name: "address", label: "Address", type: "textarea", gridSpan: 12 },
-          { name: "mapEmbedUrl", label: "Map Embed Url", type: "text", gridSpan: 12 },
+          { name: "mapEmbedUrl", label: "Map Embed URL", type: "text", gridSpan: 12 },
         ],
       },
       {
         title: "Social Links",
         fields: [
-          { name: "linkedin", label: "Linkedin", type: "text", gridSpan: 6 },
-          { name: "github", label: "Github", type: "text", gridSpan: 6 },
-          { name: "youtube", label: "Youtube", type: "text", gridSpan: 6 },
+          { name: "linkedin", label: "LinkedIn", type: "text", gridSpan: 6 },
+          { name: "github", label: "GitHub", type: "text", gridSpan: 6 },
+          { name: "youtube", label: "YouTube", type: "text", gridSpan: 6 },
           { name: "behance", label: "Behance", type: "text", gridSpan: 6 },
           { name: "facebook", label: "Facebook", type: "text", gridSpan: 12 },
         ],
@@ -62,9 +62,11 @@ export function SiteInfoForm({
       {
         title: "SEO Metadata",
         fields: [
-          { name: "seoTitle", label: "Seo Title", type: "text", gridSpan: 6 },
+          { name: "seoTitle", label: "SEO Title", type: "text", gridSpan: 6 },
           { name: "businessType", label: "Business Type", type: "text", gridSpan: 6 },
-          { name: "seoDescription", label: "Seo Description", type: "textarea", gridSpan: 12 },
+          { name: "seoDescription", label: "SEO Description", type: "textarea", gridSpan: 12 },
+          // 👉 Prisma মডেলে থাকা `seoKeywords` (String[]) ফিল্ডটি এখানে যুক্ত করা হলো (tags টাইপ দিয়ে)
+          { name: "seoKeywords", label: "SEO Keywords", type: "tags", placeholder: "e.g. software, web dev, nextjs", gridSpan: 12 },
         ],
       },
       {
@@ -74,8 +76,8 @@ export function SiteInfoForm({
           { name: "secondaryColor", label: "Secondary Color", type: "text", placeholder: "rgb(37 99 235)", gridSpan: 6 },
           { name: "foundedYear", label: "Founded Year", type: "number", gridSpan: 6 },
           { name: "copyrightText", label: "Copyright Text", type: "text", gridSpan: 6 },
-          { name: "privacyPolicyUrl", label: "Privacy Policy Url", type: "text", gridSpan: 6 },
-          { name: "termsUrl", label: "Terms Url", type: "text", gridSpan: 6 },
+          { name: "privacyPolicyUrl", label: "Privacy Policy URL", type: "text", gridSpan: 6 },
+          { name: "termsUrl", label: "Terms URL", type: "text", gridSpan: 6 },
         ],
       },
     ],
@@ -104,6 +106,7 @@ export function SiteInfoForm({
       facebook: initialData.facebook || "",
       seoTitle: initialData.seoTitle || "",
       seoDescription: initialData.seoDescription || "",
+      seoKeywords: initialData.seoKeywords || [], // সঠিকভাবে Array ফরম্যাটে হ্যান্ডেল করা হলো
       primaryColor: initialData.primaryColor || "",
       secondaryColor: initialData.secondaryColor || "",
       businessType: initialData.businessType || "",
