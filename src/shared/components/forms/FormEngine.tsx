@@ -8,7 +8,10 @@ import {
   useWatch,
   FieldValues,
   DefaultValues,
+  UseFormSetValue,
+  Path,
 } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Loader2, X } from "lucide-react";
 
@@ -29,7 +32,8 @@ import {
 import { Select, MultiSelect } from "@/shared/components";
 import { MediaUploader } from "@/components/media/MediaUploader";
 import { ContentEditorDynamic as ContentEditor } from "@/components/content/ContentEditorDynamic";
-import { FieldSchemaConfig, FormEngineProps } from "./form-engine.types";
+import { FieldSchemaConfig, FormEngineProps, SlugAutoInputProps } from "./form-engine.types";
+import { cn } from "@/lib/utils";
 
 export function FormEngine<TFieldValues extends FieldValues>({
   schema,
@@ -66,7 +70,6 @@ export function FormEngine<TFieldValues extends FieldValues>({
     }
   }, [defaultValues, reset]);
 
-  // Handle form submission error trigger for modal
   const onError = () => {
     if (Object.keys(errors).length > 0) {
       setShowErrorModal(true);
@@ -80,11 +83,20 @@ export function FormEngine<TFieldValues extends FieldValues>({
     const sectionTitleClean = (sectionTitle || "").trim().toLowerCase();
     const isDuplicateLabel = fieldLabelClean === sectionTitleClean || fieldLabelClean === "p*";
 
+    // 👉 Tailwind CSS সেফ গ্রিড স্প্যান ম্যাপ (যাতে gridSpan 6 বা 12 পারফেক্টলি কাজ করে)
+    const gridSpanClasses: Record<number, string> = {
+      4: "md:col-span-4",
+      6: "md:col-span-6",
+      8: "md:col-span-8",
+      12: "md:col-span-12",
+    };
+
+    const spanClass = field.gridSpan ? gridSpanClasses[field.gridSpan] || "md:col-span-12" : "md:col-span-12";
+
     return (
       <div
         key={field.name as string}
-        className={`col-span-12 ${field.gridSpan ? `md:col-span-${field.gridSpan}` : "md:col-span-12"
-          } space-y-1.5`}
+        className={cn("col-span-12 space-y-1.5", spanClass)}
       >
         {field.type !== "switch" && field.label && !isDuplicateLabel && (
           <label className="text-foreground/80 block text-[11px] font-bold tracking-widest uppercase">
@@ -352,7 +364,7 @@ export function FormEngine<TFieldValues extends FieldValues>({
           </DialogContent>
         </Dialog>
 
-        {/* 🟢 Floating Bottom Bar (Full width on mobile, max-w-2xl and centered on xl+ screens) */}
+        {/* 🟢 Floating Bottom Bar */}
         <div className="border-border/80 bg-card/80 sticky bottom-4 z-20 mx-auto flex w-full max-w-2xl flex-col items-center justify-between gap-3 rounded-2xl border p-3 shadow-xl backdrop-blur-md sm:flex-row">
           <div className="flex w-full items-center justify-start gap-2 px-1 sm:w-auto">
             <span
@@ -415,28 +427,49 @@ export function FormEngine<TFieldValues extends FieldValues>({
   );
 }
 
-function SlugAutoInput({ field, controllerField, control, setValue }: any) {
+function SlugAutoInput<TFieldValues extends FieldValues>({
+  field,
+  controllerField,
+  control,
+  setValue,
+}: SlugAutoInputProps<TFieldValues>) {
+  const [isManuallyEdited, setIsManuallyEdited] = useState(false);
+  const sourceFieldName = "title" as Path<TFieldValues>;
+
   const sourceValue = useWatch({
     control,
-    name: field.sourceField || "title",
+    name: sourceFieldName,
   });
 
   useEffect(() => {
-    if (sourceValue && !controllerField.value) {
+    if (typeof sourceValue === "string" && !isManuallyEdited) {
       const generatedSlug = sourceValue
         .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^\w\s-]/g, "")
+        .trim()
         .replace(/\s+/g, "-")
         .replace(/--+/g, "-")
-        .trim();
-      setValue(field.name, generatedSlug, { shouldValidate: true });
+        .replace(/^-+|-+$/g, "");
+
+      if (controllerField.value !== generatedSlug) {
+        setValue(field.name, generatedSlug as Parameters<UseFormSetValue<TFieldValues>>[1], {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      }
     }
-  }, [sourceValue, field.name, setValue, controllerField.value]);
+  }, [sourceValue, isManuallyEdited, field.name, setValue, controllerField.value]);
 
   return (
     <Input
       {...controllerField}
       value={controllerField.value ?? ""}
+      onChange={(e) => {
+        setIsManuallyEdited(true);
+        controllerField.onChange(e);
+      }}
       className="bg-background/60 border-border/80 focus-visible:ring-primary/20 h-9 rounded-xl font-mono text-xs transition-all focus-visible:ring-2"
     />
   );

@@ -6,6 +6,8 @@ import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
 import { CreateEventSchema } from "../schemas/event.schema";
 import { Event, CreateEventPayload } from "../types/event.types";
 import { useFaqs } from "@/features/faq";
+import { EventFormat, Status } from "@/shared/types/enums";
+import { createSelectOptions } from "@/shared/utils";
 
 interface EventFormProps {
   initialData?: Event;
@@ -53,11 +55,7 @@ export function EventForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status)
           },
           {
             name: "format",
@@ -65,11 +63,7 @@ export function EventForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Offline", value: "OFFLINE" },
-              { label: "Online", value: "ONLINE" },
-              { label: "Hybrid", value: "HYBRID" },
-            ],
+            options: createSelectOptions(EventFormat)
           },
           { name: "startsAt", label: "Starts At", type: "datetime-local" as any, required: true, gridSpan: 6 },
           { name: "endsAt", label: "Ends At", type: "datetime-local" as any, gridSpan: 6 },

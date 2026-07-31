@@ -1,53 +1,34 @@
-"use client";
-
+import React from "react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
+import { cn } from "@/lib/utils";
 
-export interface TechnologyCardProps extends React.HTMLAttributes<HTMLElement> {
+interface TechnologyCardProps {
   technology: {
     title: string;
     logo?: string | null;
   };
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function TechnologyCard({
-  technology,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: TechnologyCardProps) {
-  if (hide || !technology) return null;
-
-  const config: CardConfig<{ title: string; logo?: string | null }> = {
-    href: `/technologies/${technology.title}`,
-    titleKey: "title",
-    logoKey: "logo",
-    isLogo: true,
-    logoAlignment: "start",
-    actionLabel: "View details",
-  };
-
+export function TechnologyCard({ technology, className, size = "md", layout }: TechnologyCardProps) {
   return (
     <CardEngine
       data={technology}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        titleKey: "title",
+        logoKey: "logo",
+        href: (item) => `/technologies/${item.title}`,
+        actionLabel: "View details",
+      }}
     />
   );
 }

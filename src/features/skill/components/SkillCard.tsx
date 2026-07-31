@@ -1,51 +1,35 @@
-"use client";
-
+import React from "react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Skill } from "../types/skill.types";
+import { cn } from "@/lib/utils";
 
-export interface SkillCardProps extends React.HTMLAttributes<HTMLElement> {
-  skill: Skill;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface SkillCardProps {
+  skill: {
+    id: string;
+    title: string;
+    icon?: string | null;
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function SkillCard({
-  skill,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: SkillCardProps) {
-  if (hide || !skill) return null;
-
-  const config: CardConfig<Skill> = {
-    href: `/skills/${skill.id}`,
-    titleKey: "title",
-    iconKey: "icon",
-    isIcon: true,
-    iconAlignment: "center",
-    actionLabel: "View details",
-  };
-
+export function SkillCard({ skill, className, size = "md", layout }: SkillCardProps) {
   return (
     <CardEngine
       data={skill}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        titleKey: "title",
+        iconKey: "icon",
+        href: (item) => `/skills/${item.id}`,
+        actionLabel: "View details",
+      }}
     />
   );
 }

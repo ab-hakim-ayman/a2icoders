@@ -1,64 +1,56 @@
-"use client";
-
+import React from "react";
 import { Briefcase, Layers } from "lucide-react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Industry } from "../types/industry.types";
+import { cn } from "@/lib/utils";
 
-export interface IndustryCardProps extends React.HTMLAttributes<HTMLElement> {
-  industry: Industry;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface IndustryCardProps {
+  industry: {
+    id: string;
+    title: string;
+    slug: string;
+    shortDesc?: string | null;
+    cardImage?: string | null;
+    _count?: {
+      services: number;
+      projects: number;
+    } | null;
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function IndustryCard({
-  industry,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: IndustryCardProps) {
-  if (hide || !industry) return null;
-
-  const config: CardConfig<Industry> = {
-    href: `/industries/${industry.slug}`,
-    titleKey: "title",
-    descriptionKey: "shortDesc",
-    imageKey: "cardImage",
-    actionLabel: "Explore",
-    getMetaItems: (i) =>
-      i._count
-        ? [
-            {
-              icon: <Layers className="h-3.5 w-3.5" />,
-              text: `${i._count.services} services`,
-            },
-            {
-              icon: <Briefcase className="h-3.5 w-3.5" />,
-              text: `${i._count.projects} projects`,
-            },
-          ]
-        : [],
-  };
-
+export function IndustryCard({ industry, className, size = "md", layout }: IndustryCardProps) {
   return (
     <CardEngine
       data={industry}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        titleKey: "title",
+        descriptionKey: "shortDesc",
+        imageKey: "cardImage",
+        href: (item) => `/industries/${item.slug}`,
+        actionLabel: "Explore",
+        getMetaItems: (item) =>
+          item._count
+            ? [
+                {
+                  icon: <Layers className="h-3.5 w-3.5" />,
+                  text: `${item._count.services} services`,
+                },
+                {
+                  icon: <Briefcase className="h-3.5 w-3.5" />,
+                  text: `${item._count.projects} projects`,
+                },
+              ]
+            : [],
+      }}
     />
   );
 }

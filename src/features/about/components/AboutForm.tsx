@@ -5,6 +5,8 @@ import { FormEngine } from "@/shared/components/forms/FormEngine";
 import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
 import { CreateAboutSchema } from "../schemas/about.schema";
 import { About, CreateAboutPayload } from "../types/about.types";
+import { createSelectOptions } from "@/shared/utils";
+import { Status } from "@/shared/types/enums";
 
 interface AboutFormProps {
   initialData?: About;
@@ -30,11 +32,7 @@ export function AboutForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status)
           },
           { name: "shortDesc", label: "Short Desc", type: "textarea", gridSpan: 12 },
           {

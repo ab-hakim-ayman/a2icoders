@@ -135,12 +135,6 @@ export function AdminHeader() {
                                 <span className="text-muted-foreground text-[11px]">{initials}</span>
                             )}
                         </div>
-                        <ChevronDown
-                            className={cn(
-                                "h-3 w-3 text-muted-foreground/80 transition-transform duration-200 hidden sm:block",
-                                isProfileOpen && "rotate-180"
-                            )}
-                        />
                     </button>
 
                     {/* Floating Profile Menu Box */}

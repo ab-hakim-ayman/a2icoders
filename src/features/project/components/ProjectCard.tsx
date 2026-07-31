@@ -1,73 +1,64 @@
-"use client";
-
+import React from "react";
 import { Briefcase, Star } from "lucide-react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Project } from "../types/project.types";
+import { cn } from "@/lib/utils";
 
-export interface ProjectCardProps extends React.HTMLAttributes<HTMLElement> {
-  project: Project;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface ProjectCardProps {
+  project: {
+    id: string;
+    title: string;
+    slug: string;
+    shortDesc?: string | null;
+    cardImage?: string | null;
+    isFeatured: boolean;
+    client?: { title: string } | null;
+    technologies?: { title: string }[];
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function ProjectCard({
-  project,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: ProjectCardProps) {
-  if (hide || !project) return null;
-
-  const config: CardConfig<Project> = {
-    href: `/projects/${project.slug}`,
-    titleKey: "title",
-    descriptionKey: "shortDesc",
-    imageKey: "cardImage",
-    actionLabel: "View details",
-    getMetaItems: (p) => [
-      ...(p.client?.title
-        ? [
-            {
-              icon: <Briefcase className="h-3.5 w-3.5" />,
-              text: p.client.title,
-            },
-          ]
-        : []),
-      ...(p.isFeatured
-        ? [
-            {
-              icon: <Star className="fill-warning text-warning h-3.5 w-3.5" />,
-              text: "Featured",
-            },
-          ]
-        : []),
-    ],
-    getBadges: (p) =>
-      p.technologies?.slice(0, 4).map((t) => ({
-        label: t.title,
-      })) || [],
-  };
-
+export function ProjectCard({ project, className, size = "md", layout }: ProjectCardProps) {
   return (
     <CardEngine
       data={project}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        href: (item) => `/projects/${item.slug}`,
+        titleKey: "title",
+        descriptionKey: "shortDesc",
+        imageKey: "cardImage",
+        actionLabel: "View details",
+        getMetaItems: (item) => [
+          ...(item.client?.title
+            ? [
+                {
+                  icon: <Briefcase className="h-3.5 w-3.5" />,
+                  text: item.client.title,
+                },
+              ]
+            : []),
+          ...(item.isFeatured
+            ? [
+                {
+                  icon: <Star className="fill-warning text-warning h-3.5 w-3.5" />,
+                  text: "Featured",
+                },
+              ]
+            : []),
+        ],
+        getBadges: (item) =>
+          item.technologies?.slice(0, 4).map((t) => ({
+            label: t.title,
+          })) || [],
+      }}
     />
   );
 }

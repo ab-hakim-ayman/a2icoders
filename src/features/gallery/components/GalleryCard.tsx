@@ -1,60 +1,49 @@
-"use client";
-
+import React from "react";
 import { Layers3 } from "lucide-react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Gallery } from "../types/gallery.types";
+import { cn } from "@/lib/utils";
 
-export interface GalleryCardProps extends React.HTMLAttributes<HTMLElement> {
-  gallery: Gallery;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface GalleryCardProps {
+  gallery: {
+    id: string;
+    title: string;
+    slug: string;
+    shortDesc?: string | null;
+    coverImage?: string | null;
+    items?: { id: string }[];
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function GalleryCard({
-  gallery,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: GalleryCardProps) {
-  if (hide || !gallery) return null;
-
-  const config: CardConfig<Gallery> = {
-    href: `/galleries/${gallery.slug}`,
-    titleKey: "title",
-    descriptionKey: "shortDesc",
-    imageKey: "coverImage",
-    actionLabel: "View Collection",
-    getMetaItems: (g) =>
-      g.items && g.items.length > 0
-        ? [
-            {
-              icon: <Layers3 className="h-3.5 w-3.5" />,
-              text: `${g.items.length} Assets`,
-            },
-          ]
-        : [],
-  };
-
+export function GalleryCard({ gallery, className, size = "md", layout }: GalleryCardProps) {
   return (
     <CardEngine
       data={gallery}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        titleKey: "title",
+        descriptionKey: "shortDesc",
+        imageKey: "coverImage",
+        href: (item) => `/galleries/${item.slug}`,
+        actionLabel: "View Collection",
+        getMetaItems: (item) =>
+          item.items && item.items.length > 0
+            ? [
+                {
+                  icon: <Layers3 className="h-3.5 w-3.5" />,
+                  text: `${item.items.length} Assets`,
+                },
+              ]
+            : [],
+      }}
     />
   );
 }

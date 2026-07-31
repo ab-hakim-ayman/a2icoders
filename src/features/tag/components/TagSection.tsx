@@ -13,6 +13,7 @@ export function TagSection() {
       data={data}
       isLoading={isLoading}
       error={error}
+      searchKey="title"
       searchPlaceholder="Search tags..."
       renderCard={(item) => <TagCard tag={item} className="h-full w-full" />}
     />

@@ -10,6 +10,8 @@ import { useTags } from "@/features/tag";
 import { useProjects } from "@/features/project";
 import { useTestimonials } from "@/features/testimonial";
 import { SelectOption } from "@/shared/components/Select";
+import { createSelectOptions } from "@/shared/utils";
+import { Status } from "@/shared/types/enums";
 
 interface CaseStudyFormProps {
   initialData?: CaseStudy;
@@ -72,11 +74,7 @@ export function CaseStudyForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status),
           },
           { name: "projectId", label: "Project", type: "select", required: true, options: projectOptions, gridSpan: 6 },
           { name: "testimonialIds" as any, label: "Testimonials", type: "multiselect", options: testimonialOptions, gridSpan: 6 },

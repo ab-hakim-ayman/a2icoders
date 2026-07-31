@@ -1,60 +1,48 @@
-"use client";
-
+import React from "react";
 import { FileText } from "lucide-react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Tag } from "../types/tag.types";
+import { cn } from "@/lib/utils";
 
-export interface TagCardProps extends React.HTMLAttributes<HTMLElement> {
-  tag: Tag;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface TagCardProps {
+  tag: {
+    id: string;
+    title: string;
+    slug: string;
+    shortDesc?: string | null;
+    blogs?: { id: string }[];
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function TagCard({
-  tag,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: TagCardProps) {
-  if (hide || !tag) return null;
-
-  const config: CardConfig<Tag> = {
-    href: `/tags/${tag.slug}`,
-    getTitle: (t) => `#${t.title}`,
-    titleKey: "title",
-    descriptionKey: "shortDesc",
-    actionLabel: "Browse",
-    getMetaItems: (t) =>
-      t.blogs && t.blogs.length > 0
-        ? [
-            {
-              icon: <FileText className="h-3.5 w-3.5" />,
-              text: `${t.blogs.length} blogs`,
-            },
-          ]
-        : [],
-  };
-
+export function TagCard({ tag, className, size = "md", layout }: TagCardProps) {
   return (
     <CardEngine
       data={tag}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        href: (item) => `/tags/${item.slug}`,
+        getTitle: (item) => `#${item.title}`,
+        titleKey: "title",
+        descriptionKey: "shortDesc",
+        actionLabel: "Browse",
+        getMetaItems: (item) =>
+          item.blogs && item.blogs.length > 0
+            ? [
+                {
+                  icon: <FileText className="h-3.5 w-3.5" />,
+                  text: `${item.blogs.length} blogs`,
+                },
+              ]
+            : [],
+      }}
     />
   );
 }

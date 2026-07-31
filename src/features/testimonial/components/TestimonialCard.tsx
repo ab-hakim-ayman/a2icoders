@@ -1,68 +1,57 @@
-"use client";
-
+import React from "react";
 import { Star } from "lucide-react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Testimonial } from "../types/testimonial.types";
+import { cn } from "@/lib/utils";
 
-export interface TestimonialCardProps extends React.HTMLAttributes<HTMLElement> {
-  testimonial: Testimonial;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface TestimonialCardProps {
+  testimonial: {
+    id: string;
+    message: string;
+    rating: number;
+    authorName?: string | null;
+    authorPosition?: string | null;
+    authorImage?: string | null;
+    isFeatured: boolean;
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function TestimonialCard({
-  testimonial,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: TestimonialCardProps) {
-  if (hide || !testimonial) return null;
-
-  const config: CardConfig<Testimonial> = {
-    href: `/testimonials/${testimonial.id}`,
-    titleKey: "authorName",
-    getDescription: (t) => `"${t.message}"`,
-    imageKey: "authorImage",
-    actionLabel: "Details",
-    getMetaItems: (t) => [
-      ...(t.authorPosition
-        ? [
-            {
-              icon: <Star className="h-3.5 w-3.5" />,
-              text: t.authorPosition,
-            },
-          ]
-        : []),
-    ],
-    getBadges: (t) => [
-      {
-        label: `${t.rating}/5`,
-        variant: "amber" as const,
-      },
-      ...(t.isFeatured ? [{ label: "Featured", variant: "emerald" as const }] : []),
-    ],
-  };
-
+export function TestimonialCard({ testimonial, className, size = "md", layout }: TestimonialCardProps) {
   return (
     <CardEngine
       data={testimonial}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        titleKey: "authorName",
+        getDescription: (item) => `"${item.message}"`,
+        imageKey: "authorImage",
+        href: (item) => `/testimonials/${item.id}`,
+        actionLabel: "Details",
+        getMetaItems: (item) => [
+          ...(item.authorPosition
+            ? [
+                {
+                  icon: <Star className="h-3.5 w-3.5" />,
+                  text: item.authorPosition,
+                },
+              ]
+            : []),
+        ],
+        getBadges: (item) => [
+          {
+            label: `${item.rating}/5`,
+          },
+          ...(item.isFeatured ? [{ label: "Featured" }] : []),
+        ],
+      }}
     />
   );
 }

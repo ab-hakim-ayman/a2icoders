@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -9,7 +9,6 @@ import {
   SortingState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
@@ -49,13 +48,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
+import { Select } from "@/shared/components/Select";
 import { DataTableEngineProps } from "./data-table-engine.types";
 
 export function DataTableEngine<TData extends Record<string, any>>({
@@ -74,19 +68,26 @@ export function DataTableEngine<TData extends Record<string, any>>({
   isLoading = false,
   headerActions,
   enableExport = true,
-}: DataTableEngineProps<TData>) {
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [rowSelection, setRowSelection] = useState({});
-  const [searchValue, setSearchValue] = useState("");
-  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+  // 👉 সার্ভার-সাইড কন্ট্রোলের জন্য প্রপসগুলো রিসিভ করা হলো
+  searchValue = "",
+  onSearchChange,
+  filterValues = {},
+  onFilterChange,
+}: DataTableEngineProps<TData> & {
+  searchValue?: string;
+  onSearchChange?: (val: string) => void;
+  filterValues?: Record<string, string>;
+  onFilterChange?: (vals: Record<string, string>) => void;
+}) {
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [rowSelection, setRowSelection] = React.useState({});
 
-  // Check if any filter or search is active
   const hasActiveFilters = searchValue.trim() !== "" || Object.keys(filterValues).length > 0;
 
   const handleResetFilters = () => {
-    setSearchValue("");
-    setFilterValues({});
+    if (onSearchChange) onSearchChange("");
+    if (onFilterChange) onFilterChange({});
   };
 
   const getNestedValue = (obj: any, path: string) => {
@@ -213,7 +214,6 @@ export function DataTableEngine<TData extends Record<string, any>>({
                 <span className="text-muted-foreground/40">—</span>
               );
 
-            // 🎯 Smart Relational Dropdown Menu Integration
             case "relation": {
               const relItems = Array.isArray(val) ? val : val ? [val] : [];
               if (relItems.length === 0) {
@@ -357,28 +357,8 @@ export function DataTableEngine<TData extends Record<string, any>>({
     return cols;
   }, [columnConfigs, onView, onEdit, onDelete]);
 
-  const filteredData = useMemo(() => {
-    return data.filter((item) => {
-      if (searchKey && searchValue.trim() !== "") {
-        const itemVal = String(getNestedValue(item, searchKey) || "").toLowerCase();
-        if (!itemVal.includes(searchValue.toLowerCase().trim())) {
-          return false;
-        }
-      }
-
-      for (const [key, filterVal] of Object.entries(filterValues)) {
-        if (filterVal) {
-          const itemVal = String(getNestedValue(item, key) || "");
-          if (itemVal !== filterVal) return false;
-        }
-      }
-
-      return true;
-    });
-  }, [data, searchKey, searchValue, filterValues]);
-
   const table = useReactTable({
-    data: filteredData,
+    data: data, // সরাসরি ব্যাকএন্ড ডেটা পাস করা হলো
     columns: tableColumns,
     state: {
       sorting,
@@ -391,16 +371,15 @@ export function DataTableEngine<TData extends Record<string, any>>({
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
 
   const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original);
 
   const handleExportCSV = () => {
-    if (!filteredData.length) return;
+    if (!data.length) return;
     const headers = columnConfigs.map((c) => c.header).join(",");
-    const rows = filteredData.map((row) =>
+    const rows = data.map((row) =>
       columnConfigs.map((c) => `"${getNestedValue(row, c.key) ?? ""}"`).join(",")
     );
     const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].join("\n");
@@ -424,54 +403,40 @@ export function DataTableEngine<TData extends Record<string, any>>({
               <Input
                 placeholder={searchPlaceholder}
                 value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                className="bg-background/60 border-border/80 focus-visible:ring-primary/25 h-10 rounded-xl pl-9 text-xs backdrop-blur-md transition-all focus-visible:ring-2"
+                onChange={(e) => {
+                  if (onSearchChange) onSearchChange(e.target.value);
+                }}
+                className="bg-background/60 border-border/80 focus-visible:ring-primary/25 h-10 rounded-full pl-9 text-xs backdrop-blur-md transition-all focus-visible:ring-2"
               />
             </div>
           )}
 
           {filters.map((filter) => {
-            const selectedOpt = filter.options.find((opt) => opt.value === filterValues[filter.key]);
+            const allOption = { label: `All ${filter.placeholder}`, value: "All" };
+            const mergedOptions = [allOption, ...filter.options];
 
             return (
               <div key={filter.key} className="w-36">
                 <Select
+                  options={mergedOptions}
                   value={filterValues[filter.key] || "All"}
-                  onValueChange={(val) =>
-                    setFilterValues((prev) => {
-                      const next = { ...prev };
+                  onValueChange={(val) => {
+                    if (onFilterChange) {
+                      const next = { ...filterValues };
                       if (val === "All" || !val) {
                         delete next[filter.key];
                       } else {
                         next[filter.key] = val;
                       }
-                      return next;
-                    })
-                  }
-                >
-                  <SelectTrigger className="bg-background/60 border-border/80 h-8 rounded-xl text-xs backdrop-blur-md">
-                    <span>{selectedOpt ? selectedOpt.label : filter.placeholder}</span>
-                  </SelectTrigger>
-                  <SelectContent className="border-border/80 bg-popover/95 rounded-2xl p-1 shadow-xl backdrop-blur-xl">
-                    <SelectItem value="All" className="rounded-xl text-xs font-semibold">
-                      All {filter.placeholder}
-                    </SelectItem>
-                    {filter.options.map((opt) => (
-                      <SelectItem
-                        key={opt.value}
-                        value={opt.value}
-                        className="rounded-xl text-xs font-semibold"
-                      >
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                      onFilterChange(next);
+                    }
+                  }}
+                  className="bg-background/60 border-border/80 rounded-full text-xs backdrop-blur-md"
+                />
               </div>
             );
           })}
 
-          {/* 🟢 Reset Filters Button (Matched with h-9) */}
           {hasActiveFilters && (
             <Button
               variant="ghost"

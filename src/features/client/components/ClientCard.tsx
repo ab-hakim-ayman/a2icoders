@@ -1,61 +1,46 @@
-"use client";
-
+import React from "react";
 import { Globe } from "lucide-react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Client } from "../types/client.types";
+import { cn } from "@/lib/utils";
 
-export interface ClientCardProps extends Omit<React.HTMLAttributes<HTMLElement>, "client"> {
-  client: Client;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface ClientCardProps {
+  client: {
+    id: string;
+    title: string;
+    logo?: string | null;
+    website?: string | null;
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function ClientCard({
-  client,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: ClientCardProps) {
-  if (hide || !client) return null;
-
-  const config: CardConfig<Client> = {
-    href: `/clients/${client.id}`,
-    titleKey: "title",
-    logoKey: "logo",
-    isLogo: true,
-    logoAlignment: "start",
-    actionLabel: "View details",
-    getMetaItems: (c) =>
-      c.website
-        ? [
-          {
-            icon: <Globe className="h-3.5 w-3.5" />,
-            text: c.website.replace(/^https?:\/\//, ""),
-          },
-        ]
-        : [],
-  };
-
+export function ClientCard({ client, className, size = "md", layout }: ClientCardProps) {
   return (
     <CardEngine
       data={client}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        href: (item) => `/clients/${item.id}`,
+        titleKey: "title",
+        logoKey: "logo",
+        actionLabel: "View details",
+        getMetaItems: (item) =>
+          item.website
+            ? [
+                {
+                  icon: <Globe className="h-3.5 w-3.5" />,
+                  text: item.website.replace(/^https?:\/\//, ""),
+                },
+              ]
+            : [],
+      }}
     />
   );
 }

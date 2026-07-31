@@ -1,50 +1,37 @@
-"use client";
-
+import React from "react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Hero } from "../types/hero.types";
+import { cn } from "@/lib/utils";
 
-export interface HeroCardProps extends React.HTMLAttributes<HTMLElement> {
-  hero: Hero;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface HeroCardProps {
+  hero: {
+    id: string;
+    title: string;
+    shortDesc?: string | null;
+    heroImage?: string | null;
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function HeroCard({
-  hero,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: HeroCardProps) {
-  if (hide || !hero) return null;
-
-  const config: CardConfig<Hero> = {
-    href: `/heroes/${hero.id}`,
-    titleKey: "title",
-    descriptionKey: "shortDesc",
-    imageKey: "heroImage",
-    actionLabel: "View details",
-  };
-
+export function HeroCard({ hero, className, size = "md", layout }: HeroCardProps) {
   return (
     <CardEngine
       data={hero}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        titleKey: "title",
+        descriptionKey: "shortDesc",
+        imageKey: "heroImage",
+        href: (item) => `/heroes/${item.id}`,
+        actionLabel: "View details",
+      }}
     />
   );
 }

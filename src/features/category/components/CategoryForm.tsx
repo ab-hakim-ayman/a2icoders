@@ -4,8 +4,9 @@ import { useMemo } from "react";
 import { FormEngine } from "@/shared/components/forms/FormEngine";
 import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
 import { CreateCategorySchema } from "../schemas/category.schema";
-import { CategoryScope } from "@/shared/types/enums";
+import { CategoryScope, Status } from "@/shared/types/enums";
 import { Category, CreateCategoryPayload } from "../types/category.types";
+import { createSelectOptions } from "@/shared/utils";
 
 interface CategoryFormProps {
   initialData?: Category;
@@ -32,10 +33,7 @@ export function CategoryForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: Object.values(CategoryScope).map((scope) => ({
-              label: scope,
-              value: scope,
-            })),
+            options: createSelectOptions(CategoryScope),
           },
           { name: "order", label: "Display Order", type: "number", gridSpan: 6 },
           { name: "shortDesc", label: "Short Desc", type: "textarea", gridSpan: 12 },
@@ -45,11 +43,7 @@ export function CategoryForm({
             type: "select",
             required: true,
             gridSpan: 12,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status),
           },
         ],
       },

@@ -184,10 +184,10 @@ export function MediaUploader({
       {values.length > 0 ? (
         <div
           className={cn(
-            "pt-1 flex flex-col items-center justify-center w-full",
+            "pt-1 w-full",
             multiple
               ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
-              : "flex"
+              : "flex flex-col items-center justify-center"
           )}
         >
           {values.map((url, index) => (
@@ -195,7 +195,7 @@ export function MediaUploader({
               key={`${url}-${index}`}
               className={cn(
                 "border-border/80 bg-background/80 group relative overflow-hidden rounded-xl border shadow-2xs transition-all",
-                !multiple && "w-full max-w-sm mx-auto"
+                !multiple ? "w-full max-w-sm mx-auto" : "w-full max-w-[200px] mx-auto"
               )}
             >
               {isImageUrl(url) ? (

@@ -5,6 +5,8 @@ import { FormEngine } from "@/shared/components/forms/FormEngine";
 import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
 import { CreateClientSchema } from "../schemas/client.schema";
 import { Client, CreateClientPayload } from "../types/client.types";
+import { Status } from "@/shared/types/enums";
+import { createSelectOptions } from "@/shared/utils";
 
 interface ClientFormProps {
   initialData?: Client;
@@ -31,11 +33,7 @@ export function ClientForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status),
           },
           { name: "order", label: "Order", type: "number", gridSpan: 6 },
           { name: "website", label: "Website Url", type: "text", placeholder: "https://example.com", gridSpan: 12 },

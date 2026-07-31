@@ -3,8 +3,10 @@
 import { useMemo } from "react";
 import { FormEngine } from "@/shared/components/forms/FormEngine";
 import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
-import { CreateAchievementSchema } from "../schemas/achievement.schema";
+import { AchievementTypeEnum, CreateAchievementSchema } from "../schemas/achievement.schema";
 import { Achievement, CreateAchievementPayload } from "../types/achievement.types";
+import { createSelectOptions } from "@/shared/utils";
+import { AchievementType, Status } from "@/shared/types/enums";
 
 interface AchievementFormProps {
   initialData?: Achievement;
@@ -31,13 +33,7 @@ export function AchievementForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Award", value: "AWARD" },
-              { label: "Certification", value: "CERTIFICATION" },
-              { label: "Recognition", value: "RECOGNITION" },
-              { label: "Milestone", value: "MILESTONE" },
-              { label: "Other", value: "OTHER" },
-            ],
+            options: createSelectOptions(AchievementType)
           },
           { name: "achievedAt", label: "Achieved At", type: "date", gridSpan: 6 },
           { name: "order", label: "Order", type: "number", gridSpan: 6 },
@@ -57,11 +53,7 @@ export function AchievementForm({
             type: "select",
             required: true,
             gridSpan: 12,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status),
           },
         ],
       },

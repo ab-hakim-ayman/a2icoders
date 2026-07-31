@@ -15,10 +15,14 @@ export function ScrollToTop() {
 
         // 🎯 ২. ইউজার যদি কোনো নির্দিষ্ট সেকশনে লিঙ্ক ধরে আসে (e.g. /about#our-team), তবে স্ক্রোল টপ স্কিপ করবে
         if (typeof window !== "undefined" && window.location.hash) {
-            const targetElement = document.querySelector(window.location.hash);
-            if (targetElement) {
-                targetElement.scrollIntoView({ behavior: "smooth" });
-                return;
+            try {
+                const targetElement = document.querySelector(window.location.hash);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: "smooth" });
+                    return;
+                }
+            } catch (error) {
+                // Ignore invalid CSS selector syntax errors
             }
         }
 

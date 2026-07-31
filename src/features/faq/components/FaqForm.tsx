@@ -9,6 +9,8 @@ import { useCategories } from "@/features/category";
 import { useEvents } from "@/features/event";
 import { useServices } from "@/features/service";
 import { SelectOption } from "@/shared/components/Select";
+import { createSelectOptions } from "@/shared/utils";
+import { Status } from "@/shared/types/enums";
 
 interface FaqFormProps {
   initialData?: Faq;
@@ -71,11 +73,7 @@ export function FaqForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status)
           },
           { name: "order", label: "Order", type: "number", gridSpan: 6 },
           { name: "categoryIds" as any, label: "Categories", type: "multiselect", options: categoryOptions, gridSpan: 12 },

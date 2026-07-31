@@ -1,21 +1,21 @@
-"use client";
-
-import { Globe, Handshake } from "lucide-react";
+import React from "react";
+import { Globe } from "lucide-react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Partner } from "../types/partner.types";
+import { cn } from "@/lib/utils";
 
-export interface PartnerCardProps extends React.HTMLAttributes<HTMLElement> {
-  partner: Partner;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface PartnerCardProps {
+  partner: {
+    id: string;
+    title: string;
+    shortDesc?: string | null;
+    logo?: string | null;
+    website?: string | null;
+    type: string;
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
 function normalizeWebsite(url: string | null | undefined) {
@@ -23,48 +23,35 @@ function normalizeWebsite(url: string | null | undefined) {
   return url.startsWith("http://") || url.startsWith("https://") ? url : "https://" + url;
 }
 
-export function PartnerCard({
-  partner,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: PartnerCardProps) {
-  if (hide || !partner) return null;
-
-  const config: CardConfig<Partner> = {
-    href: `/partners/${partner.id}`,
-    titleKey: "title",
-    descriptionKey: "shortDesc",
-    logoKey: "logo",
-    isLogo: true,
-    logoAlignment: "start",
-    actionLabel: "View details",
-    getBadges: (p) => [{ label: p.type }],
-    getMetaItems: (p) => {
-      const website = normalizeWebsite(p.website);
-      return website
-        ? [
-          {
-            icon: <Globe className="h-3.5 w-3.5" />,
-            text: website.replace(/^https?:\/\//, ""),
-          },
-        ]
-        : [];
-    },
-  };
-
+export function PartnerCard({ partner, className, size = "md", layout }: PartnerCardProps) {
   return (
     <CardEngine
       data={partner}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        href: (item) => `/partners/${item.id}`,
+        titleKey: "title",
+        descriptionKey: "shortDesc",
+        logoKey: "logo",
+        actionLabel: "View details",
+        getBadges: (item) => [{ label: item.type }],
+        getMetaItems: (item) => {
+          const website = normalizeWebsite(item.website);
+          return website
+            ? [
+                {
+                  icon: <Globe className="h-3.5 w-3.5" />,
+                  text: website.replace(/^https?:\/\//, ""),
+                },
+              ]
+            : [];
+        },
+      }}
     />
   );
 }

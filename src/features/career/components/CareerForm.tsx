@@ -5,6 +5,8 @@ import { FormEngine } from "@/shared/components/forms/FormEngine";
 import { FormEngineConfig } from "@/shared/components/forms/form-engine.types";
 import { CreateCareerSchema } from "../schemas/career.schema";
 import { Career, CreateCareerPayload } from "../types/career.types";
+import { createSelectOptions } from "@/shared/utils";
+import { JobType, Status } from "@/shared/types/enums";
 
 interface CareerFormProps {
   initialData?: Career;
@@ -32,13 +34,7 @@ export function CareerForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { value: "FULL_TIME", label: "Full Time" },
-              { value: "PART_TIME", label: "Part Time" },
-              { value: "CONTRACT", label: "Contract" },
-              { value: "REMOTE", label: "Remote" },
-              { value: "INTERNSHIP", label: "Internship" },
-            ],
+            options: createSelectOptions(JobType),
           },
           { name: "salaryRange", label: "Salary Range", type: "text", placeholder: "e.g. $80,000 - $120,000", gridSpan: 12 },
           { name: "shortDesc", label: "Short Desc", type: "textarea", gridSpan: 12 },
@@ -56,11 +52,7 @@ export function CareerForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status),
           },
           { name: "order", label: "Order", type: "number", gridSpan: 6 },
           { name: "isOpen", label: "Is Open", type: "switch", gridSpan: 12 },

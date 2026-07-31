@@ -1,60 +1,49 @@
-"use client";
-
+import React from "react";
 import { FileText } from "lucide-react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { Category } from "../types/category.types";
+import { cn } from "@/lib/utils";
 
-export interface CategoryCardProps extends React.HTMLAttributes<HTMLElement> {
-  category: Category;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
-  hide?: boolean;
+interface CategoryCardProps {
+  category: {
+    id: string;
+    title: string;
+    slug: string;
+    scope: string;
+    shortDesc?: string | null;
+    blogs?: { id: string }[];
+  };
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
-export function CategoryCard({
-  category,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
-  className,
-  ...props
-}: CategoryCardProps) {
-  if (hide || !category) return null;
-
-  const config: CardConfig<Category> = {
-    href: `/categories/${category.slug}`,
-    titleKey: "title",
-    descriptionKey: "shortDesc",
-    actionLabel: "Browse",
-    getBadges: (c) => [{ label: c.scope }],
-    getMetaItems: (c) =>
-      c.blogs && c.blogs.length > 0
-        ? [
-            {
-              icon: <FileText className="h-3.5 w-3.5" />,
-              text: `${c.blogs.length} blogs`,
-            },
-          ]
-        : [],
-  };
-
+export function CategoryCard({ category, className, size = "md", layout }: CategoryCardProps) {
   return (
     <CardEngine
       data={category}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        titleKey: "title",
+        descriptionKey: "shortDesc",
+        href: (item) => `/categories/${item.slug}`,
+        actionLabel: "Browse",
+        getBadges: (item) => [{ label: item.scope }],
+        getMetaItems: (item) =>
+          item.blogs && item.blogs.length > 0
+            ? [
+                {
+                  icon: <FileText className="h-3.5 w-3.5" />,
+                  text: `${item.blogs.length} blogs`,
+                },
+              ]
+            : [],
+      }}
     />
   );
 }

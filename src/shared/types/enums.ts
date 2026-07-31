@@ -12,6 +12,7 @@ export const EventFormat = {
 } as const;
 export type EventFormat = (typeof EventFormat)[keyof typeof EventFormat];
 
+
 export const ContactStatus = {
   NEW: "NEW",
   READ: "READ",
@@ -40,6 +41,16 @@ export const AccountStatus = {
   SUSPENDED: "SUSPENDED",
 } as const;
 export type AccountStatus = (typeof AccountStatus)[keyof typeof AccountStatus];
+
+export const AchievementType = {
+  AWARD: "AWARD",
+  CERTIFICATION: "CERTIFICATION",
+  RECOGNITION: "RECOGNITION",
+  MILESTONE: "MILESTONE",
+  OTHER: "OTHER",
+} as const;
+export type AchievementType = (typeof AchievementType)[keyof typeof AchievementType];
+
 
 export const UserRole = {
   OWNER: "OWNER",

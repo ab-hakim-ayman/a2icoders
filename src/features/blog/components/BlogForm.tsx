@@ -8,6 +8,8 @@ import { Blog, CreateBlogPayload } from "../types/blog.types";
 import { useCategories } from "@/features/category";
 import { useTags } from "@/features/tag";
 import { SelectOption } from "@/shared/components/Select";
+import { createSelectOptions } from "@/shared/utils";
+import { Status } from "@/shared/types/enums";
 
 interface BlogFormProps {
   initialData?: Blog & {
@@ -59,11 +61,7 @@ export function BlogForm({
             type: "select",
             required: true,
             gridSpan: 6,
-            options: [
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
-              { label: "Archived", value: "ARCHIVED" },
-            ],
+            options: createSelectOptions(Status),
           },
           { name: "readTime", label: "Read Time (Minutes)", type: "number", gridSpan: 6 },
           { name: "categories" as any, label: "Categories", type: "multiselect", options: categoryOptions, gridSpan: 6 },

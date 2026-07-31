@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -19,7 +20,29 @@ export default function AdminCareersPage() {
   const page = useCareerStore((state) => state.page);
   const setPage = useCareerStore((state) => state.setPage);
 
-  const { data, isLoading, error } = useCareers({ page, limit: 10 });
+  // 👉 ১. সার্চ এবং ফিল্টার ম্যানেজ করার জন্য লোকাল স্টেট যোগ করা হলো
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  // ফিল্টার ভ্যালুগুলো প্রসেস করে নেওয়া
+  const statusFilter = filterValues["status"] === "All" ? undefined : filterValues["status"];
+  const typeFilter = filterValues["type"] === "All" ? undefined : filterValues["type"];
+
+  const rawIsOpen = filterValues["isOpen"];
+  const isOpenFilter =
+    rawIsOpen === "true" ? true :
+      rawIsOpen === "false" ? false :
+        undefined;
+
+  // 👉 ২. ব্যাকএন্ডে সার্চ, ফিল্টার এবং পেজিনেশন একসাথে পাঠানো হচ্ছে
+  const { data, isLoading, error } = useCareers({
+    page,
+    limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
+    type: typeFilter,
+    isOpen: isOpenFilter,
+  });
 
   const deleteCareer = useDeleteCareer();
 
@@ -59,10 +82,10 @@ export default function AdminCareersPage() {
     },
     {
       key: "isOpen",
-      placeholder: "Status",
+      placeholder: "Is Open",
       options: [
-        { label: "Open", value: "true" },
-        { label: "Closed", value: "false" },
+        { label: "Yes", value: "true" },
+        { label: "No", value: "false" },
       ],
     },
   ];
@@ -93,6 +116,17 @@ export default function AdminCareersPage() {
         pageCount={pagination?.totalPages || 1}
         currentPage={page}
         onPageChange={setPage}
+        // 👉 ৩. টেবিল ইঞ্জিনে স্টেট এবং হ্যান্ডলারগুলো পাস করা হলো যাতে সার্চ/ফিল্টার করলে পেজ ১-এ রিসেট হয়
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         onView={(item) => router.push(`/${locale}/admin/careers/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/careers/${item.id}/edit`)}
         onDelete={(item) => handleDelete(item.id)}

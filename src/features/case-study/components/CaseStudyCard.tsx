@@ -1,24 +1,27 @@
-"use client";
-
+import React from "react";
 import { CardEngine } from "@/shared/components/cards/CardEngine";
-import {
-  CardConfig,
-  CardLayout,
-  CardSize,
-  CardVariant,
-} from "@/shared/components/cards/card-engine.types";
-import { CaseStudy } from "../types/case-study.types";
+import { cn } from "@/lib/utils";
 
-export interface CaseStudyCardProps extends React.HTMLAttributes<HTMLElement> {
-  caseStudy: CaseStudy;
-  variant?: CardVariant;
-  layout?: CardLayout;
-  size?: CardSize;
+interface CaseStudyCardProps {
+  caseStudy: {
+    id: string;
+    title: string;
+    slug: string;
+    shortDesc?: string | null;
+    cardImage?: string | null;
+    project?: {
+      client?: { title: string } | null;
+      industry?: { title: string } | null;
+    } | null;
+  };
   description?: string;
   detailHref?: string;
   actionHref?: string;
   actionLabel?: string;
-  hide?: boolean;
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  layout?: "horizontal" | "vertical";
+  variant?: any;
 }
 
 export function CaseStudyCard({
@@ -27,38 +30,32 @@ export function CaseStudyCard({
   detailHref,
   actionHref,
   actionLabel,
-  variant = "classic",
-  layout = "vertical",
-  size = "md",
-  hide,
   className,
-  ...props
+  size = "md",
+  layout,
 }: CaseStudyCardProps) {
-  if (hide || !caseStudy) return null;
-
-  const config: CardConfig<CaseStudy> = {
-    href: actionHref || detailHref || `/case-studies/${caseStudy.slug}`,
-    titleKey: "title",
-    imageKey: "cardImage",
-    actionLabel: actionLabel || "View details",
-    getDescription: () => description || caseStudy.shortDesc || "",
-    getBadges: (cs) =>
-      cs.project?.client?.title
-        ? [{ label: cs.project.client.title }]
-        : cs.project?.industry?.title
-          ? [{ label: cs.project.industry.title }]
-          : [],
-  };
-
   return (
     <CardEngine
       data={caseStudy}
-      config={config}
-      variant={variant}
-      layout={layout}
       size={size}
-      className={className}
-      {...props}
+      layout={layout}
+      mediaPosition="top"
+      imageBleed="edge-to-edge"
+      shadow="md"
+      className={cn("border border-border/80 hover:border-primary/50 transition-all", className)}
+      config={{
+        href: actionHref || detailHref || `/case-studies/${caseStudy.slug}`,
+        titleKey: "title",
+        imageKey: "cardImage",
+        actionLabel: actionLabel || "View details",
+        getDescription: (item) => description || item.shortDesc || "",
+        getBadges: (item) =>
+          item.project?.client?.title
+            ? [{ label: item.project.client.title }]
+            : item.project?.industry?.title
+              ? [{ label: item.project.industry.title }]
+              : [],
+      }}
     />
   );
 }

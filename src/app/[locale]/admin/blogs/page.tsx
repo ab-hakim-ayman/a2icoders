@@ -6,12 +6,11 @@ import { useLocale } from "next-intl";
 import Link from "next/link";
 import { Newspaper, Plus, Trash2 } from "lucide-react";
 
-import { useBlogs, useDeleteBlog, useBlogStore } from "@/features/blog";
+import { useBlogs, useDeleteBlog } from "@/features/blog";
 import { blogTableColumns } from "@/features/blog/components/BlogTableColumns";
 import { StateScreen } from "@/shared/components/StateScreen";
 import { AdminPageBanner } from "@/shared/components/admin/AdminPageBanner";
 import { DataTableEngine } from "@/shared/components/tables/DataTableEngine";
-import { DataTableFilterConfig } from "@/shared/components/tables/data-table-engine.types";
 import { Button } from "@/components/ui/button";
 import I18n from "@/shared/components/I18n";
 
@@ -19,20 +18,23 @@ export default function AdminBlogsPage() {
   const router = useRouter();
   const locale = useLocale();
 
-  // Zustand Store Filters & Pagination
-  const page = useBlogStore((state) => state.page);
-  const statusFilter = useBlogStore((state) => state.statusFilter);
-  const setPage = useBlogStore((state) => state.setPage);
-  const setStatusFilter = useBlogStore((state) => state.setStatusFilter);
+  const [page, setPage] = useState(1);
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
 
-  // 🟢 লোকাল স্টেট হিসেবে ফিচার্ড ফিল্টার হ্যান্ডেল করা
-  const [featuredFilter, setFeaturedFilter] = useState<string>("");
+  const statusFilter = filterValues["status"] === "All" ? undefined : filterValues["status"];
+
+  // 👉 "Not Featured" সিলেক্ট করলে যেন সঠিক boolean false পাস হয়
+  const rawFeatured = filterValues["isFeatured"];
+  const featuredFilter =
+    rawFeatured === "true" ? true :
+      rawFeatured === "false" ? false :
+        undefined;
 
   const { data, isLoading, error } = useBlogs({
     page,
     limit: 10,
-    status: statusFilter ? (statusFilter as "DRAFT" | "PUBLISHED" | "ARCHIVED") : undefined,
-    isFeatured: featuredFilter ? featuredFilter === "true" : undefined,
+    status: statusFilter as "DRAFT" | "PUBLISHED" | "ARCHIVED" | undefined,
+    isFeatured: featuredFilter,
   });
 
   const deleteBlog = useDeleteBlog();
@@ -50,8 +52,7 @@ export default function AdminBlogsPage() {
   const blogs = data?.data?.data || [];
   const pagination = data?.data?.pagination;
 
-  // Filter Configuration with proper values
-  const filters: DataTableFilterConfig[] = [
+  const filters = [
     {
       key: "status",
       placeholder: "Status",
@@ -73,14 +74,12 @@ export default function AdminBlogsPage() {
 
   return (
     <div className="ui-reveal-up w-full space-y-6 select-none">
-      {/* Vercel-Style Page Header */}
       <AdminPageBanner
         icon={Newspaper}
         title={<I18n>Blog Posts</I18n>}
         description={
           <I18n>
-            Manage writing pipeline, publishing state, and archive status with a consistent
-            workflow.
+            Manage writing pipeline, publishing state, and archive status with a consistent workflow.
           </I18n>
         }
         actions={
@@ -93,7 +92,6 @@ export default function AdminBlogsPage() {
         }
       />
 
-      {/* Enterprise Data Table Engine */}
       <DataTableEngine
         data={blogs}
         columns={blogTableColumns}

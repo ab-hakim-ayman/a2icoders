@@ -1,12 +1,18 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Search, Inbox } from "lucide-react";
+import { Search, Inbox, RotateCcw } from "lucide-react";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 import { Pagination } from "@/shared/components";
 import { ScrollReveal } from "@/shared/components/ScrollReveal";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/shared/components/Select";
+import {
+    Select,
+    SelectTrigger,
+    SelectValue,
+    SelectContent,
+    SelectItem
+} from "@/components/ui/select";
 import I18n from "@/shared/components/I18n";
 import { SectionEngineProps } from "./section-engine.types";
 
@@ -15,17 +21,25 @@ export function SectionEngine<T extends Record<string, any>>({
     isLoading,
     error,
     pageSize = 20,
+    searchKey,
     searchPlaceholder = "Filter by keyword...",
     categoryKey = "categories",
     searchFields,
+    filters,
     renderCard,
     skeletonHeightClassName = "h-[380px]",
     className,
 }: SectionEngineProps<T>) {
     const [searchInput, setSearchInput] = useState("");
     const debouncedSearch = useDebounce(searchInput, 300);
-    const [filterValue, setFilterValue] = useState<string>("All");
+    const [filterValues, setFilterValues] = useState<Record<string, string>>({});
     const [page, setPage] = useState(1);
+
+    // Helper to get nested properties
+    const getNestedValue = (obj: any, path: string) => {
+        if (!path) return undefined;
+        return path.split(".").reduce((acc, part) => acc && acc[part], obj);
+    };
 
     // Unwrap response payload safely
     const items = useMemo<T[]>(() => {
@@ -35,44 +49,97 @@ export function SectionEngine<T extends Record<string, any>>({
         return Array.isArray(unwrapped) ? unwrapped : unwrapped?.data || [];
     }, [data]);
 
-    // Extract unique category options dynamically
-    const filterOptions = useMemo(() => {
-        const list = new Set<string>();
-        items.forEach((item) => {
-            const categories = item[categoryKey];
-            if (Array.isArray(categories)) {
-                categories.forEach((cat) => {
-                    if (cat.title || cat.name) list.add(cat.title || cat.name);
-                });
-            }
-        });
-        return ["All", ...Array.from(list)];
-    }, [items, categoryKey]);
+    // Resolve filter configuration (support dynamic props and legacy categoryKey fallback)
+    const resolvedFilters = useMemo(() => {
+        if (filters) return filters;
 
-    // Client-side category & query filtering
+        // Legacy category fallback
+        if (categoryKey && items.length > 0) {
+            const list = new Set<string>();
+            items.forEach((item) => {
+                const categories = item[categoryKey];
+                if (Array.isArray(categories)) {
+                    categories.forEach((cat) => {
+                        if (cat.title || cat.name) list.add(cat.title || cat.name);
+                    });
+                }
+            });
+            if (list.size > 0) {
+                return [
+                    {
+                        key: categoryKey,
+                        placeholder: "Category",
+                        options: Array.from(list).map((cat) => ({ label: cat, value: cat })),
+                    },
+                ];
+            }
+        }
+        return [];
+    }, [filters, categoryKey, items]);
+
+    // Check if search or any filters are active
+    const hasActiveFilters =
+        searchInput.trim() !== "" ||
+        Object.values(filterValues).some((val) => val && val !== "All");
+
+    const handleResetFilters = () => {
+        setSearchInput("");
+        setFilterValues({});
+        setPage(1);
+    };
+
+    // Client-side filtering & query matching
     const filteredItems = useMemo(() => {
         const query = debouncedSearch.trim().toLowerCase();
 
         return items.filter((item) => {
-            const categories = item[categoryKey];
-            const matchesCategory =
-                filterValue === "All" ||
-                (Array.isArray(categories) &&
-                    categories.some((cat) => (cat.title || cat.name) === filterValue));
-
-            let searchStr = "";
-            if (searchFields) {
-                searchStr = searchFields(item).join(" ").toLowerCase();
-            } else {
-                searchStr = `${item.title || ""} ${item.slug || ""} ${item.excerpt || item.description || item.shortDesc || ""
-                    }`.toLowerCase();
+            // 1. Search Query Match
+            let matchesSearch = true;
+            if (query) {
+                if (searchKey) {
+                    const itemVal = String(getNestedValue(item, searchKey) || "").toLowerCase();
+                    matchesSearch = itemVal.includes(query);
+                } else if (searchFields) {
+                    const searchStr = searchFields(item).join(" ").toLowerCase();
+                    matchesSearch = searchStr.includes(query);
+                } else {
+                    // Default fallback search
+                    const searchStr = `${item.title || ""} ${item.slug || ""} ${item.excerpt || item.description || item.shortDesc || ""}`.toLowerCase();
+                    matchesSearch = searchStr.includes(query);
+                }
             }
 
-            const matchesSearch = !query || searchStr.includes(query);
+            // 2. Custom/Dynamic Filters Match
+            const matchesFilters = Object.entries(filterValues).every(([key, filterVal]) => {
+                if (!filterVal || filterVal === "All") return true;
 
-            return matchesCategory && matchesSearch;
+                const val = getNestedValue(item, key);
+                if (val === undefined || val === null) return false;
+
+                // Handle Array values (e.g. categories, tags)
+                if (Array.isArray(val)) {
+                    return val.some((subVal) => {
+                        if (typeof subVal === "object" && subVal !== null) {
+                            const matchStr = String(subVal.title || subVal.name || subVal.value || "");
+                            return matchStr.toLowerCase() === filterVal.toLowerCase();
+                        }
+                        return String(subVal).toLowerCase() === filterVal.toLowerCase();
+                    });
+                }
+
+                // Handle nested object
+                if (typeof val === "object" && val !== null) {
+                    const matchStr = String(val.title || val.name || val.value || "");
+                    return matchStr.toLowerCase() === filterVal.toLowerCase();
+                }
+
+                // Handle plain values
+                return String(val).toLowerCase() === filterVal.toLowerCase();
+            });
+
+            return matchesSearch && matchesFilters;
         });
-    }, [items, debouncedSearch, filterValue, categoryKey, searchFields]);
+    }, [items, debouncedSearch, filterValues, searchKey, searchFields]);
 
     // Client-side Pagination logic
     const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
@@ -120,37 +187,85 @@ export function SectionEngine<T extends Record<string, any>>({
         <section className={`bg-surface-elevated/50 w-full py-16 ${className || ""}`}>
             <div className="container-custom px-4 sm:px-6">
                 {/* Top Control Toolbar */}
-                <ScrollReveal className="mb-6 flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="w-full sm:max-w-[200px]">
-                        <Select
-                            value={filterValue}
-                            onValueChange={(val: string | null) => {
-                                if (val !== null) {
-                                    setFilterValue(val);
-                                    setPage(1);
-                                }
-                            }}
-                            options={filterOptions.map((option) => ({
-                                label: option === "All" ? "All Categories" : option,
-                                value: option,
-                            }))}
-                            placeholder="Select category"
-                        />
-                    </div>
+                {(resolvedFilters.length > 0 || searchKey || searchFields || searchPlaceholder) && (
+                    <ScrollReveal className="mb-6 flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        {/* Left Column: Filters & Reset Button */}
+                        <div className="flex flex-1 flex-wrap items-center gap-2">
+                            {resolvedFilters.map((filter) => {
+                                const selectedOpt = filter.options.find((opt) => opt.value === filterValues[filter.key]);
 
-                    <div className="relative w-full shrink-0 sm:max-w-[260px]">
-                        <Search className="text-muted-foreground/70 pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2" />
-                        <input
-                            value={searchInput}
-                            onChange={(e) => {
-                                setSearchInput(e.target.value);
-                                setPage(1);
-                            }}
-                            placeholder={searchPlaceholder}
-                            className="border-border bg-surface-elevated/40 text-foreground shadow-3xs placeholder:text-muted-foreground/60 hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-full border py-2 pr-4 pl-10 text-xs font-medium transition-all focus:ring-4 focus:outline-hidden"
-                        />
-                    </div>
-                </ScrollReveal>
+                                return (
+                                    <div key={filter.key} className="w-full sm:max-w-[200px]">
+                                        <Select
+                                            value={filterValues[filter.key] || "All"}
+                                            onValueChange={(val) => {
+                                                setFilterValues((prev) => {
+                                                    const next = { ...prev };
+                                                    if (val === "All" || !val) {
+                                                        delete next[filter.key];
+                                                    } else {
+                                                        next[filter.key] = val;
+                                                    }
+                                                    return next;
+                                                });
+                                                setPage(1);
+                                            }}
+                                        >
+                                            <SelectTrigger className="bg-background/60 border-border/80 h-10 rounded-full text-xs backdrop-blur-md px-4">
+                                                <SelectValue>
+                                                    {selectedOpt ? selectedOpt.label : filter.placeholder}
+                                                </SelectValue>
+                                            </SelectTrigger>
+                                            <SelectContent className="border-border/80 bg-popover/95 rounded-2xl p-1 shadow-xl backdrop-blur-xl">
+                                                <SelectItem value="All" className="rounded-xl text-xs font-semibold">
+                                                    All {filter.placeholder}s
+                                                </SelectItem>
+                                                {filter.options.map((opt) => (
+                                                    <SelectItem
+                                                        key={opt.value}
+                                                        value={opt.value}
+                                                        className="rounded-xl text-xs font-semibold"
+                                                    >
+                                                        {opt.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                );
+                            })}
+
+                            {/* Reset Filters Button */}
+                            {hasActiveFilters && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={handleResetFilters}
+                                    className="text-muted-foreground hover:text-foreground h-10 gap-1.5 rounded-full px-4 text-xs font-bold transition-all hover:bg-surface-elevated/40"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    <I18n>Reset Filters</I18n>
+                                </Button>
+                            )}
+                        </div>
+
+                        {/* Right Column: Search Input */}
+                        {(searchKey || searchFields || searchPlaceholder) && (
+                            <div className="relative w-full shrink-0 sm:max-w-[260px]">
+                                <Search className="text-muted-foreground/70 pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2" />
+                                <input
+                                    value={searchInput}
+                                    onChange={(e) => {
+                                        setSearchInput(e.target.value);
+                                        setPage(1);
+                                    }}
+                                    placeholder={searchPlaceholder}
+                                    className="border-border bg-surface-elevated/40 text-foreground shadow-3xs placeholder:text-muted-foreground/60 hover:border-border-strong focus:border-primary focus:bg-background focus:ring-primary/10 w-full rounded-full border h-10 pr-4 pl-10 text-xs font-medium transition-all focus:ring-4 focus:outline-hidden flex items-center"
+                                />
+                            </div>
+                        )}
+                    </ScrollReveal>
+                )}
 
                 {/* Content Item Grid */}
                 {filteredItems.length > 0 ? (
@@ -188,18 +303,14 @@ export function SectionEngine<T extends Record<string, any>>({
                             <I18n>No items found</I18n>
                         </h3>
                         <p className="text-muted-foreground mt-1 max-w-xs text-xs leading-relaxed">
-                            <I18n>Try adjusting your search or category filter.</I18n>
+                            <I18n>Try adjusting your search or filter options.</I18n>
                         </p>
                         <Button
-                            onClick={() => {
-                                setSearchInput("");
-                                setFilterValue("All");
-                                setPage(1);
-                            }}
+                            onClick={handleResetFilters}
                             variant="outline"
                             className="mt-5 h-8 cursor-pointer rounded-lg px-4 text-xs font-bold"
                         >
-                            <I18n>Clear search</I18n>
+                            <I18n>Clear filters</I18n>
                         </Button>
                     </ScrollReveal>
                 )}

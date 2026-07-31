@@ -1,5 +1,5 @@
 import React from "react";
-import { Path, FieldValues, UseFormReturn } from "react-hook-form";
+import { Path, FieldValues, UseFormReturn, Control, UseFormSetValue, ControllerRenderProps } from "react-hook-form";
 import { z } from "zod";
 import { SelectOption } from "@/shared/components/Select";
 
@@ -72,4 +72,14 @@ export interface FormEngineProps<TFieldValues extends FieldValues> {
     onCancel?: () => void;
     extraActions?: FormActionButton[];
     folderPrefix?: string;
+}
+
+export interface SlugAutoInputProps<TFieldValues extends FieldValues> {
+    field: {
+        name: Path<TFieldValues>;
+        sourceField?: string;
+    };
+    controllerField: ControllerRenderProps<TFieldValues, any>;
+    control: Control<TFieldValues>;
+    setValue: UseFormSetValue<TFieldValues>;
 }
