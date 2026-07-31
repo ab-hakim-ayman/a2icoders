@@ -20,6 +20,8 @@ export interface AchievementQueryParams {
   search?: string;
   sort?: string;
   status?: Status;
+  type?: string;
+  isFeatured?: boolean;
 }
 
 export type PublicAchievementQueryParams = { limit?: number };

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -18,15 +19,22 @@ export default function AdminUsersPage() {
   const router = useRouter();
   const locale = useLocale();
   const page = useUserStore((state) => state.page);
-  const search = useUserStore((state) => state.search);
   const sort = useUserStore((state) => state.sort);
   const setPage = useUserStore((state) => state.setPage);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const roleFilter = filterValues["role"] === "All" ? undefined : (filterValues["role"] as any);
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
 
   const { data, isLoading, error } = useUsers({
     page,
     limit: 10,
-    search: search || undefined,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
     sort,
+    role: roleFilter,
+    status: statusFilter,
   });
 
   const deleteUser = useDeleteUser();
@@ -90,7 +98,17 @@ export default function AdminUsersPage() {
         data={users}
         searchKey="name"
         searchPlaceholder="Search by name..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

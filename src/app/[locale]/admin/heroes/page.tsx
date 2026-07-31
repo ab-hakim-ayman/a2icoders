@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -19,7 +20,23 @@ export default function AdminHeroesPage() {
   const page = useHeroStore((state) => state.page);
   const setPage = useHeroStore((state) => state.setPage);
 
-  const { data, isLoading, error } = useHeroes({ page, limit: 10 });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+  const rawActive = filterValues["isActive"];
+  const activeFilter =
+    rawActive === "true" ? true :
+      rawActive === "false" ? false :
+        undefined;
+
+  const { data, isLoading, error } = useHeroes({
+    page,
+    limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
+    isActive: activeFilter,
+  });
 
   const deleteHero = useDeleteHero();
 
@@ -77,7 +94,17 @@ export default function AdminHeroesPage() {
         data={heroes}
         searchKey="title"
         searchPlaceholder="Search by title..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

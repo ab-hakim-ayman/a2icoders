@@ -29,7 +29,7 @@ const faqInclude = {
 
 export const faqRepository = {
   async findAll(params: FaqQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status } = params;
+    const { page = 1, limit = 10, search, sort, status, isFeatured } = params;
     const where: Prisma.FaqWhereInput = {
       ...(search && {
         OR: [
@@ -38,6 +38,7 @@ export const faqRepository = {
         ],
       }),
       ...(status !== undefined && { status }),
+      ...(isFeatured !== undefined && { isFeatured }),
     };
     let orderBy: Prisma.FaqOrderByWithRelationInput = { order: "asc" };
     if (sort === "question_asc") orderBy = { question: "asc" };

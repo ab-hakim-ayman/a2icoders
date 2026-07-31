@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -24,7 +25,21 @@ export default function AdminAchievementsPage() {
   const page = useAchievementStore((state) => state.page);
   const setPage = useAchievementStore((state) => state.setPage);
 
-  const { data, isLoading, error } = useAchievements({ page, limit: 10 });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+  const typeFilter = filterValues["type"] === "All" ? undefined : filterValues["type"];
+  const isFeaturedFilter = filterValues["isFeatured"] === "All" ? undefined : filterValues["isFeatured"];
+
+  const { data, isLoading, error } = useAchievements({
+    page,
+    limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
+    type: typeFilter,
+    isFeatured: isFeaturedFilter === "true" ? true : isFeaturedFilter === "false" ? false : undefined,
+  });
   const deleteAchievement = useDeleteAchievement();
 
   const handleDelete = async (id: string) => {
@@ -92,7 +107,17 @@ export default function AdminAchievementsPage() {
         data={achievements}
         searchKey="title"
         searchPlaceholder="Search by title..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

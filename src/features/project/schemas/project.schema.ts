@@ -59,7 +59,10 @@ export const ProjectQuerySchema = z.object({
     ])
     .default("order_asc"),
   status: z.nativeEnum(Status).optional(),
-  isFeatured: z.coerce.boolean().optional(),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
   technology: z.string().optional(),
   clientId: z.string().optional(),
   industryId: z.string().optional(),

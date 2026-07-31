@@ -67,7 +67,14 @@ export const EventQuerySchema = z.object({
     .default("startsAt_desc"),
   status: z.nativeEnum(Status).optional(),
   format: z.nativeEnum(EventFormat).optional(),
-  isFree: z.coerce.boolean().optional(),
+  isFree: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 
 export type CreateEventSchemaType = z.infer<typeof CreateEventSchema>;

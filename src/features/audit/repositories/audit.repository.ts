@@ -21,7 +21,7 @@ const auditSelect = {
   createdAt: true,
 } as const satisfies Prisma.AuditLogSelect;
 function buildWhere(filters: AuditLogFilters): Prisma.AuditLogWhereInput {
-  const { actorId, action, entityType, entityId, from, to } = filters;
+  const { search, actorId, action, entityType, entityId, from, to } = filters;
   return {
     ...(actorId && { actorId }),
     ...(action && { action }),
@@ -35,6 +35,22 @@ function buildWhere(filters: AuditLogFilters): Prisma.AuditLogWhereInput {
           },
         }
       : {}),
+    ...(search && {
+      OR: [
+        { entityType: { contains: search, mode: "insensitive" } },
+        { entityId: { contains: search, mode: "insensitive" } },
+        { ipAddress: { contains: search, mode: "insensitive" } },
+        { userAgent: { contains: search, mode: "insensitive" } },
+        {
+          actor: {
+            OR: [
+              { name: { contains: search, mode: "insensitive" } },
+              { email: { contains: search, mode: "insensitive" } },
+            ],
+          },
+        },
+      ],
+    }),
   };
 }
 function buildOrderBy(sort: AuditLogFilters["sort"]): Prisma.AuditLogOrderByWithRelationInput {

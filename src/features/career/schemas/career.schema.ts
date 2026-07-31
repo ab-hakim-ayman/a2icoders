@@ -52,6 +52,10 @@ export const CareerQuerySchema = z.object({
 
   // ✅ JobType এর বদলে JobTypeEnum
   type: JobTypeEnum.optional(),
+  isOpen: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 
 export const CreateJobApplicationSchema = z.object({

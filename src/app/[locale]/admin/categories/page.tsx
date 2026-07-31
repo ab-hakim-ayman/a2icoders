@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -24,9 +25,18 @@ export default function CategoriesPage() {
   const page = useCategoryStore((state) => state.page);
   const setPage = useCategoryStore((state) => state.setPage);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+  const scopeFilter = filterValues["scope"] === "All" ? undefined : (filterValues["scope"] as any);
+
   const { data, isLoading, error } = useCategories({
     page,
     limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
+    scope: scopeFilter,
   });
 
   const deleteCategory = useDeleteCategory();
@@ -88,7 +98,17 @@ export default function CategoriesPage() {
         data={categories}
         searchKey="title"
         searchPlaceholder="Search by title..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

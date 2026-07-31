@@ -17,6 +17,7 @@ export interface ServiceQueryParams {
   search?: string;
   sort?: string;
   status?: Status;
+  isFeatured?: boolean;
 }
 export type PublicServiceQueryParams = ServiceQueryParams;
 export interface Service {

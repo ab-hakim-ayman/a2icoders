@@ -5,7 +5,7 @@ import { TestimonialQueryValidated } from "../types/testimonial.types";
 
 export const testimonialRepository = {
   async findAll(params: TestimonialQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status, isFeatured, type } = params;
+    const { page = 1, limit = 10, search, sort, status, isFeatured, type, source } = params;
     const where: Prisma.TestimonialWhereInput = {
       ...(search && {
         OR: [
@@ -17,6 +17,7 @@ export const testimonialRepository = {
       ...(status !== undefined && { status }),
       ...(isFeatured !== undefined && { isFeatured }),
       ...(type !== undefined && { type }),
+      ...(source !== undefined && { source }),
     };
     let orderBy: Prisma.TestimonialOrderByWithRelationInput = { order: "asc" };
 

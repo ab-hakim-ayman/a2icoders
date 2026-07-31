@@ -22,7 +22,7 @@ const auditUserSelect = {
 
 export const achievementRepository = {
   async findAll(params: AchievementQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status } = params;
+    const { page = 1, limit = 10, search, sort, status, type, isFeatured } = params;
     const where: Prisma.AchievementWhereInput = {
       ...(search && {
         OR: [
@@ -32,6 +32,8 @@ export const achievementRepository = {
         ],
       }),
       ...(status !== undefined && { status }),
+      ...(type !== undefined && { type }),
+      ...(isFeatured !== undefined && { isFeatured }),
     };
     let orderBy: Prisma.AchievementOrderByWithRelationInput = { order: "asc" };
     if (sort === "title_asc") orderBy = { title: "asc" };

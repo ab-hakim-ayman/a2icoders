@@ -21,7 +21,7 @@ const auditUserSelect = {
 } as const satisfies Prisma.UserSelect;
 export const careerRepository = {
   async findAll(params: CareerQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status, type } = params;
+    const { page = 1, limit = 10, search, sort, status, type, isOpen } = params;
     const where: Prisma.CareerWhereInput = {
       ...(search && {
         OR: [
@@ -32,6 +32,7 @@ export const careerRepository = {
       }),
       ...(status !== undefined && { status }),
       ...(type && { type }),
+      ...(isOpen !== undefined && { isOpen }),
     };
     let orderBy: Prisma.CareerOrderByWithRelationInput = { createdAt: "desc" };
     if (sort === "title_asc") orderBy = { title: "asc" };

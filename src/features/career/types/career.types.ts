@@ -28,6 +28,7 @@ export interface CareerQueryParams {
   sort?: string;
   status?: string;
   type?: string;
+  isOpen?: boolean;
 }
 export type PublicCareerQueryParams = { limit?: number };
 

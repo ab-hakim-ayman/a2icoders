@@ -12,6 +12,7 @@ const optionalString = z
 export const AuditLogQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
+  search: optionalString,
   actorId: optionalString,
   action: z.enum(AUDIT_ACTIONS as unknown as [AuditAction, ...AuditAction[]]).optional(),
   entityType: optionalString,

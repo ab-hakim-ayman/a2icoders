@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -19,7 +20,13 @@ export default function AdminSiteInfoPage() {
   const page = useSiteInfoStore((state) => state.page);
   const setPage = useSiteInfoStore((state) => state.setPage);
 
-  const { data, isLoading, error } = useSiteInfos({ page, limit: 10 });
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const { data, isLoading, error } = useSiteInfos({
+    page,
+    limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+  });
   const deleteSiteInfo = useDeleteSiteInfo();
 
   const handleDelete = async (id: string) => {
@@ -55,6 +62,11 @@ export default function AdminSiteInfoPage() {
         data={records}
         searchKey="siteTitle"
         searchPlaceholder="Search by site title..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

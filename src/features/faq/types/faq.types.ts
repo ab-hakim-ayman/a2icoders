@@ -14,6 +14,7 @@ export interface FaqQueryParams {
   search?: string;
   sort?: string;
   status?: Status;
+  isFeatured?: boolean;
 }
 
 export type PublicFaqQueryParams = { limit?: number; category?: string };

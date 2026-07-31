@@ -44,7 +44,10 @@ export const HeroQuerySchema = z.object({
     .enum(["createdAt_desc", "createdAt_asc", "title_asc", "title_desc"])
     .default("createdAt_desc"),
   status: z.nativeEnum(Status).optional(),
-  isActive: z.coerce.boolean().optional(),
+  isActive: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 export type CreateHeroSchemaType = z.infer<typeof CreateHeroSchema>;
 export type UpdateHeroSchemaType = z.infer<typeof UpdateHeroSchema>;

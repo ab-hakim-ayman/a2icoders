@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -19,7 +20,23 @@ export default function AdminCaseStudiesPage() {
   const page = useCaseStudyStore((state) => state.page);
   const setPage = useCaseStudyStore((state) => state.setPage);
 
-  const { data, isLoading, error } = useCaseStudies({ page, limit: 10 });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+  const rawFeatured = filterValues["isFeatured"];
+  const featuredFilter =
+    rawFeatured === "true" ? true :
+      rawFeatured === "false" ? false :
+        undefined;
+
+  const { data, isLoading, error } = useCaseStudies({
+    page,
+    limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
+    isFeatured: featuredFilter,
+  });
 
   const deleteCaseStudy = useDeleteCaseStudy();
 
@@ -79,7 +96,17 @@ export default function AdminCaseStudiesPage() {
         data={caseStudies}
         searchKey="title"
         searchPlaceholder="Search by title..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

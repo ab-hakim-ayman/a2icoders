@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useState } from "react";
 import { useLocale } from "next-intl";
 import { UserCog } from "lucide-react";
 import Link from "next/link";
@@ -19,16 +19,22 @@ export default function AdminProfilesPage() {
   const locale = useLocale();
   const store = useProfileStore();
 
-  const query = useMemo(
-    () => ({
-      page: store.page,
-      limit: store.limit,
-      sort: store.sort,
-    }),
-    [store.page, store.limit, store.sort]
-  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
 
-  const { data, isLoading, error } = useProfiles(query);
+  const rawPublic = filterValues["isPublic"];
+  const publicFilter =
+    rawPublic === "true" ? true :
+      rawPublic === "false" ? false :
+        undefined;
+
+  const { data, isLoading, error } = useProfiles({
+    page: store.page,
+    limit: store.limit,
+    sort: store.sort,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    isPublic: publicFilter,
+  });
   const result = data?.data;
   const profiles = result?.data ?? [];
   const meta = result?.meta;
@@ -69,7 +75,17 @@ export default function AdminProfilesPage() {
         data={profiles}
         searchKey="fullName"
         searchPlaceholder="Search profiles..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          store.setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          store.setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={totalPages}
         currentPage={currentPage}

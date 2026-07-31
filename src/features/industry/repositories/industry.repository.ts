@@ -71,7 +71,7 @@ const industryInclude = {
 
 export const industryRepository = {
   async findAll(params: IndustryQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status } = params;
+    const { page = 1, limit = 10, search, sort, status, isFeatured } = params;
     const where: Prisma.IndustryWhereInput = {
       ...(search && {
         OR: [
@@ -80,6 +80,7 @@ export const industryRepository = {
         ],
       }),
       ...(status && { status }),
+      ...(isFeatured !== undefined && { isFeatured }),
     };
     let orderBy: Prisma.IndustryOrderByWithRelationInput = { order: "asc" };
     if (sort === "title_asc") orderBy = { title: "asc" };

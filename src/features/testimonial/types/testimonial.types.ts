@@ -17,6 +17,7 @@ export interface TestimonialQueryParams {
   status?: Status;
   isFeatured?: boolean;
   type?: "CLIENT" | "EMPLOYEE";
+  source?: "ADMIN" | "REQUEST_LINK" | "PUBLIC_FORM";
 }
 export type TestimonialQueryValidated = z.infer<typeof TestimonialQuerySchema>;
 export interface Testimonial {

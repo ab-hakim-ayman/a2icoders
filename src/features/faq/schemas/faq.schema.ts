@@ -28,6 +28,10 @@ export const FaqQuerySchema = z.object({
     ])
     .default("order_asc"),
   status: z.nativeEnum(Status).optional(),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 export type CreateFaqSchemaType = z.infer<typeof CreateFaqSchema>;
 export type UpdateFaqSchemaType = z.infer<typeof UpdateFaqSchema>;

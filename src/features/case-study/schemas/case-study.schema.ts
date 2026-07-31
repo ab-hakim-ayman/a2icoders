@@ -49,7 +49,10 @@ export const CaseStudyQuerySchema = z.object({
     .enum(["title_asc", "title_desc", "createdAt_desc", "createdAt_asc", "featured_desc"])
     .default("createdAt_desc"),
   status: z.nativeEnum(Status).optional(),
-  isFeatured: z.coerce.boolean().optional(),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 
 export type CreateCaseStudySchemaType = z.infer<typeof CreateCaseStudySchema>;

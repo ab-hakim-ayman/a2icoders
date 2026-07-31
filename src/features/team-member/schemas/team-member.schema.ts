@@ -16,7 +16,10 @@ export const TeamMemberQuerySchema = z.object({
   search: z.string().trim().optional(),
   teamId: z.string().optional(),
   role: z.enum(TEAM_MEMBER_ROLES).optional(),
-  isVisible: z.coerce.boolean().optional(),
+  isVisible: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
   sort: z
     .enum([
       "order_asc",

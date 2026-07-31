@@ -14,7 +14,7 @@ const partnerInclude = {
 
 export const partnerRepository = {
   async findAll(params: PartnerQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status, type } = params;
+    const { page = 1, limit = 10, search, sort, status, type, isFeatured } = params;
     const where: Prisma.PartnerWhereInput = {
       ...(search && {
         OR: [
@@ -25,6 +25,7 @@ export const partnerRepository = {
       }),
       ...(status !== undefined && { status }),
       ...(type && { type }),
+      ...(isFeatured !== undefined && { isFeatured }),
     };
     let orderBy: Prisma.PartnerOrderByWithRelationInput = { order: "asc" };
     if (sort === "title_asc") orderBy = { title: "asc" };

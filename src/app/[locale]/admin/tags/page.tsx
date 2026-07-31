@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -20,7 +21,17 @@ export default function AdminTagsPage() {
   const page = useTagStore((state) => state.page);
   const setPage = useTagStore((state) => state.setPage);
 
-  const { data, isLoading, error } = useTags({ page, limit: 10 });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+
+  const { data, isLoading, error } = useTags({
+    page,
+    limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
+  });
 
   const deleteTag = useDeleteTag();
 
@@ -67,7 +78,17 @@ export default function AdminTagsPage() {
         data={tags}
         searchKey="title"
         searchPlaceholder="Search by title..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

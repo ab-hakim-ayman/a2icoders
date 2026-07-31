@@ -35,7 +35,7 @@ const eventPublicInclude = {
 
 export const eventRepository = {
   async findAll(params: EventQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status, format, isFree } = params;
+    const { page = 1, limit = 10, search, sort, status, format, isFree, isFeatured } = params;
 
     const where: Prisma.EventWhereInput = {
       ...(search && {
@@ -48,6 +48,7 @@ export const eventRepository = {
       ...(status && { status }),
       ...(format && { format }),
       ...(isFree !== undefined && { isFree }),
+      ...(isFeatured !== undefined && { isFeatured }),
     };
 
     let orderBy: Prisma.EventOrderByWithRelationInput = { startsAt: "desc" };

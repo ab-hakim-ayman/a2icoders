@@ -15,6 +15,7 @@ export interface IndustryQueryParams {
   search?: string;
   sort?: string;
   status?: Status;
+  isFeatured?: boolean;
 }
 export type IndustryQueryValidated = z.infer<typeof IndustryQuerySchema>;
 export type Industry = Prisma.IndustryGetPayload<{

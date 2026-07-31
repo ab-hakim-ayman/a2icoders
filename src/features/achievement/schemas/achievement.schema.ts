@@ -54,6 +54,11 @@ export const AchievementQuerySchema = z.object({
     .enum(["title_asc", "title_desc", "order_asc", "order_desc", "createdAt_desc", "createdAt_asc"])
     .default("order_asc"),
   status: z.nativeEnum(Status).optional(),
+  type: AchievementTypeEnum.optional(),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 
 export type CreateAchievementSchemaType = z.infer<typeof CreateAchievementSchema>;

@@ -44,6 +44,7 @@ export interface AuditLogRecord {
 export interface AuditLogQueryParams {
   page?: number;
   limit?: number;
+  search?: string;
   actorId?: string;
   action?: AuditAction;
   entityType?: string;

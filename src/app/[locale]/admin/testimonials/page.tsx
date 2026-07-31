@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -24,9 +25,26 @@ export default function TestimonialsPage() {
   const page = useTestimonialStore((state) => state.page);
   const setPage = useTestimonialStore((state) => state.setPage);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+  const typeFilter = filterValues["type"] === "All" ? undefined : (filterValues["type"] as any);
+  const rawFeatured = filterValues["isFeatured"];
+  const featuredFilter =
+    rawFeatured === "true" ? true :
+      rawFeatured === "false" ? false :
+        undefined;
+  const sourceFilter = filterValues["source"] === "All" ? undefined : (filterValues["source"] as any);
+
   const { data, isLoading, error } = useTestimonials({
     page,
     limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
+    type: typeFilter,
+    isFeatured: featuredFilter,
+    source: sourceFilter,
   });
 
   const deleteTestimonial = useDeleteTestimonial();
@@ -68,6 +86,15 @@ export default function TestimonialsPage() {
         { label: "Not Featured", value: "false" },
       ],
     },
+    {
+      key: "source",
+      placeholder: "Source",
+      options: [
+        { label: "Admin", value: "ADMIN" },
+        { label: "Request Link", value: "REQUEST_LINK" },
+        { label: "Public Form", value: "PUBLIC_FORM" },
+      ],
+    },
   ];
 
   return (
@@ -91,7 +118,17 @@ export default function TestimonialsPage() {
         data={testimonials}
         searchKey="authorName"
         searchPlaceholder="Search by author name..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

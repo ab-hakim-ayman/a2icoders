@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -26,18 +27,21 @@ export default function AdminJobApplicationsPage() {
   const locale = useLocale();
 
   const page = useJobApplicationStore((state) => state.page);
-  const careerId = useJobApplicationStore((state) => state.careerId);
-  const statusFilter = useJobApplicationStore((state) => state.statusFilter);
   const setPage = useJobApplicationStore((state) => state.setPage);
-  const setCareerId = useJobApplicationStore((state) => state.setCareerId);
-  const setStatusFilter = useJobApplicationStore((state) => state.setStatusFilter);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+  const careerIdFilter = filterValues["careerId"] === "All" ? undefined : filterValues["careerId"];
 
   const { data: careersData } = useCareers({ page: 1, limit: 100 });
   const { data, isLoading, error } = useJobApplications({
     page,
     limit: 10,
-    careerId: careerId || undefined,
-    status: statusFilter || undefined,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    careerId: careerIdFilter,
+    status: statusFilter,
   });
 
   const deleteJobApplication = useDeleteJobApplication();
@@ -151,11 +155,21 @@ export default function AdminJobApplicationsPage() {
         columns={columns}
         searchKey="name"
         searchPlaceholder="Search by applicant name or email..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
-        currentPage={pagination?.page || 1}
-        onPageChange={(p) => setPage(p)}
+        currentPage={page}
+        onPageChange={setPage}
         onView={(item) => router.push(`/${locale}/admin/job-applications/${item.id}`)}
         onEdit={(item) => router.push(`/${locale}/admin/job-applications/${item.id}`)}
         onDelete={(item) => handleDelete(item.id)}

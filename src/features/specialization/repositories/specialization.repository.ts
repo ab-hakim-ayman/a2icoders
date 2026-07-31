@@ -28,7 +28,7 @@ const specializationInclude = {
 
 export const specializationRepository = {
   async findAll(params: SpecializationQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status } = params;
+    const { page = 1, limit = 10, search, sort, status, isFeatured } = params;
     const where: Prisma.SpecializationWhereInput = {
       ...(search && {
         OR: [
@@ -37,6 +37,7 @@ export const specializationRepository = {
         ],
       }),
       ...(status !== undefined && { status }),
+      ...(isFeatured !== undefined && { isFeatured }),
     };
     let orderBy: Prisma.SpecializationOrderByWithRelationInput = {
       order: "asc",

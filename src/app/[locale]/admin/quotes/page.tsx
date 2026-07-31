@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -19,10 +20,25 @@ export default function AdminQuotesPage() {
   const page = useQuoteStore((state) => state.page);
   const setPage = useQuoteStore((state) => state.setPage);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+  const typeFilter = filterValues["type"] === "All" ? undefined : (filterValues["type"] as any);
+  const rawFeatured = filterValues["isFeatured"];
+  const featuredFilter =
+    rawFeatured === "true" ? true :
+      rawFeatured === "false" ? false :
+        undefined;
+
   const { data, isLoading, error } = useQuotes({
     page,
     limit: 10,
     sort: "order_asc",
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
+    type: typeFilter,
+    isFeatured: featuredFilter,
   });
 
   const deleteQuote = useDeleteQuote();
@@ -96,7 +112,17 @@ export default function AdminQuotesPage() {
         data={quotes}
         searchKey="title"
         searchPlaceholder="Search by title..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

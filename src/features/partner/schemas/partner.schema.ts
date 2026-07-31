@@ -26,6 +26,10 @@ export const PartnerQuerySchema = z.object({
     .default("order_asc"),
   status: z.nativeEnum(Status).optional(),
   type: z.enum(["TECHNOLOGY", "RESELLER", "ALLIANCE", "AFFILIATE"]).optional(),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 export type CreatePartnerSchemaType = z.infer<typeof CreatePartnerSchema>;
 export type UpdatePartnerSchemaType = z.infer<typeof UpdatePartnerSchema>;

@@ -40,6 +40,10 @@ export const SpecializationQuerySchema = z.object({
     .enum(["createdAt_desc", "createdAt_asc", "title_asc", "title_desc", "order_asc"])
     .default("order_asc"),
   status: z.nativeEnum(Status).optional(),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 export type CreateSpecializationSchemaType = z.infer<typeof CreateSpecializationSchema>;
 export type UpdateSpecializationSchemaType = z.infer<typeof UpdateSpecializationSchema>;

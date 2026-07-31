@@ -96,7 +96,7 @@ const servicePublicInclude = {
 
 export const serviceRepository = {
   async findAll(params: ServiceQueryValidated) {
-    const { page = 1, limit = 10, search, sort, status } = params;
+    const { page = 1, limit = 10, search, sort, status, isFeatured } = params;
 
     const where: Prisma.ServiceWhereInput = {
       ...(search && {
@@ -106,6 +106,7 @@ export const serviceRepository = {
         ],
       }),
       ...(status && { status }),
+      ...(isFeatured !== undefined && { isFeatured }),
     };
 
     let orderBy: Prisma.ServiceOrderByWithRelationInput = { order: "asc" };

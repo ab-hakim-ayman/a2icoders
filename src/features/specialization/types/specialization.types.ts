@@ -25,6 +25,7 @@ export interface SpecializationQueryParams {
   search?: string;
   sort?: string;
   status?: Status;
+  isFeatured?: boolean;
 }
 export type SpecializationQueryValidated = z.infer<typeof SpecializationQuerySchema>;
 export interface Specialization {

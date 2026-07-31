@@ -20,6 +20,7 @@ export interface EventApiQueryParams {
   status?: Status;
   format?: EventFormat;
   isFree?: boolean;
+  isFeatured?: boolean;
 }
 
 export interface PublicEventQueryParams {

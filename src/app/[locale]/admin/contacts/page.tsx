@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { MessageSquare, Trash2 } from "lucide-react";
@@ -21,15 +22,19 @@ export default function AdminContactsPage() {
   const router = useRouter();
   const locale = useLocale();
   const page = useContactStore((state) => state.page);
-  const statusFilter = useContactStore((state) => state.statusFilter);
   const setPage = useContactStore((state) => state.setPage);
-  const setStatusFilter = useContactStore((state) => state.setStatusFilter);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
 
   const { data, isLoading, error } = useContacts({
     page,
     limit: 10,
     sort: "createdAt_desc",
-    status: statusFilter || undefined,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
   });
 
   const deleteMutation = useDeleteContact();
@@ -73,7 +78,17 @@ export default function AdminContactsPage() {
         data={contacts}
         searchKey="email"
         searchPlaceholder="Search by email..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

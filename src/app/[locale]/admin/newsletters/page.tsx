@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { Mail, Trash2 } from "lucide-react";
@@ -23,9 +24,16 @@ export default function AdminNewslettersPage() {
   const page = useNewsletterStore((state) => state.page);
   const setPage = useNewsletterStore((state) => state.setPage);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const statusFilter = filterValues["status"] === "All" ? undefined : (filterValues["status"] as any);
+
   const { data, isLoading, error } = useNewsletters({
     page,
     limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter,
   });
 
   const updateNewsletter = useUpdateNewsletter();
@@ -74,7 +82,17 @@ export default function AdminNewslettersPage() {
         columns={newsletterTableColumns}
         searchKey="email"
         searchPlaceholder="Search by email..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

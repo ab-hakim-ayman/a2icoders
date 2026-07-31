@@ -19,11 +19,12 @@ export default function AdminBlogsPage() {
   const locale = useLocale();
 
   const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
 
   const statusFilter = filterValues["status"] === "All" ? undefined : filterValues["status"];
 
-  // 👉 "Not Featured" সিলেক্ট করলে যেন সঠিক boolean false পাস হয়
+  // "Not Featured" সিলেক্ট করলে সঠিক boolean false পাস করা
   const rawFeatured = filterValues["isFeatured"];
   const featuredFilter =
     rawFeatured === "true" ? true :
@@ -33,7 +34,8 @@ export default function AdminBlogsPage() {
   const { data, isLoading, error } = useBlogs({
     page,
     limit: 10,
-    status: statusFilter as "DRAFT" | "PUBLISHED" | "ARCHIVED" | undefined,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    status: statusFilter as any,
     isFeatured: featuredFilter,
   });
 
@@ -102,6 +104,16 @@ export default function AdminBlogsPage() {
         pageCount={pagination?.totalPages || 1}
         currentPage={page}
         onPageChange={setPage}
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         onView={(blog) => router.push(`/${locale}/admin/blogs/${blog.id}`)}
         onEdit={(blog) => router.push(`/${locale}/admin/blogs/${blog.id}/edit`)}
         onDelete={(blog) => handleDelete(blog.id)}

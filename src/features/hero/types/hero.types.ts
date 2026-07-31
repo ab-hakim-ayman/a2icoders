@@ -15,6 +15,7 @@ export interface HeroQueryParams {
   search?: string;
   sort?: string;
   status?: Status;
+  isActive?: boolean;
 }
 export type HeroQueryValidated = z.infer<typeof HeroQuerySchema>;
 export interface Hero {

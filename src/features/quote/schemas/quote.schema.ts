@@ -36,7 +36,10 @@ export const QuoteQuerySchema = z.object({
     .default("order_asc"),
   type: z.enum(LEADERSHIP_QUOTE_TYPES).optional(),
   status: z.nativeEnum(Status).optional(),
-  isFeatured: z.coerce.boolean().optional(),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
 });
 export const QuoteReorderSchema = z.object({
   items: z

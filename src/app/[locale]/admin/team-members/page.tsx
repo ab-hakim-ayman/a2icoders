@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -24,9 +25,22 @@ export default function AdminTeamMembersPage() {
   const page = useTeamMemberStore((state) => state.page);
   const setPage = useTeamMemberStore((state) => state.setPage);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const roleFilter = filterValues["role"] === "All" ? undefined : (filterValues["role"] as any);
+  const rawVisible = filterValues["isVisible"];
+  const visibleFilter =
+    rawVisible === "true" ? true :
+      rawVisible === "false" ? false :
+        undefined;
+
   const { data, isLoading, error } = useTeamMembers({
     page,
     limit: 10,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    role: roleFilter,
+    isVisible: visibleFilter,
   });
 
   const deleteTeamMember = useDeleteTeamMember();
@@ -86,7 +100,17 @@ export default function AdminTeamMembersPage() {
         data={members}
         searchKey="search"
         searchPlaceholder="Search by name..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

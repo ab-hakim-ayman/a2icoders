@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { ShieldAlert, Trash2 } from "lucide-react";
@@ -25,29 +26,26 @@ export default function AdminAuditLogsPage() {
     limit,
     sort,
     actorId,
-    action,
-    entityType,
     entityId,
     from,
     to,
     setPage,
-    setLimit,
-    setSort,
-    setActorId,
-    setAction,
-    setEntityType,
-    setEntityId,
-    setFrom,
-    setTo,
   } = useAuditStore();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const actionFilter = filterValues["action"] === "All" ? undefined : (filterValues["action"] as any);
+  const entityTypeFilter = filterValues["entityType"] === "All" ? undefined : filterValues["entityType"];
 
   const query = useAuditLogs({
     page,
     limit,
     sort,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    action: actionFilter,
+    entityType: entityTypeFilter,
     actorId: actorId || undefined,
-    action: action === "all" ? undefined : action,
-    entityType: entityType || undefined,
     entityId: entityId || undefined,
     from: from || undefined,
     to: to || undefined,
@@ -137,8 +135,18 @@ export default function AdminAuditLogsPage() {
         columns={auditLogTableColumns}
         data={logs}
         searchKey="action"
-        searchPlaceholder="Search by action..."
+        searchPlaceholder="Search audit logs..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={query.isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}

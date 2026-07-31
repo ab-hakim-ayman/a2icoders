@@ -18,6 +18,7 @@ export interface PartnerQueryParams {
   sort?: string;
   status?: string;
   type?: string;
+  isFeatured?: boolean;
 }
 export type PublicPartnerQueryParams = { limit?: number };
 

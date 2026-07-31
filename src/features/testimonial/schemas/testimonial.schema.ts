@@ -86,8 +86,12 @@ export const TestimonialQuerySchema = z.object({
     ])
     .default("order_asc"),
   status: z.nativeEnum(Status).optional(),
-  isFeatured: z.coerce.boolean().optional(),
+  isFeatured: z.preprocess(
+    (val) => (val === "true" ? true : val === "false" ? false : undefined),
+    z.boolean().optional()
+  ),
   type: z.enum(["CLIENT", "EMPLOYEE"]).optional(),
+  source: z.enum(["ADMIN", "REQUEST_LINK", "PUBLIC_FORM"]).optional(),
 });
 export type CreateTestimonialSchemaType = z.infer<typeof CreateTestimonialSchema>;
 export type UpdateTestimonialSchemaType = z.infer<typeof UpdateTestimonialSchema>;

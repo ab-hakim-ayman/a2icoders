@@ -6,7 +6,7 @@ export default async function PublicProjectsPage() {
   return (
     <>
       <FeatureBanner {...A2I_BANNER_MANIFEST.project} />
-      <ProjectSection  />
+      <ProjectSection />
     </>
   );
 }

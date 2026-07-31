@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import Link from "next/link";
@@ -18,22 +19,22 @@ export default function AdminMediaPage() {
   const locale = useLocale();
 
   const page = useMediaStore((state) => state.page);
-  const search = useMediaStore((state) => state.search);
-  const sort = useMediaStore((state) => state.sort);
-  const providerFilter = useMediaStore((state) => state.provider);
-  const resourceTypeFilter = useMediaStore((state) => state.resourceType);
-  const folderFilter = useMediaStore((state) => state.folder);
   const setPage = useMediaStore((state) => state.setPage);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+
+  const resourceTypeFilter = filterValues["resourceType"] === "All" ? undefined : (filterValues["resourceType"] as any);
+  const providerFilter = filterValues["provider"] === "All" ? undefined : (filterValues["provider"] as any);
 
   const { data, isLoading, error } = useMedia({
     page,
     limit: 10,
-    search: search || undefined,
-    sort: sort || undefined,
-    provider: providerFilter || undefined,
-    resourceType: resourceTypeFilter || undefined,
-    folder: folderFilter || undefined,
+    search: searchQuery.trim() !== "" ? searchQuery : undefined,
+    provider: providerFilter,
+    resourceType: resourceTypeFilter,
     isArchived: undefined,
+    folder: undefined,
   });
 
   const deleteMedia = useDeleteMedia();
@@ -95,7 +96,17 @@ export default function AdminMediaPage() {
         columns={mediaTableColumns}
         searchKey="originalFilename"
         searchPlaceholder="Search media by filename..."
+        searchValue={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         filters={filters}
+        filterValues={filterValues}
+        onFilterChange={(newVals) => {
+          setFilterValues(newVals);
+          setPage(1);
+        }}
         isLoading={isLoading}
         pageCount={pagination?.totalPages || 1}
         currentPage={page}
