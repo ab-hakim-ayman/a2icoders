@@ -80,26 +80,15 @@ function MediaPickerContent({
 
   return (
     <>
-      {}
+      {/* 👉 হেডার থেকে এক্সট্রা কাস্টম ক্লোজ বাটনটি রিমুভ করে দেওয়া হয়েছে, এখন আর ডাবল বাটন দেখাবে না */}
       <DialogHeader className="border-border flex flex-row items-center justify-between space-y-0 border-b px-6 py-4">
         <DialogTitle className="text-foreground text-lg font-semibold tracking-tight">
           <>
             <I18n>Select Media</I18n>
           </>
         </DialogTitle>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-muted-foreground hover:bg-muted cursor-pointer rounded-none sm:rounded-lg p-2 outline-hidden transition-colors"
-        >
-          <X className="h-5 w-5" />
-          <span className="sr-only">
-            <I18n>Close</I18n>
-          </span>
-        </button>
       </DialogHeader>
 
-      {}
       <div className="border-border bg-card/50 border-b px-6 py-3">
         <div className="relative">
           <Search className="text-muted-foreground absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
@@ -116,7 +105,6 @@ function MediaPickerContent({
         </div>
       </div>
 
-      {}
       <div className="min-h-[300px] flex-1 overflow-y-auto p-6">
         {isLoading ? (
           <div className="flex h-48 items-center justify-center">
@@ -129,7 +117,7 @@ function MediaPickerContent({
             </>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 3xl:grid-cols-6 5xl:grid-cols-8">
+          <div className="grid grid-cols-2 gap-4">
             {mediaItems.map((item) => {
               const isSelected = selectedIds.has(item.id);
               return (
@@ -181,7 +169,6 @@ function MediaPickerContent({
         )}
       </div>
 
-      {}
       <div className="border-border bg-card flex flex-col items-center justify-between gap-4 border-t px-6 py-4 sm:flex-row">
         <div className="w-full flex-1 sm:w-auto">
           <Pagination

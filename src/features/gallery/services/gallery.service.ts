@@ -30,9 +30,8 @@ export const galleryService = {
   },
 
   async getBySlug(slug: string) {
-    const gallery = await galleryRepository.findBySlug(slug);
-    if (!gallery) throw AppError.notFound("Gallery not found");
-    if (!gallery.status) throw AppError.notFound("Gallery not available");
+    const gallery = await galleryRepository.findPublishedBySlug(slug);
+    if (!gallery) throw AppError.notFound("Gallery not found or not published");
     return gallery;
   },
 

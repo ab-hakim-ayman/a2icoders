@@ -18,7 +18,7 @@ export const galleryApi = {
     apiClient.patch<Gallery>("/api/admin/galleries/" + id, data),
 
   delete: (id: string) => apiClient.delete<{ deleted: boolean }>("/api/admin/galleries/" + id),
-  addItem: (galleryId: string, data: CreateGalleryItemPayload) =>
+  addItem: (galleryId: string, data: any) =>
     apiClient.post("/api/admin/galleries/" + galleryId + "/items", data),
   updateItem: (itemId: string, data: UpdateGalleryItemPayload) =>
     apiClient.patch("/api/admin/galleries/items/" + itemId, data),

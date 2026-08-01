@@ -74,6 +74,20 @@ export const galleryRepository = {
     });
   },
 
+  async findPublishedBySlug(slug: string) {
+    return prisma.gallery.findFirst({
+      where: { slug, status: "PUBLISHED" },
+      include: {
+        items: {
+          where: { status: "PUBLISHED" },
+          orderBy: { order: "asc" },
+        },
+        createdBy: { select: auditUserSelect },
+        updatedBy: { select: auditUserSelect },
+      },
+    });
+  },
+
   async findPublished(limit?: number) {
     return prisma.gallery.findMany({
       where: { status: "PUBLISHED" },
